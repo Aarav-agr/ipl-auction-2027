@@ -12,6 +12,30 @@
   "RCB": "Royal Challengers Bengaluru",
   "SRH": "Sunrisers Hyderabad"
  },
+ "sets": [
+  "Marquee 1",
+  "Marquee 2",
+  "Batters 1",
+  "Batters 2",
+  "All-rounders 1",
+  "All-rounders 2",
+  "All-rounders 3",
+  "Wicketkeepers 1",
+  "Wicketkeepers 2",
+  "Fast bowlers 1",
+  "Fast bowlers 2",
+  "Fast bowlers 3",
+  "Spinners",
+  "Uncapped batters 1",
+  "Uncapped batters 2",
+  "Uncapped all-rounders 1",
+  "Uncapped all-rounders 2",
+  "Uncapped wicketkeepers",
+  "Uncapped fast bowlers 1",
+  "Uncapped fast bowlers 2",
+  "Uncapped fast bowlers 3",
+  "Uncapped spinners"
+ ],
  "players": [
   {
    "id": "csk-akeal-hosein",
@@ -20,7 +44,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 6
   },
   {
    "id": "csk-anshul-kamboj",
@@ -29,7 +54,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 340,
-   "base": 50
+   "base": 50,
+   "set": 10
   },
   {
    "id": "csk-ayush-mhatre",
@@ -38,7 +64,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 14
   },
   {
    "id": "csk-dewald-brevis",
@@ -47,7 +74,8 @@
    "role": "BAT",
    "overseas": true,
    "salary": 220,
-   "base": 50
+   "base": 50,
+   "set": 2
   },
   {
    "id": "csk-gurjapneet-singh",
@@ -56,7 +84,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 220,
-   "base": 50
+   "base": 50,
+   "set": 18
   },
   {
    "id": "csk-jack-edwards",
@@ -65,7 +94,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 300,
-   "base": 50
+   "base": 50,
+   "set": 15
   },
   {
    "id": "csk-jamie-overton",
@@ -74,7 +104,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 150,
-   "base": 30
+   "base": 30,
+   "set": 6
   },
   {
    "id": "csk-kartik-sharma",
@@ -83,7 +114,8 @@
    "role": "WK",
    "overseas": false,
    "salary": 1420,
-   "base": 150
+   "base": 150,
+   "set": 17
   },
   {
    "id": "csk-liam-livingstone",
@@ -92,7 +124,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 600,
-   "base": 100
+   "base": 100,
+   "set": 5
   },
   {
    "id": "csk-mukesh-choudhary",
@@ -101,7 +134,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 19
   },
   {
    "id": "csk-noor-ahmad",
@@ -110,7 +144,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 1000,
-   "base": 150
+   "base": 150,
+   "set": 12
   },
   {
    "id": "csk-rahul-chahar",
@@ -119,7 +154,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 520,
-   "base": 100
+   "base": 100,
+   "set": 12
   },
   {
    "id": "csk-ramakrishna-ghosh",
@@ -128,7 +164,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 15
   },
   {
    "id": "csk-ruturaj-gaikwad",
@@ -137,7 +174,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 1800,
-   "base": 200
+   "base": 200,
+   "set": 0
   },
   {
    "id": "csk-sanju-samson",
@@ -146,7 +184,8 @@
    "role": "WK",
    "overseas": false,
    "salary": 1800,
-   "base": 200
+   "base": 200,
+   "set": 0
   },
   {
    "id": "csk-sarfaraz-khan",
@@ -155,7 +194,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 75,
-   "base": 30
+   "base": 30,
+   "set": 3
   },
   {
    "id": "csk-shivam-dube",
@@ -164,7 +204,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 1200,
-   "base": 150
+   "base": 150,
+   "set": 4
   },
   {
    "id": "csk-shreyas-gopal",
@@ -173,7 +214,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 21
   },
   {
    "id": "csk-urvil-patel",
@@ -182,7 +224,8 @@
    "role": "WK",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 17
   },
   {
    "id": "dc-ashutosh-sharma",
@@ -191,7 +234,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 380,
-   "base": 50
+   "base": 50,
+   "set": 13
   },
   {
    "id": "dc-auqib-nabi-dar",
@@ -200,7 +244,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 840,
-   "base": 100
+   "base": 100,
+   "set": 18
   },
   {
    "id": "dc-axar-patel",
@@ -209,7 +254,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 1650,
-   "base": 200
+   "base": 200,
+   "set": 1
   },
   {
    "id": "dc-david-miller",
@@ -218,7 +264,8 @@
    "role": "BAT",
    "overseas": true,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 3
   },
   {
    "id": "dc-kl-rahul",
@@ -227,7 +274,8 @@
    "role": "WK",
    "overseas": false,
    "salary": 1400,
-   "base": 150
+   "base": 150,
+   "set": 7
   },
   {
    "id": "dc-kyle-jamieson",
@@ -236,7 +284,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 10
   },
   {
    "id": "dc-lungi-ngidi",
@@ -245,7 +294,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 10
   },
   {
    "id": "dc-madhav-tiwari",
@@ -254,7 +304,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 40,
-   "base": 30
+   "base": 30,
+   "set": 15
   },
   {
    "id": "dc-mukesh-kumar",
@@ -263,7 +314,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 800,
-   "base": 100
+   "base": 100,
+   "set": 9
   },
   {
    "id": "dc-prithvi-shaw",
@@ -272,7 +324,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 75,
-   "base": 30
+   "base": 30,
+   "set": 3
   },
   {
    "id": "dc-rishabh-pant",
@@ -281,7 +334,8 @@
    "role": "WK",
    "overseas": false,
    "salary": 1500,
-   "base": 200
+   "base": 200,
+   "set": 7
   },
   {
    "id": "dc-sameer-rizvi",
@@ -290,7 +344,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 95,
-   "base": 30
+   "base": 30,
+   "set": 13
   },
   {
    "id": "dc-tripurana-vijay",
@@ -299,7 +354,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 15
   },
   {
    "id": "dc-tristan-stubbs",
@@ -308,7 +364,8 @@
    "role": "WK",
    "overseas": true,
    "salary": 1000,
-   "base": 150
+   "base": 150,
+   "set": 7
   },
   {
    "id": "dc-vipraj-nigam",
@@ -317,7 +374,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 50,
-   "base": 30
+   "base": 30,
+   "set": 15
   },
   {
    "id": "dc-zeeshan-ansari",
@@ -326,7 +384,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 40,
-   "base": 30
+   "base": 30,
+   "set": 21
   },
   {
    "id": "gt-anuj-rawat",
@@ -335,7 +394,8 @@
    "role": "WK",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 17
   },
   {
    "id": "gt-arshad-khan",
@@ -344,7 +404,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 130,
-   "base": 30
+   "base": 30,
+   "set": 19
   },
   {
    "id": "gt-ashok-sharma",
@@ -353,7 +414,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 90,
-   "base": 30
+   "base": 30,
+   "set": 19
   },
   {
    "id": "gt-glenn-phillips",
@@ -362,7 +424,8 @@
    "role": "BAT",
    "overseas": true,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 3
   },
   {
    "id": "gt-gurnoor-singh-brar",
@@ -371,7 +434,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 130,
-   "base": 30
+   "base": 30,
+   "set": 19
   },
   {
    "id": "gt-harshal-patel",
@@ -380,7 +444,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 400,
-   "base": 50
+   "base": 50,
+   "set": 10
   },
   {
    "id": "gt-jason-holder",
@@ -389,7 +454,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 700,
-   "base": 100
+   "base": 100,
+   "set": 4
   },
   {
    "id": "gt-jayant-yadav",
@@ -398,7 +464,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 75,
-   "base": 30
+   "base": 30,
+   "set": 6
   },
   {
    "id": "gt-jos-buttler",
@@ -407,7 +474,8 @@
    "role": "WK",
    "overseas": true,
    "salary": 1575,
-   "base": 200
+   "base": 200,
+   "set": 7
   },
   {
    "id": "gt-kagiso-rabada",
@@ -416,7 +484,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 1075,
-   "base": 150
+   "base": 150,
+   "set": 9
   },
   {
    "id": "gt-kumar-kushagra",
@@ -425,7 +494,8 @@
    "role": "WK",
    "overseas": false,
    "salary": 65,
-   "base": 30
+   "base": 30,
+   "set": 17
   },
   {
    "id": "gt-manav-suthar",
@@ -434,7 +504,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 21
   },
   {
    "id": "gt-mohammed-siraj",
@@ -443,7 +514,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 1225,
-   "base": 150
+   "base": 150,
+   "set": 9
   },
   {
    "id": "gt-nishant-sindhu",
@@ -452,7 +524,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 16
   },
   {
    "id": "gt-prasidh-krishna",
@@ -461,7 +534,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 950,
-   "base": 100
+   "base": 100,
+   "set": 9
   },
   {
    "id": "gt-rahul-tewatia",
@@ -470,7 +544,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 400,
-   "base": 50
+   "base": 50,
+   "set": 5
   },
   {
    "id": "gt-rashid-khan",
@@ -479,7 +554,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 1800,
-   "base": 200
+   "base": 200,
+   "set": 0
   },
   {
    "id": "gt-sai-kishore",
@@ -488,7 +564,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 12
   },
   {
    "id": "gt-sai-sudharsan",
@@ -497,7 +574,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 850,
-   "base": 100
+   "base": 100,
+   "set": 2
   },
   {
    "id": "gt-shubman-gill",
@@ -506,7 +584,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 1650,
-   "base": 200
+   "base": 200,
+   "set": 1
   },
   {
    "id": "gt-tom-banton",
@@ -515,7 +594,8 @@
    "role": "WK",
    "overseas": true,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 8
   },
   {
    "id": "gt-washington-sundar",
@@ -524,7 +604,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 320,
-   "base": 50
+   "base": 50,
+   "set": 5
   },
   {
    "id": "kkr-angkrish-raghuvanshi",
@@ -533,7 +614,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 300,
-   "base": 50
+   "base": 50,
+   "set": 13
   },
   {
    "id": "kkr-anukul-roy",
@@ -542,7 +624,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 40,
-   "base": 30
+   "base": 30,
+   "set": 15
   },
   {
    "id": "kkr-cameron-green",
@@ -551,7 +634,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 2520,
-   "base": 200
+   "base": 200,
+   "set": 0
   },
   {
    "id": "kkr-finn-allen",
@@ -560,7 +644,8 @@
    "role": "BAT",
    "overseas": true,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 3
   },
   {
    "id": "kkr-harshit-rana",
@@ -569,7 +654,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 400,
-   "base": 50
+   "base": 50,
+   "set": 10
   },
   {
    "id": "kkr-kartik-tyagi",
@@ -578,7 +664,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 19
   },
   {
    "id": "kkr-manish-pandey",
@@ -587,7 +674,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 75,
-   "base": 30
+   "base": 30,
+   "set": 3
   },
   {
    "id": "kkr-prashant-solanki",
@@ -596,7 +684,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 21
   },
   {
    "id": "kkr-ramandeep-singh",
@@ -605,7 +694,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 400,
-   "base": 50
+   "base": 50,
+   "set": 5
   },
   {
    "id": "kkr-rinku-singh",
@@ -614,7 +704,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 1300,
-   "base": 150
+   "base": 150,
+   "set": 2
   },
   {
    "id": "kkr-rovman-powell",
@@ -623,7 +714,8 @@
    "role": "BAT",
    "overseas": true,
    "salary": 150,
-   "base": 30
+   "base": 30,
+   "set": 3
   },
   {
    "id": "kkr-sarthak-ranjan",
@@ -632,7 +724,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 14
   },
   {
    "id": "kkr-saurabh-dubey",
@@ -641,7 +734,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 19
   },
   {
    "id": "kkr-sunil-narine",
@@ -650,7 +744,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 1200,
-   "base": 150
+   "base": 150,
+   "set": 4
   },
   {
    "id": "kkr-tim-seifert",
@@ -659,7 +754,8 @@
    "role": "WK",
    "overseas": true,
    "salary": 150,
-   "base": 30
+   "base": 30,
+   "set": 8
   },
   {
    "id": "kkr-vaibhav-arora",
@@ -668,7 +764,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 180,
-   "base": 30
+   "base": 30,
+   "set": 18
   },
   {
    "id": "kkr-varun-chakaravarthy",
@@ -677,7 +774,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 1200,
-   "base": 150
+   "base": 150,
+   "set": 12
   },
   {
    "id": "lsg-abdul-samad",
@@ -686,7 +784,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": null,
-   "base": 50
+   "base": 50,
+   "set": 13
   },
   {
    "id": "lsg-aiden-markram",
@@ -695,7 +794,8 @@
    "role": "BAT",
    "overseas": true,
    "salary": null,
-   "base": 100
+   "base": 100,
+   "set": 2
   },
   {
    "id": "lsg-akash-singh",
@@ -704,7 +804,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": null,
-   "base": 30
+   "base": 30,
+   "set": 18
   },
   {
    "id": "lsg-akshat-raghuwanshi",
@@ -713,7 +814,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": null,
-   "base": 30
+   "base": 30,
+   "set": 13
   },
   {
    "id": "lsg-arjun-tendulkar",
@@ -722,7 +824,8 @@
    "role": "AR",
    "overseas": false,
    "salary": null,
-   "base": 30
+   "base": 30,
+   "set": 15
   },
   {
    "id": "lsg-arshin-kulkarni",
@@ -731,7 +834,8 @@
    "role": "AR",
    "overseas": false,
    "salary": null,
-   "base": 30
+   "base": 30,
+   "set": 15
   },
   {
    "id": "lsg-ayush-badoni",
@@ -740,7 +844,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": null,
-   "base": 50
+   "base": 50,
+   "set": 13
   },
   {
    "id": "lsg-digvesh-rathi",
@@ -749,7 +854,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": null,
-   "base": 50
+   "base": 50,
+   "set": 21
   },
   {
    "id": "lsg-josh-inglis",
@@ -758,7 +864,8 @@
    "role": "WK",
    "overseas": true,
    "salary": null,
-   "base": 100
+   "base": 100,
+   "set": 7
   },
   {
    "id": "lsg-kuldeep-yadav",
@@ -767,7 +874,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": null,
-   "base": 150
+   "base": 150,
+   "set": 12
   },
   {
    "id": "lsg-mayank-yadav",
@@ -776,7 +884,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": null,
-   "base": 100
+   "base": 100,
+   "set": 9
   },
   {
    "id": "lsg-mitchell-marsh",
@@ -785,7 +894,8 @@
    "role": "AR",
    "overseas": true,
    "salary": null,
-   "base": 150
+   "base": 150,
+   "set": 4
   },
   {
    "id": "lsg-mohsin-khan",
@@ -794,7 +904,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": null,
-   "base": 50
+   "base": 50,
+   "set": 18
   },
   {
    "id": "lsg-mukul-choudhary",
@@ -803,7 +914,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": null,
-   "base": 30
+   "base": 30,
+   "set": 13
   },
   {
    "id": "lsg-nicholas-pooran",
@@ -812,7 +924,8 @@
    "role": "WK",
    "overseas": true,
    "salary": null,
-   "base": 200
+   "base": 200,
+   "set": 7
   },
   {
    "id": "lsg-prince-yadav",
@@ -821,7 +934,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": null,
-   "base": 50
+   "base": 50,
+   "set": 18
   },
   {
    "id": "lsg-sam-curran",
@@ -830,7 +944,8 @@
    "role": "AR",
    "overseas": true,
    "salary": null,
-   "base": 100
+   "base": 100,
+   "set": 4
   },
   {
    "id": "lsg-shahbaz-ahmed",
@@ -839,7 +954,8 @@
    "role": "AR",
    "overseas": false,
    "salary": null,
-   "base": 50
+   "base": 50,
+   "set": 5
   },
   {
    "id": "mi-arshdeep-singh",
@@ -848,7 +964,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 1800,
-   "base": 200
+   "base": 200,
+   "set": 0
   },
   {
    "id": "mi-ashwani-kumar",
@@ -857,7 +974,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 19
   },
   {
    "id": "mi-corbin-bosch",
@@ -866,7 +984,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 75,
-   "base": 30
+   "base": 30,
+   "set": 6
   },
   {
    "id": "mi-jasprit-bumrah",
@@ -875,7 +994,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 1800,
-   "base": 200
+   "base": 200,
+   "set": 1
   },
   {
    "id": "mi-mitchell-santner",
@@ -884,7 +1004,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 6
   },
   {
    "id": "mi-naman-dhir",
@@ -893,7 +1014,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 525,
-   "base": 100
+   "base": 100,
+   "set": 15
   },
   {
    "id": "mi-quinton-de-kock",
@@ -902,7 +1024,8 @@
    "role": "WK",
    "overseas": true,
    "salary": 100,
-   "base": 30
+   "base": 30,
+   "set": 8
   },
   {
    "id": "mi-raghu-sharma",
@@ -911,7 +1034,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 21
   },
   {
    "id": "mi-raj-angad-bawa",
@@ -920,7 +1044,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 16
   },
   {
    "id": "mi-rohit-sharma",
@@ -929,7 +1054,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 1630,
-   "base": 200
+   "base": 200,
+   "set": 2
   },
   {
    "id": "mi-ryan-rickelton",
@@ -938,7 +1064,8 @@
    "role": "WK",
    "overseas": true,
    "salary": 100,
-   "base": 30
+   "base": 30,
+   "set": 8
   },
   {
    "id": "mi-shardul-thakur",
@@ -947,7 +1074,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 6
   },
   {
    "id": "mi-sherfane-rutherford",
@@ -956,7 +1084,8 @@
    "role": "BAT",
    "overseas": true,
    "salary": 260,
-   "base": 50
+   "base": 50,
+   "set": 2
   },
   {
    "id": "mi-suryakumar-yadav",
@@ -965,7 +1094,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 1635,
-   "base": 200
+   "base": 200,
+   "set": 1
   },
   {
    "id": "mi-tilak-varma",
@@ -974,7 +1104,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 800,
-   "base": 100
+   "base": 100,
+   "set": 2
   },
   {
    "id": "mi-will-jacks",
@@ -983,7 +1114,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 525,
-   "base": 100
+   "base": 100,
+   "set": 5
   },
   {
    "id": "pbks-azmatullah-omarzai",
@@ -992,7 +1124,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 240,
-   "base": 50
+   "base": 50,
+   "set": 5
   },
   {
    "id": "pbks-ben-dwarshuis",
@@ -1001,7 +1134,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 440,
-   "base": 50
+   "base": 50,
+   "set": 10
   },
   {
    "id": "pbks-cooper-connolly",
@@ -1010,7 +1144,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 300,
-   "base": 50
+   "base": 50,
+   "set": 5
   },
   {
    "id": "pbks-hardik-pandya",
@@ -1019,7 +1154,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 1800,
-   "base": 200
+   "base": 200,
+   "set": 1
   },
   {
    "id": "pbks-harnoor-pannu",
@@ -1028,7 +1164,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 14
   },
   {
    "id": "pbks-harpreet-brar",
@@ -1037,7 +1174,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 150,
-   "base": 30
+   "base": 30,
+   "set": 15
   },
   {
    "id": "pbks-marco-jansen",
@@ -1046,7 +1184,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 700,
-   "base": 100
+   "base": 100,
+   "set": 4
   },
   {
    "id": "pbks-marcus-stoinis",
@@ -1055,7 +1194,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 1100,
-   "base": 150
+   "base": 150,
+   "set": 4
   },
   {
    "id": "pbks-musheer-khan",
@@ -1064,7 +1204,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 16
   },
   {
    "id": "pbks-prabhsimran-singh",
@@ -1073,7 +1214,8 @@
    "role": "WK",
    "overseas": false,
    "salary": 400,
-   "base": 50
+   "base": 50,
+   "set": 17
   },
   {
    "id": "pbks-priyansh-arya",
@@ -1082,7 +1224,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 380,
-   "base": 50
+   "base": 50,
+   "set": 13
   },
   {
    "id": "pbks-shashank-singh",
@@ -1091,7 +1234,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 550,
-   "base": 100
+   "base": 100,
+   "set": 13
   },
   {
    "id": "pbks-shreyas-iyer",
@@ -1100,7 +1244,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 2675,
-   "base": 200
+   "base": 200,
+   "set": 0
   },
   {
    "id": "pbks-suryansh-shedge",
@@ -1109,7 +1254,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 16
   },
   {
    "id": "pbks-vishnu-vinod",
@@ -1118,7 +1264,8 @@
    "role": "WK",
    "overseas": false,
    "salary": 95,
-   "base": 30
+   "base": 30,
+   "set": 17
   },
   {
    "id": "pbks-vyshak-vijaykumar",
@@ -1127,7 +1274,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 180,
-   "base": 30
+   "base": 30,
+   "set": 18
   },
   {
    "id": "pbks-xavier-bartlett",
@@ -1136,7 +1284,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 80,
-   "base": 30
+   "base": 30,
+   "set": 11
   },
   {
    "id": "pbks-yash-thakur",
@@ -1145,7 +1294,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 160,
-   "base": 30
+   "base": 30,
+   "set": 18
   },
   {
    "id": "pbks-yuzvendra-chahal",
@@ -1154,7 +1304,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 1800,
-   "base": 200
+   "base": 200,
+   "set": 1
   },
   {
    "id": "rcb-abhinandan-singh",
@@ -1163,7 +1314,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 20
   },
   {
    "id": "rcb-bhuvneshwar-kumar",
@@ -1172,7 +1324,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 1075,
-   "base": 150
+   "base": 150,
+   "set": 9
   },
   {
    "id": "rcb-devdutt-padikkal",
@@ -1181,7 +1334,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 3
   },
   {
    "id": "rcb-jacob-duffy",
@@ -1190,7 +1344,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 10
   },
   {
    "id": "rcb-jitesh-sharma",
@@ -1199,7 +1354,8 @@
    "role": "WK",
    "overseas": false,
    "salary": 1100,
-   "base": 150
+   "base": 150,
+   "set": 7
   },
   {
    "id": "rcb-jordan-cox",
@@ -1208,7 +1364,8 @@
    "role": "WK",
    "overseas": true,
    "salary": 75,
-   "base": 30
+   "base": 30,
+   "set": 8
   },
   {
    "id": "rcb-josh-hazlewood",
@@ -1217,7 +1374,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 1250,
-   "base": 150
+   "base": 150,
+   "set": 9
   },
   {
    "id": "rcb-kanishk-chouhan",
@@ -1226,7 +1384,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 16
   },
   {
    "id": "rcb-krunal-pandya",
@@ -1235,7 +1394,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 575,
-   "base": 100
+   "base": 100,
+   "set": 5
   },
   {
    "id": "rcb-nuwan-thushara",
@@ -1244,7 +1404,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 160,
-   "base": 30
+   "base": 30,
+   "set": 11
   },
   {
    "id": "rcb-phil-salt",
@@ -1253,7 +1414,8 @@
    "role": "WK",
    "overseas": true,
    "salary": 1150,
-   "base": 150
+   "base": 150,
+   "set": 7
   },
   {
    "id": "rcb-rajat-patidar",
@@ -1262,7 +1424,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 1100,
-   "base": 150
+   "base": 150,
+   "set": 2
   },
   {
    "id": "rcb-rasikh-dar",
@@ -1271,7 +1434,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 600,
-   "base": 100
+   "base": 100,
+   "set": 18
   },
   {
    "id": "rcb-romario-shepherd",
@@ -1280,7 +1444,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 150,
-   "base": 30
+   "base": 30,
+   "set": 6
   },
   {
    "id": "rcb-suyash-sharma",
@@ -1289,7 +1454,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 260,
-   "base": 50
+   "base": 50,
+   "set": 21
   },
   {
    "id": "rcb-tim-david",
@@ -1298,7 +1464,8 @@
    "role": "BAT",
    "overseas": true,
    "salary": 300,
-   "base": 50
+   "base": 50,
+   "set": 2
   },
   {
    "id": "rcb-venkatesh-iyer",
@@ -1307,7 +1474,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 700,
-   "base": 100
+   "base": 100,
+   "set": 4
   },
   {
    "id": "rcb-vicky-ostwal",
@@ -1316,7 +1484,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 21
   },
   {
    "id": "rcb-virat-kohli",
@@ -1325,7 +1494,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 2100,
-   "base": 200
+   "base": 200,
+   "set": 0
   },
   {
    "id": "rcb-yash-dayal",
@@ -1334,7 +1504,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 500,
-   "base": 100
+   "base": 100,
+   "set": 18
   },
   {
    "id": "rr-aman-rao-perala",
@@ -1343,7 +1514,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 14
   },
   {
    "id": "rr-brijesh-sharma",
@@ -1352,7 +1524,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 19
   },
   {
    "id": "rr-dasun-shanaka",
@@ -1361,7 +1534,8 @@
    "role": "AR",
    "overseas": true,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 6
   },
   {
    "id": "rr-dhruv-jurel",
@@ -1370,7 +1544,8 @@
    "role": "WK",
    "overseas": false,
    "salary": 1400,
-   "base": 150
+   "base": 150,
+   "set": 7
   },
   {
    "id": "rr-donovan-ferreira",
@@ -1379,7 +1554,8 @@
    "role": "BAT",
    "overseas": true,
    "salary": 100,
-   "base": 30
+   "base": 30,
+   "set": 3
   },
   {
    "id": "rr-jofra-archer",
@@ -1388,7 +1564,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 1250,
-   "base": 150
+   "base": 150,
+   "set": 9
   },
   {
    "id": "rr-lhuan-dre-pretorius",
@@ -1397,7 +1574,8 @@
    "role": "WK",
    "overseas": true,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 8
   },
   {
    "id": "rr-manimaran-siddharth",
@@ -1406,7 +1584,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 75,
-   "base": 30
+   "base": 30,
+   "set": 21
   },
   {
    "id": "rr-mohammed-shami",
@@ -1415,7 +1594,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 800,
-   "base": 100
+   "base": 100,
+   "set": 9
   },
   {
    "id": "rr-nandre-burger",
@@ -1424,7 +1604,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 350,
-   "base": 50
+   "base": 50,
+   "set": 10
   },
   {
    "id": "rr-ravi-bishnoi",
@@ -1433,7 +1614,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 720,
-   "base": 100
+   "base": 100,
+   "set": 12
   },
   {
    "id": "rr-ravindra-jadeja",
@@ -1442,7 +1624,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 1400,
-   "base": 150
+   "base": 150,
+   "set": 4
   },
   {
    "id": "rr-riyan-parag",
@@ -1451,7 +1634,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 1400,
-   "base": 150
+   "base": 150,
+   "set": 4
   },
   {
    "id": "rr-sandeep-sharma",
@@ -1460,7 +1644,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 400,
-   "base": 50
+   "base": 50,
+   "set": 10
   },
   {
    "id": "rr-shubham-dubey",
@@ -1469,7 +1654,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 80,
-   "base": 30
+   "base": 30,
+   "set": 14
   },
   {
    "id": "rr-sushant-mishra",
@@ -1478,7 +1664,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 90,
-   "base": 30
+   "base": 30,
+   "set": 19
   },
   {
    "id": "rr-vaibhav-sooryavanshi",
@@ -1487,7 +1674,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 110,
-   "base": 30
+   "base": 30,
+   "set": 13
   },
   {
    "id": "rr-yash-raj-punja",
@@ -1496,7 +1684,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 19
   },
   {
    "id": "rr-yashasvi-jaiswal",
@@ -1505,7 +1694,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 1800,
-   "base": 200
+   "base": 200,
+   "set": 1
   },
   {
    "id": "srh-abhishek-sharma",
@@ -1514,7 +1704,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 1400,
-   "base": 150
+   "base": 150,
+   "set": 2
   },
   {
    "id": "srh-aniket-verma",
@@ -1523,7 +1714,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 14
   },
   {
    "id": "srh-brydon-carse",
@@ -1532,7 +1724,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 100,
-   "base": 30
+   "base": 30,
+   "set": 11
   },
   {
    "id": "srh-eshan-malinga",
@@ -1541,7 +1734,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 120,
-   "base": 30
+   "base": 30,
+   "set": 11
   },
   {
    "id": "srh-harsh-dubey",
@@ -1550,7 +1744,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 16
   },
   {
    "id": "srh-heinrich-klaasen",
@@ -1559,7 +1754,8 @@
    "role": "WK",
    "overseas": true,
    "salary": 2300,
-   "base": 200
+   "base": 200,
+   "set": 0
   },
   {
    "id": "srh-ishan-kishan",
@@ -1568,7 +1764,8 @@
    "role": "WK",
    "overseas": false,
    "salary": 1125,
-   "base": 150
+   "base": 150,
+   "set": 7
   },
   {
    "id": "srh-khaleel-ahmed",
@@ -1577,7 +1774,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 480,
-   "base": 50
+   "base": 50,
+   "set": 10
   },
   {
    "id": "srh-krains-fuletra",
@@ -1586,7 +1784,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 20
   },
   {
    "id": "srh-nathan-ellis",
@@ -1595,7 +1794,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 200,
-   "base": 50
+   "base": 50,
+   "set": 11
   },
   {
    "id": "srh-nitish-kumar-reddy",
@@ -1604,7 +1804,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 600,
-   "base": 100
+   "base": 100,
+   "set": 5
   },
   {
    "id": "srh-pat-cummins",
@@ -1613,7 +1814,8 @@
    "role": "BOWL",
    "overseas": true,
    "salary": 1800,
-   "base": 200
+   "base": 200,
+   "set": 1
   },
   {
    "id": "srh-praful-hinge",
@@ -1622,7 +1824,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 20
   },
   {
    "id": "srh-sakib-hussain",
@@ -1631,7 +1834,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 20
   },
   {
    "id": "srh-salil-arora",
@@ -1640,7 +1844,8 @@
    "role": "WK",
    "overseas": false,
    "salary": 150,
-   "base": 30
+   "base": 30,
+   "set": 17
   },
   {
    "id": "srh-shivang-kumar",
@@ -1649,7 +1854,8 @@
    "role": "AR",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 16
   },
   {
    "id": "srh-smaran-ravichandran",
@@ -1658,7 +1864,8 @@
    "role": "BAT",
    "overseas": false,
    "salary": 30,
-   "base": 30
+   "base": 30,
+   "set": 14
   },
   {
    "id": "srh-t-natarajan",
@@ -1667,7 +1874,8 @@
    "role": "BOWL",
    "overseas": false,
    "salary": 500,
-   "base": 100
+   "base": 100,
+   "set": 9
   }
  ]
 }

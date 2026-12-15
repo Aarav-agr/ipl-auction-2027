@@ -1,0 +1,123 @@
+# Extra facts used to sort players into IPL-style auction sets. Claude's best knowledge; edit freely.
+# One name per line under each heading. Names must match the player lists exactly.
+
+[spin]
+Akeal Hosein
+Noor Ahmad
+Rahul Chahar
+Shreyas Gopal
+Axar Patel
+Vipraj Nigam
+Zeeshan Ansari
+Tripurana Vijay
+Jayant Yadav
+Manav Suthar
+Rashid Khan
+Sai Kishore
+Washington Sundar
+Rahul Tewatia
+Nishant Sindhu
+Anukul Roy
+Sunil Narine
+Varun Chakaravarthy
+Prashant Solanki
+Digvesh Rathi
+Kuldeep Yadav
+Shahbaz Ahmed
+Mitchell Santner
+Raghu Sharma
+Will Jacks
+Harpreet Brar
+Yuzvendra Chahal
+Musheer Khan
+Krunal Pandya
+Suyash Sharma
+Vicky Ostwal
+Kanishk Chouhan
+Manimaran Siddharth
+Ravi Bishnoi
+Ravindra Jadeja
+Riyan Parag
+Harsh Dubey
+Shivang Kumar
+Liam Livingstone
+Cooper Connolly
+
+[uncapped]
+Ayush Mhatre
+Gurjapneet Singh
+Kartik Sharma
+Mukesh Choudhary
+Ramakrishna Ghosh
+Shreyas Gopal
+Urvil Patel
+Jack Edwards
+Ashutosh Sharma
+Auqib Nabi Dar
+Madhav Tiwari
+Sameer Rizvi
+Tripurana Vijay
+Vipraj Nigam
+Zeeshan Ansari
+Anuj Rawat
+Arshad Khan
+Ashok Sharma
+Gurnoor Singh Brar
+Kumar Kushagra
+Manav Suthar
+Nishant Sindhu
+Angkrish Raghuvanshi
+Anukul Roy
+Kartik Tyagi
+Prashant Solanki
+Sarthak Ranjan
+Saurabh Dubey
+Vaibhav Arora
+Abdul Samad
+Akash Singh
+Akshat Raghuwanshi
+Arjun Tendulkar
+Arshin Kulkarni
+Ayush Badoni
+Digvesh Rathi
+Mohsin Khan
+Mukul Choudhary
+Prince Yadav
+Ashwani Kumar
+Naman Dhir
+Raghu Sharma
+Raj Angad Bawa
+Harnoor Pannu
+Harpreet Brar
+Musheer Khan
+Prabhsimran Singh
+Priyansh Arya
+Shashank Singh
+Suryansh Shedge
+Vishnu Vinod
+Vyshak Vijaykumar
+Yash Thakur
+Abhinandan Singh
+Kanishk Chouhan
+Rasikh Dar
+Suyash Sharma
+Vicky Ostwal
+Yash Dayal
+Aman Rao Perala
+Brijesh Sharma
+Manimaran Siddharth
+Shubham Dubey
+Sushant Mishra
+Vaibhav Sooryavanshi
+Yash Raj Punja
+Aniket Verma
+Harsh Dubey
+Krains Fuletra
+Praful Hinge
+Sakib Hussain
+Salil Arora
+Shivang Kumar
+Smaran Ravichandran
+
+[marquee]
+# Players named here always go in the Marquee sets, on top of the biggest salaries.

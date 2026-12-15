@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS = {
   bestN: 0,         // 0 = every player's points count; N = only a team's top N per match
   topN: 15,         // the leaderboard's second view counts only each team's top N per match
   step: 0,          // 0 = IPL-style bid steps; otherwise a fixed step in lakh
-  order: 'random',  // 'random' | 'marquee' (big base prices first) | 'role' (WK, BAT, AR, BOWL sets) | 'team' (IPL team sets)
+  order: 'sets',  // 'random' | 'marquee' (big base prices first) | 'role' (WK, BAT, AR, BOWL sets) | 'team' (IPL team sets)
   minRole: { WK: 0, BAT: 0, AR: 0, BOWL: 0 }, // fewest players of each role a squad must end with
   cX: 2,            // captain multiplier
   vcX: 1.5,         // vice-captain multiplier
@@ -61,6 +61,8 @@ export function orderQueue(pids, settings, bases, playersById, rand = Math.rando
     marquee: (p) => [-(bases?.[p] ?? 0)],
     role: (p) => [ROLES.indexOf(playersById[p]?.role), -(bases?.[p] ?? 0)],
     team: (p) => [playersById[p]?.team || '~', -(bases?.[p] ?? 0)],
+    // IPL-style sets (Marquee first); players within a set come up in random order.
+    sets: (p) => [playersById[p]?.set ?? 999],
   }[order];
   if (!key) return mixed;
   return mixed.slice().sort((a, b) => {

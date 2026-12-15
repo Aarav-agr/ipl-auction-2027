@@ -9,13 +9,14 @@ const ROLE_NAME = { BAT: 'Batter', WK: 'Wicketkeeper', AR: 'All-rounder', BOWL: 
 const ROLE_ORDER = ['WK', 'BAT', 'AR', 'BOWL'];
 const ROLE_ICON = { WK: 'WK', BAT: 'BAT', AR: 'AR', BOWL: 'BWL' };
 const pill = (r) => `<span class="rp r-${r}">${ROLE_ICON[r] || r}</span>`;
+const setName = (pid) => SETS[BY_ID[pid]?.set] || '';
 const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 const IPL_COLORS = { CSK: '#f9cd05', MI: '#004ba0', RCB: '#d1171b', KKR: '#3a225d', DC: '#17479e', PBKS: '#dd1f2d', RR: '#ea1a85', SRH: '#f26522', GT: '#1b2133', LSG: '#2ab5c6' };
 const EMOJIS = ['🦁', '🐯', '🦅', '🐺', '🦈', '🐉', '🔥', '⚡', '👑', '🚀', '💎', '🌪️', '🐍', '🦏', '🏏', '⭐'];
 const STEPS = [[0, 'IPL style (₹5 L to ₹25 L)'], [5, '₹5 L every time'], [10, '₹10 L every time'], [25, '₹25 L every time'], [50, '₹50 L every time']];
-const ORDERS = [['random', 'Random'], ['marquee', 'Big names first'], ['role', 'By role (WK, BAT, AR, BOWL)'], ['team', 'By IPL team']];
+const ORDERS = [['sets', 'IPL-style sets (Marquee first)'], ['random', 'Random'], ['marquee', 'Big names first'], ['role', 'By role (WK, BAT, AR, BOWL)'], ['team', 'By IPL team']];
 
-let db, PLAYERS = [], BY_ID = {}, IPL_TEAMS = {}, POINTS = { matches: [], history: {} };
+let db, PLAYERS = [], BY_ID = {}, IPL_TEAMS = {}, SETS = [], POINTS = { matches: [], history: {} };
 let prevChat = null;
 let room = null, code = null, unsub = null, tab = 'auction', ui = {};
 
@@ -67,7 +68,7 @@ const sfx = {
 async function boot() {
   $app.innerHTML = '<p class="muted center">Loading players…</p>';
   const pj = await (await fetch('data/players.json')).json();
-  PLAYERS = pj.players; IPL_TEAMS = pj.teams;
+  PLAYERS = pj.players; IPL_TEAMS = pj.teams; SETS = pj.sets || [];
   BY_ID = Object.fromEntries(PLAYERS.map((p) => [p.id, p]));
   await loadPoints();
   setInterval(loadPoints, 5 * 60 * 1000);
@@ -308,7 +309,7 @@ function viewAuction() {
     const tc = IPL_COLORS[p.team] || '#444';
     const lead = cur.bidder && cur.bidder === mine;
     html += `<section class="card block" style="--tc:${tc}">
-      <div class="muted small">Round ${st.round} · Player ${st.idx + 1} of ${st.queue.length}${myStars()[cur.pid] ? ' · ⭐ on your list' : ''}</div>
+      <div class="muted small">Round ${st.round}${s.order === 'sets' && setName(cur.pid) ? ` · <b>${esc(setName(cur.pid))}</b>` : ''} · Player ${st.idx + 1} of ${st.queue.length}${myStars()[cur.pid] ? ' · ⭐ on your list' : ''}</div>
       <div class="phead"><div class="avatar">${initials(p.name)}</div><div><h2 class="pname">${esc(p.name)}</h2>
         <div class="tags"><span class="ipl">${esc(p.team)}</span><span>${ROLE_NAME[p.role] || p.role}</span>${p.overseas ? '<span class="os">Overseas</span>' : ''}<span>Base ${fmt(cur.base)}</span></div></div></div>
       ${statsPanel(cur.pid)}
@@ -326,7 +327,7 @@ function viewAuction() {
       const next = [];
       for (let i = st.idx + 1; i < st.queue.length && next.length < 3; i++) if (!st.sold?.[st.queue[i]]) next.push(st.queue[i]);
       if (next.length) html += `<section class="card"><h3>Coming up</h3>${next.map((pid) => { const q = BY_ID[pid] || { name: pid };
-        return `<div class="row"><span>${pill(q.role)} ${esc(q.name)} <span class="muted small">${q.team}${q.overseas ? ' · OS' : ''}</span></span><span class="small">${fmt(st.bases?.[pid] ?? q.base)}</span></div>`; }).join('')}</section>`;
+        return `<div class="row"><span>${pill(q.role)} ${esc(q.name)} <span class="muted small">${q.team}${q.overseas ? ' · OS' : ''}${s.order === 'sets' && setName(pid) ? ` · ${esc(setName(pid))}` : ''}</span></span><span class="small">${fmt(st.bases?.[pid] ?? q.base)}</span></div>`; }).join('')}</section>`;
     }
   }
   if (ph === 'live' || ph === 'nominate') html += `<section class="card"><h3>Chat</h3>${chatBox(4, 'chatlist')}</section>`;
@@ -579,7 +580,7 @@ function myStars() { return store.get(`ipl-stars-${code}`, {}); }
 function viewPlayers() {
   const st = state(), stars = myStars(), totals = playerTotals(POINTS), hist = POINTS.history?.['2026'] || {};
   const openP = ui.openP;
-  const q = (ui.q || '').toLowerCase(), f = ui.f || 'all', team = ui.team || '';
+  const q = (ui.q || '').toLowerCase(), f = ui.f || 'all', team = ui.team || '', pset = ui.pset ?? '';
   const canEdit = isHost() && phase() === 'lobby';
   const list = PLAYERS.filter((p) => {
     if (q && !p.name.toLowerCase().includes(q)) return false;
@@ -587,6 +588,7 @@ function viewPlayers() {
     const sold = st?.sold?.[p.id];
     if (f === 'star' && !stars[p.id]) return false;
     if (f === 'open' && (sold || room.removed?.[p.id])) return false;
+    if (pset !== '' && String(p.set) !== pset) return false;
     if (f === 'sold' && !sold) return false;
     if (f === 'unsold' && !st?.unsold?.[p.id]) return false;
     return true;
@@ -594,12 +596,13 @@ function viewPlayers() {
   return `<section class="card"><h2>Players</h2>
     <div class="filters"><input id="pq" placeholder="Search" value="${esc(ui.q || '')}">
     <select id="pteam"><option value="">All IPL teams</option>${Object.keys(IPL_TEAMS).map((t) => `<option ${t === team ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    ${SETS.length ? `<select id="pset"><option value="">All sets</option>${SETS.map((n, i) => `<option value="${i}" ${String(i) === pset ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
     <select id="pf">${[['all', 'All'], ['open', 'Not sold'], ['sold', 'Sold'], ['unsold', 'Unsold'], ['star', '⭐ My list']].map(([k, l]) => `<option value="${k}" ${k === f ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <p class="muted small">${list.length} players. ⭐ marks your private list, only you see it.${canEdit ? ' As host you can take players out of the pool before the auction starts.' : ''}</p>
     ${list.map((p) => { const sold = st?.sold?.[p.id], out = room.removed?.[p.id];
       return `<div class="row ${out ? 'out' : ''}"><span><button class="star ${stars[p.id] ? 'on' : ''}" data-act="star" data-pid="${p.id}">${stars[p.id] ? '★' : '☆'}</button>${esc(p.name)}
         <button class="linkbtn plain" data-act="pinfo" data-pid="${p.id}">${pill(p.role)}</button>
-        <span class="muted small">${p.team}${p.overseas ? ' · OS' : ''} · base ${fmt(p.base)}${hist[p.id] ? ` · 2026 avg ${Math.round(hist[p.id].pts / hist[p.id].m)} pts` : ''}</span>${openP === p.id ? statsPanel(p.id) : ''}</span>
+        <span class="muted small">${p.team}${p.overseas ? ' · OS' : ''} · base ${fmt(p.base)}${setName(p.id) ? ` · ${esc(setName(p.id))}` : ''}${hist[p.id] ? ` · 2026 avg ${Math.round(hist[p.id].pts / hist[p.id].m)} pts` : ''}</span>${openP === p.id ? statsPanel(p.id) : ''}</span>
         <span class="small">${sold ? `${dot(sold.t)}${fmt(sold.p)}` : st?.unsold?.[p.id] ? '<span class="muted">Unsold</span>' : ''}${totals[p.id] ? ` · <b>${totals[p.id].pts}</b>` : ''}
         ${canEdit ? `<button class="chip" data-act="remove" data-pid="${p.id}">${out ? 'Add back' : 'Remove'}</button>` : ''}</span></div>`; }).join('')}
   </section>`;
@@ -611,7 +614,7 @@ function rulesList(s) {
   return `<ul><li>Purse ${fmt(s.purse)} per team, squads of ${s.squadSize}, ${s.overseasMax ? `at most ${s.overseasMax}` : 'any number of'} overseas players.</li>
     ${mins.length ? `<li>Every squad needs at least ${mins.join(', ')}.</li>` : ''}
     <li>${s.mode === 'app' ? `Bid on your phone. Each bid resets the ${s.timer}-second timer. When it runs out, the top bid wins.` : 'Bids are called out loud and the host records each sale.'}</li>
-    <li>Players come up ${{ random: 'in random order', marquee: 'big names first', role: 'in role sets: keepers, batters, all-rounders, then bowlers', team: 'one IPL team at a time' }[s.order] || 'in random order'}.</li>
+    <li>Players come up ${{ sets: 'in IPL-style sets: Marquee first, then batters, all-rounders, keepers, fast bowlers and spinners, then uncapped players; random order inside each set', random: 'in random order', marquee: 'big names first', role: 'in role sets: keepers, batters, all-rounders, then bowlers', team: 'one IPL team at a time' }[s.order] || 'in random order'}.</li>
     <li>Bid steps: ${s.step ? `${fmt(s.step)} every time` : '₹5 L up to ₹1 Cr, ₹10 L up to ₹2 Cr, ₹20 L up to ₹5 Cr, then ₹25 L'}.</li>
     <li>You must keep ${fmt(E.MIN_SLOT_RESERVE)} for every empty slot in your squad, so the app stops a bid that would leave you short.</li>
     <li>Unsold players can be nominated for a re-auction at half their base price (min ${fmt(E.REAUCTION_FLOOR)}).</li>
@@ -658,6 +661,8 @@ function bindActions() {
   if (pq) pq.oninput = () => { ui.q = pq.value; render(); };
   const pt = document.getElementById('pteam');
   if (pt) pt.onchange = () => { ui.team = pt.value; render(); };
+  const pss = document.getElementById('pset');
+  if (pss) pss.onchange = () => { ui.pset = pss.value; render(); };
   const pf = document.getElementById('pf');
   if (pf) pf.onchange = () => { ui.f = pf.value; render(); };
 }

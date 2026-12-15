@@ -191,6 +191,8 @@ test('auction order: marquee, role and team sets', () => {
   assert.deepEqual(E.orderQueue(ids, { order: 'marquee' }, b, PP, fixedOrder), ['x', 'z', 'y', 'w']);
   assert.deepEqual(E.orderQueue(ids, { order: 'role' }, b, PP, fixedOrder), ['w', 'y', 'x', 'z']);
   assert.deepEqual(E.orderQueue(ids, { order: 'team' }, b, PP, fixedOrder), ['x', 'z', 'w', 'y']);
+  const PS = { w: { ...PP.w, set: 1 }, x: { ...PP.x, set: 2 }, y: { ...PP.y, set: 0 }, z: { ...PP.z, set: 1 } };
+  assert.deepEqual(E.orderQueue(ids, { order: 'sets' }, b, PS, fixedOrder), ['y', 'w', 'z', 'x']);
   const st = E.startRound(null, { ...S, order: 'marquee' }, ids, b, T, 0, fixedOrder, PP);
   assert.equal(st.cur.pid, 'x');
 });
