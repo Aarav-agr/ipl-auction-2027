@@ -270,25 +270,25 @@ test('match picks stay hidden until the next IST day and add bonus', () => {
   assert.equal(rows[0].total, 25);
 });
 
-test('market prices follow form, capped per match', async () => {
+test('market prices follow form, and a breakout player gets expensive fast', async () => {
   const { marketPrices, priceOfRating, startRating } = await import('../js/market.js');
   assert.equal(priceOfRating(12), 20);
   assert.equal(priceOfRating(30), 100);
-  assert.equal(Math.round(startRating(undefined, undefined)), 16); // no history: league-average prior
-  const players = { x: { team: 'CSK' }, y: { team: 'CSK' }, z: { team: 'MI' } };
+  assert.equal(Math.round(startRating(undefined, undefined)), 16); // no history: starts low
+  const players = { x: { team: 'CSK' }, y: { team: 'CSK' }, z: { team: 'MI' }, n: { team: 'CSK' } };
   const points = { history: { '2026': { x: { m: 10, pts: 300 }, y: { m: 10, pts: 300 } } }, matches: [
-    { id: '1', date: '2027-03-26', teams: ['CSK', 'RCB'], players: { x: { pts: 120 } } },
-    { id: '2', date: '2027-03-28', teams: ['CSK', 'MI'], players: { x: { pts: 0 } } },
+    { id: '1', date: '2027-03-26', teams: ['CSK', 'RCB'], players: { x: { pts: 120 }, n: { pts: 85 } } },
+    { id: '2', date: '2027-03-28', teams: ['CSK', 'MI'], players: { x: { pts: 0 }, n: { pts: 95 } } },
   ] };
-  const pr = marketPrices({ pids: ['x', 'y', 'z'], players, points });
+  const pr = marketPrices({ pids: ['x', 'y', 'z', 'n'], players, points });
   assert.equal(pr.x.start, pr.y.start);
-  const afterBig = pr.x.hist[0].price;
-  assert.ok(afterBig > pr.x.start && afterBig <= Math.round(pr.x.start * 1.2 / 5) * 5, 'big game raises price by at most 20%');
-  assert.ok(pr.y.price < pr.y.start, 'benched player falls');
-  assert.equal(pr.z.hist.length, 1); // MI played once, z did not play: one fall
-  assert.ok(pr.x.price <= afterBig, 'a duck never raises the price');
-  // deterministic
-  assert.deepEqual(marketPrices({ pids: ['x', 'y', 'z'], players, points }), pr);
+  assert.ok(pr.x.hist[0].price > pr.x.start, 'big game raises price');
+  assert.ok(pr.x.price < pr.x.hist[0].price, 'duck lowers price');
+  assert.ok(pr.y.price < pr.y.start, 'player left out falls');
+  assert.equal(pr.z.hist.length, 1);
+  assert.equal(pr.n.start, 25);
+  assert.ok(pr.n.price >= 400, `breakout player costs ${pr.n.price} L after two big games`);
+  assert.deepEqual(marketPrices({ pids: ['x', 'y', 'z', 'n'], players, points }), pr); // same on every phone
 });
 
 test('injury replacement checks budget and top players, keeps old points', () => {

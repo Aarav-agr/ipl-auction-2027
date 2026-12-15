@@ -1,5 +1,5 @@
 import { FIREBASE_CONFIG } from './config.js';
-import { marketPrices, MARKET } from './market.js';
+import { marketPrices } from './market.js';
 import { openDB } from './db.js';
 import * as E from './engine.js';
 import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, revealed, resultFor, predictionBonus } from './league.js';
@@ -679,7 +679,13 @@ function openReqsForMe() {
 }
 function seasonPts(tid) { return board().find((r) => r.tid === tid)?.players || {}; }
 function topOf(tid) { return E.topPlayers(state(), tid, S().topN, seasonPts(tid)); }
+// A player whose IPL team has played a match that isn't scored yet: his price is out of date.
+function unscored(pid, now = db.now()) {
+  const team = BY_ID[pid]?.team;
+  return Object.values(allFixtures()).some((f) => (f.a === team || f.b === team) && fixtureStart(f) < now && !resultFor(f, POINTS));
+}
 function replWhy(r) {
+  if (unscored(r.in)) return `${BY_ID[r.in]?.name || r.in}'s last match isn't scored yet, so his price is out of date. Try again once it is.`;
   const pr = prices()[r.in]?.price;
   return E.replaceBlocker(state(), S(), r, pr ?? Infinity, BY_ID, marketIds(), topOf(r.tid));
 }
@@ -694,7 +700,8 @@ function viewMarket() {
     const outs = s.injTopOnly !== false ? top : squad;
     const out = outs.includes(ui.injOut) ? ui.injOut : '';
     const budget = out ? (st.purse?.[me] ?? s.purse) + (st.sold[out].p || 0) : 0;
-    const choices = out ? ids.filter((p) => pr[p] && pr[p].price <= budget && !E.replaceBlocker(st, s, { tid: me, out, in: p }, pr[p].price, BY_ID, ids, top)).sort((a, b) => pr[b].price - pr[a].price) : [];
+    const waiting = out ? ids.filter((p) => unscored(p)).length : 0;
+    const choices = out ? ids.filter((p) => pr[p] && pr[p].price <= budget && !unscored(p) && !E.replaceBlocker(st, s, { tid: me, out, in: p }, pr[p].price, BY_ID, ids, top)).sort((a, b) => pr[b].price - pr[a].price) : [];
     const inn = choices.includes(ui.injIn) ? ui.injIn : '';
     form = `<details class="adv" ${ui.injOpen ? 'open' : ''} id="injbox"><summary>Replace an injured player</summary>
       <label>Injured or ruled out<select class="keep" id="injout"><option value="">Pick a player</option>${outs.map((p) => `<option value="${p}" ${p === out ? 'selected' : ''}>${nm(p)} · paid ${fmt(st.sold[p].p)}</option>`).join('')}</select></label>
@@ -703,6 +710,7 @@ function viewMarket() {
         <label>Replacement<select class="keep" id="injin"><option value="">Pick from the market (${choices.length} you can afford)</option>${choices.map((p) => `<option value="${p}" ${p === inn ? 'selected' : ''}>${nm(p)} · ${BY_ID[p]?.role} · ${fmt(pr[p].price)}</option>`).join('')}</select></label>
         <label>What happened (optional)<input class="keep" id="injnote" maxlength="80" placeholder="e.g. ruled out with a hamstring injury"></label>
         <button class="btn primary wide" data-act="injreq" ${inn ? '' : 'disabled'}>Ask the host to approve</button>` : ''}
+      ${waiting ? `<p class="muted small">${waiting} players are hidden until their team's latest match is scored.</p>` : ''}
       <p class="muted small">The price is the market price when the host approves.</p></details>`;
   }
   const reqCard = (r) => {
@@ -719,7 +727,7 @@ function viewMarket() {
   const list = ids.filter((p) => pr[p] && (!q || BY_ID[p]?.name.toLowerCase().includes(q)) && (!role || BY_ID[p]?.role === role)).sort((a, b) => pr[b].price - pr[a].price || BY_ID[a].name.localeCompare(BY_ID[b].name));
   const n = POINTS.matches?.length || 0;
   return `<section class="card"><h2>Market</h2>
-      <p class="muted small">Players nobody owns, priced like stocks. Prices start from IPL 2025 and 2026 form and move after every IPL 2027 match with how each player did, at most ${Math.round(MARKET.maxMove * 100)}% a match. Same formula for everyone, straight from the scorecards.${n ? '' : ' Nothing has moved yet: the first IPL 2027 match starts it.'}</p>
+      <p class="muted small">Players nobody owns, priced like stocks. Prices start from the last two IPL seasons and move after every IPL 2027 match with how each player did, recent games counting most, so a player who suddenly starts scoring big gets expensive fast. Same formula for everyone, straight from the scorecards. A player can't be picked while one of his team's matches is still waiting for its scorecard.${n ? '' : ' Nothing has moved yet: the first IPL 2027 match starts it.'}</p>
       ${form}</section>
     ${open.length ? `<section class="card"><h2>Waiting for the host</h2>${open.map(reqCard).join('')}</section>` : ''}
     <section class="card"><h2>Prices</h2>
@@ -798,7 +806,7 @@ function rulesList(s) {
     <li>Unsold players can be nominated for a re-auction at half their base price (min ${fmt(E.REAUCTION_FLOOR)}).</li>
     ${s.trades !== false ? '<li>After the auction, teams can swap players in the Squads tab if both agree. Squad size and overseas limits still apply. Points before the trade stay with the old team; the new team scores from the next day.</li>' : ''}
     ${s.injuries !== false ? `<li>Mid-season, if ${s.injTopOnly !== false ? `a player in your top ${s.topN} (most points for your team so far)` : 'one of your players'} is injured or ruled out, you can swap him for a player nobody owns from the Market tab, once the host approves. You can spend your purse left plus what you paid for the injured player. He leaves your squad for good; his points so far stay, and the new player scores from the next day.</li>
-    <li>Market prices move after every IPL match, the same formula for everyone, worked out from real scorecards: they start from each player's IPL 2025 and 2026 form and follow his 2027 points, moving at most 20% a match.</li>` : ''}
+    <li>Market prices move after every IPL match, the same formula for everyone, worked out from real scorecards: they start from each player's last two IPL seasons and follow his 2027 games, recent ones counting most. A player can't be picked while one of his team's matches is still waiting for its scorecard, so nobody gets a hot player cheap before his price catches up.</li>` : ''}
     ${s.predPts > 0 ? `<li>Pick the winner of each IPL match in the Predict tab before it starts. Picks and results stay hidden until the next day, then each right pick adds ${s.predPts} points to your team.</li>` : ''}
     <li>Captain scores ${s.cX}×, vice-captain ${s.vcX}×. A change counts from the next day's matches.</li>
     <li>Every player in your squad scores in every match they play. The leaderboard also has a second view where only each team's top ${s.topN} scorers in a match count.</li></ul>`;
@@ -1009,7 +1017,8 @@ async function act(a, d) {
       const r0 = injReqs().find((r) => r.id === d.id);
       if (!r0) break;
       const price = prices()[r0.in]?.price, ids2 = marketIds(), top = topOf(r0.tid);
-      let why = null;
+      let why = unscored(r0.in) ? replWhy(r0) : null;
+      if (why) { toast(why); break; }
       const res = await tx((st) => {
         const r = st?.injuries?.[d.id];
         if (!r || r.status !== 'open') { why = 'That request is no longer open'; return undefined; }
