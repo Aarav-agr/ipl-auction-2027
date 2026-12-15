@@ -19,19 +19,55 @@ export const DEFAULT_SETTINGS = {
   overseasMax: 10,  // per squad, 0 = no limit
   mode: 'app',      // 'app' = everyone bids on their phone, 'verbal' = host records sales
   bestN: 0,         // 0 = every player's points count; N = only a team's top N per match
+  topN: 15,         // the leaderboard's second view counts only each team's top N per match
+  step: 0,          // 0 = IPL-style bid steps; otherwise a fixed step in lakh
+  order: 'random',  // 'random' | 'marquee' (big base prices first) | 'role' (WK, BAT, AR, BOWL sets) | 'team' (IPL team sets)
+  minRole: { WK: 0, BAT: 0, AR: 0, BOWL: 0 }, // fewest players of each role a squad must end with
+  cX: 2,            // captain multiplier
+  vcX: 1.5,         // vice-captain multiplier
+  showNext: true,   // show the next few players coming up
 };
 
-export function increment(bid) {
+export const ROLES = ['WK', 'BAT', 'AR', 'BOWL'];
+
+// Settings from the database merged over defaults (Firebase drops empty values).
+export function withDefaults(settings) {
+  const s = { ...DEFAULT_SETTINGS, ...(settings || {}) };
+  s.minRole = { ...DEFAULT_SETTINGS.minRole, ...(settings?.minRole || {}) };
+  return s;
+}
+
+export function increment(bid, settings) {
+  if (settings?.step > 0) return settings.step;
   if (bid < 100) return 5;
   if (bid < 200) return 10;
   if (bid < 500) return 20;
   return 25;
 }
 
-export function nextBid(cur) {
+export function nextBid(cur, settings) {
   if (!cur) return null;
   if (!cur.bidder) return cur.base;
-  return cur.bid + increment(cur.bid);
+  return cur.bid + increment(cur.bid, settings);
+}
+
+// Queue order for a round. Sets are shuffled inside so it still feels like an auction.
+export function orderQueue(pids, settings, bases, playersById, rand = Math.random) {
+  const order = settings?.order || 'random';
+  if (order === 'random' || !playersById) return shuffle(pids, rand);
+  const mixed = shuffle(pids, rand);
+  const pos = new Map(mixed.map((p, i) => [p, i]));
+  const key = {
+    marquee: (p) => [-(bases?.[p] ?? 0)],
+    role: (p) => [ROLES.indexOf(playersById[p]?.role), -(bases?.[p] ?? 0)],
+    team: (p) => [playersById[p]?.team || '~', -(bases?.[p] ?? 0)],
+  }[order];
+  if (!key) return mixed;
+  return mixed.slice().sort((a, b) => {
+    const ka = key(a), kb = key(b);
+    for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] < kb[i] ? -1 : 1;
+    return pos.get(a) - pos.get(b);
+  });
 }
 
 export function shuffle(arr, rand = Math.random) {
@@ -60,9 +96,31 @@ export function bidBlocker(state, settings, teamId, amount, playersById, now) {
   if (cur.paused) return 'Auction is paused';
   if (now > cur.endsAt) return 'Time is up';
   if (cur.bidder === teamId) return 'You are the highest bidder';
-  const min = nextBid(cur);
+  const min = nextBid(cur, settings);
   if (amount < min) return `Bid must be at least ${fmt(min)}`;
   return purseBlocker(state, settings, teamId, amount, cur.pid, playersById);
+}
+
+const ROLE_PLURAL = { WK: 'wicketkeepers', BAT: 'batters', AR: 'all-rounders', BOWL: 'bowlers' };
+
+// Role slots still needed if this team also buys pid.
+export function rolesStillNeeded(state, settings, teamId, pid, playersById) {
+  const have = { WK: 0, BAT: 0, AR: 0, BOWL: 0 };
+  for (const p of squadOf(state, teamId)) if (playersById[p]) have[playersById[p].role]++;
+  if (pid && playersById[pid]) have[playersById[pid].role]++;
+  const need = {};
+  for (const r of ROLES) {
+    const n = Math.max(0, (settings.minRole?.[r] || 0) - have[r]);
+    if (n) need[r] = n;
+  }
+  return need;
+}
+
+// Most a team can bid for pid right now (keeps the reserve for empty slots).
+export function maxBidFor(state, settings, teamId, pid, playersById) {
+  const { count } = teamCounts(state, teamId, playersById);
+  const purse = state?.purse?.[teamId] ?? settings.purse;
+  return Math.max(0, purse - Math.max(0, settings.squadSize - count - 1) * MIN_SLOT_RESERVE);
 }
 
 export function purseBlocker(state, settings, teamId, amount, pid, playersById) {
@@ -70,10 +128,15 @@ export function purseBlocker(state, settings, teamId, amount, pid, playersById) 
   if (count >= settings.squadSize) return 'Your squad is full';
   if (settings.overseasMax > 0 && playersById[pid]?.overseas && overseas >= settings.overseasMax)
     return `You already have ${settings.overseasMax} overseas players`;
-  const purse = state.purse?.[teamId] ?? settings.purse;
-  const reserve = (settings.squadSize - count - 1) * MIN_SLOT_RESERVE;
-  if (amount > purse - reserve)
-    return `Max you can bid is ${fmt(Math.max(0, purse - reserve))} (keeping ${fmt(MIN_SLOT_RESERVE)} per empty slot)`;
+  const need = rolesStillNeeded(state, settings, teamId, pid, playersById);
+  const needTotal = Object.values(need).reduce((a, b) => a + b, 0);
+  if (needTotal > settings.squadSize - count - 1) {
+    const list = Object.entries(need).map(([r, n]) => `${n} more ${ROLE_PLURAL[r]}`).join(' and ');
+    return `You need ${list}, so you can't buy this player`;
+  }
+  const max = maxBidFor(state, settings, teamId, pid, playersById);
+  if (amount > max)
+    return `Max you can bid is ${fmt(max)} (keeping ${fmt(MIN_SLOT_RESERVE)} per empty slot)`;
   return null;
 }
 
@@ -110,11 +173,11 @@ export function allFull(state, settings, teamIds) {
 }
 
 // Start (or restart for a re-auction) with a list of players and their base prices.
-export function startRound(state, settings, pids, bases, teamIds, now, rand) {
+export function startRound(state, settings, pids, bases, teamIds, now, rand, playersById) {
   if (state === null) state = {};
   const purse = state.purse || Object.fromEntries(teamIds.map((t) => [t, settings.purse]));
   const next = {
-    ...state, phase: 'live', round: (state.round || 0) + 1, queue: shuffle(pids, rand), idx: 0,
+    ...state, phase: 'live', round: (state.round || 0) + 1, queue: orderQueue(pids, settings, bases, playersById, rand), idx: 0,
     bases, purse, unsold: state.phase === 'nominate' ? removeKeys(state.unsold, pids) : state.unsold || null,
     noms: null, cur: null,
   };

@@ -172,3 +172,47 @@ test('LocalDB transactions and subscriptions', async () => {
   off();
   db.channel?.close?.();
 });
+
+test('fixed bid step and defaults', () => {
+  assert.equal(E.nextBid({ base: 50, bid: 500, bidder: 't1' }, { step: 10 }), 510);
+  const s = E.withDefaults({ purse: 500, minRole: { WK: 2 } });
+  assert.equal(s.minRole.WK, 2);
+  assert.equal(s.minRole.BOWL, 0);
+  assert.equal(s.cX, 2);
+});
+
+test('auction order: marquee, role and team sets', () => {
+  const PP = {
+    w: { id: 'w', role: 'WK', team: 'MI' }, x: { id: 'x', role: 'BOWL', team: 'CSK' },
+    y: { id: 'y', role: 'BAT', team: 'RCB' }, z: { id: 'z', role: 'BOWL', team: 'MI' },
+  };
+  const b = { w: 50, x: 200, y: 100, z: 150 };
+  const ids = ['w', 'x', 'y', 'z'];
+  assert.deepEqual(E.orderQueue(ids, { order: 'marquee' }, b, PP, fixedOrder), ['x', 'z', 'y', 'w']);
+  assert.deepEqual(E.orderQueue(ids, { order: 'role' }, b, PP, fixedOrder), ['w', 'y', 'x', 'z']);
+  assert.deepEqual(E.orderQueue(ids, { order: 'team' }, b, PP, fixedOrder), ['x', 'z', 'w', 'y']);
+  const st = E.startRound(null, { ...S, order: 'marquee' }, ids, b, T, 0, fixedOrder, PP);
+  assert.equal(st.cur.pid, 'x');
+});
+
+test('role minimums block buys that would leave no room', () => {
+  const PP = {
+    a: { id: 'a', role: 'BAT', overseas: false }, b: { id: 'b', role: 'BAT', overseas: false },
+    c: { id: 'c', role: 'WK', overseas: false },
+  };
+  const s = { ...S, squadSize: 2, overseasMax: 0, minRole: { WK: 1, BAT: 0, AR: 0, BOWL: 0 } };
+  let st = { phase: 'live', sold: { a: { t: 't1', p: 50 } }, purse: { t1: 950, t2: 1000 }, cur: { pid: 'b', base: 50, bid: 0, bidder: null, endsAt: 1e9 } };
+  assert.match(E.purseBlocker(st, s, 't1', 50, 'b', PP), /1 more wicketkeepers/);
+  assert.equal(E.purseBlocker(st, s, 't1', 50, 'c', PP), null);
+  assert.equal(E.purseBlocker(st, s, 't2', 50, 'b', PP), null);
+  assert.equal(E.maxBidFor(st, s, 't1', 'c', PP), 950);
+  assert.equal(E.maxBidFor(st, s, 't2', 'c', PP), 980);
+});
+
+test('custom captain multipliers', () => {
+  const teams = { t1: { name: 'A' } };
+  const sold = { a: { t: 't1', p: 100 } };
+  const caps = { t1: { 1: { c: 'a', vc: null } } };
+  const points = { matches: [{ id: 'm1', date: '2027-04-01', players: { a: { pts: 10 } } }] };
+  assert.equal(leaderboard({ teams, sold, caps, points, cX: 3 })[0].total, 30);
+});

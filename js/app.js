@@ -7,8 +7,14 @@ const $app = document.getElementById('app');
 const COLORS = ['#f5a623', '#4a90e2', '#e94e77', '#50e3c2', '#b388ff', '#7ed321', '#ff7043', '#26c6da', '#ffd54f', '#90a4ae'];
 const ROLE_NAME = { BAT: 'Batter', WK: 'Wicketkeeper', AR: 'All-rounder', BOWL: 'Bowler' };
 const ROLE_ORDER = ['WK', 'BAT', 'AR', 'BOWL'];
+const ROLE_ICON = { WK: '🧤', BAT: '🏏', AR: '⚡', BOWL: '🎯' };
+const IPL_COLORS = { CSK: '#f9cd05', MI: '#004ba0', RCB: '#d1171b', KKR: '#3a225d', DC: '#17479e', PBKS: '#dd1f2d', RR: '#ea1a85', SRH: '#f26522', GT: '#1b2133', LSG: '#2ab5c6' };
+const EMOJIS = ['🦁', '🐯', '🦅', '🐺', '🦈', '🐉', '🔥', '⚡', '👑', '🚀', '💎', '🌪️', '🐍', '🦏', '🏏', '⭐'];
+const STEPS = [[0, 'IPL style (₹5 L to ₹25 L)'], [5, '₹5 L every time'], [10, '₹10 L every time'], [25, '₹25 L every time'], [50, '₹50 L every time']];
+const ORDERS = [['random', 'Random'], ['marquee', 'Big names first'], ['role', 'By role (WK, BAT, AR, BOWL)'], ['team', 'By IPL team']];
 
 let db, PLAYERS = [], BY_ID = {}, IPL_TEAMS = {}, POINTS = { matches: [], history: {} };
+let prevChat = null;
 let room = null, code = null, unsub = null, tab = 'auction', ui = {};
 
 // ---------- small helpers ----------
@@ -29,6 +35,31 @@ function toast(msg) {
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600);
 }
+
+// ---------- sound and vibration ----------
+let actx = null;
+const soundOn = () => store.get('ipl-sound', true);
+window.addEventListener('pointerdown', () => {
+  try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch { /* no audio */ }
+}, { passive: true });
+function beep(freq, ms = 90, delay = 0, vol = 0.08) {
+  if (!soundOn() || !actx) return;
+  try {
+    const t = actx.currentTime + delay / 1000, o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq; o.type = 'triangle';
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + ms / 1000 + 0.02);
+  } catch { /* ignore */ }
+}
+const buzz = (p) => { if (soundOn() && navigator.vibrate) navigator.vibrate(p); };
+const sfx = {
+  bid: () => beep(660, 70),
+  outbid: () => { beep(520, 110); beep(390, 160, 120); buzz([120, 60, 120]); },
+  tick: () => beep(880, 40, 0, 0.05),
+  sold: () => { beep(523, 120); beep(659, 120, 110); beep(784, 220, 220); },
+  won: () => { beep(659, 120); beep(784, 120, 110); beep(1047, 300, 220); buzz([60, 40, 200]); },
+  unsold: () => beep(300, 200),
+};
 
 // ---------- boot ----------
 async function boot() {
@@ -74,14 +105,7 @@ function renderHome() {
       <form id="create">
         <input name="league" placeholder="League name" maxlength="30" required>
         <input name="team" placeholder="Your team name" maxlength="24" required>
-        <div class="grid2">
-          <label>Purse (₹ crore)<input name="purse" type="number" min="10" max="500" value="${E.DEFAULT_SETTINGS.purse / 100}"></label>
-          <label>Squad size<input name="squadSize" type="number" min="11" max="40" value="${E.DEFAULT_SETTINGS.squadSize}"></label>
-          <label>Bid timer (sec)<input name="timer" type="number" min="5" max="60" value="${E.DEFAULT_SETTINGS.timer}"></label>
-          <label>Max overseas<input name="overseasMax" type="number" min="0" max="40" value="${E.DEFAULT_SETTINGS.overseasMax}"></label>
-          <label>Bidding<select name="mode"><option value="app">Everyone bids on phone</option><option value="verbal">Host records bids</option></select></label>
-          <label>Points that count<select name="bestN"><option value="0">All players</option><option value="11">Best 11 each match</option></select></label>
-        </div>
+        ${settingsFields(E.withDefaults({}))}
         <button class="btn primary">Create league</button></form></section>`;
   document.getElementById('join').onsubmit = async (e) => {
     e.preventDefault();
@@ -91,21 +115,58 @@ function renderHome() {
   document.getElementById('create').onsubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const settings = {
-      purse: Math.round(Number(f.get('purse')) * 100), squadSize: Number(f.get('squadSize')),
-      timer: Number(f.get('timer')), overseasMax: Number(f.get('overseasMax')),
-      mode: f.get('mode'), bestN: Number(f.get('bestN')),
-    };
+    let settings;
+    try { settings = readSettings(e.target); } catch (err) { return toast(err.message); }
     let c = newCode();
     while (await db.get(`rooms/${c}/meta`)) c = newCode();
     const tid = 't' + rid(5), key = rid(10);
     await db.set(`rooms/${c}`, {
       meta: { name: String(f.get('league')).trim(), hostTid: tid, created: db.now(), settings },
-      teams: { [tid]: { name: String(f.get('team')).trim(), key, color: COLORS[0], joined: db.now() } },
+      teams: { [tid]: { name: String(f.get('team')).trim(), key, color: COLORS[0], emoji: EMOJIS[0], joined: db.now() } },
     });
     saveMine(c, tid, key, String(f.get('team')).trim(), String(f.get('league')).trim());
     location.hash = `#/r/${c}`;
   };
+}
+
+function settingsFields(s) {
+  const num = (name, label, val, min, max, step = 1) => `<label>${label}<input class="keep" id="set-${name}" name="${name}" type="number" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
+  const sel = (name, label, list, val) => `<label>${label}<select class="keep" id="set-${name}" name="${name}">${list.map(([v, l]) => `<option value="${v}" ${String(v) === String(val) ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
+  return `<div class="grid2">
+      ${num('purse', 'Purse (₹ crore)', s.purse / 100, 10, 500, 0.5)}
+      ${num('squadSize', 'Squad size', s.squadSize, 5, 40)}
+      ${num('timer', 'Bid timer (sec)', s.timer, 5, 60)}
+      ${num('overseasMax', 'Max overseas (0 = no limit)', s.overseasMax, 0, 40)}
+      ${sel('mode', 'Bidding', [['app', 'Everyone bids on phone'], ['verbal', 'Host records bids']], s.mode)}
+      ${num('topN', 'Leaderboard "top players" view', s.topN, 1, 40)}
+    </div>
+    <details class="adv"><summary>More options</summary>
+      <div class="grid2">
+        ${sel('order', 'Auction order', ORDERS, s.order)}
+        ${sel('step', 'Bid step', STEPS, s.step)}
+        ${num('cX', 'Captain points ×', s.cX, 1, 5, 0.5)}
+        ${num('vcX', 'Vice-captain points ×', s.vcX, 1, 5, 0.5)}
+      </div>
+      <p class="muted small">Fewest players of each role a squad must have</p>
+      <div class="grid4">${E.ROLES.map((r) => num('min' + r, `${ROLE_ICON[r]} ${r}`, s.minRole[r] || 0, 0, 15)).join('')}</div>
+      <label class="check"><input type="checkbox" class="keep" id="set-showNext" name="showNext" ${s.showNext ? 'checked' : ''}> Show the next 3 players coming up</label>
+    </details>`;
+}
+
+function readSettings(form) {
+  const f = new FormData(form), n = (k, d) => (f.get(k) === null || f.get(k) === '' ? d : Number(f.get(k)));
+  const d = E.DEFAULT_SETTINGS;
+  const s = {
+    purse: Math.round(n('purse', d.purse / 100) * 100), squadSize: n('squadSize', d.squadSize),
+    timer: n('timer', d.timer), overseasMax: n('overseasMax', d.overseasMax), mode: f.get('mode') || d.mode,
+    bestN: 0, topN: n('topN', d.topN), order: f.get('order') || d.order, step: n('step', 0),
+    cX: n('cX', d.cX), vcX: n('vcX', d.vcX), showNext: f.get('showNext') === 'on',
+    minRole: Object.fromEntries(E.ROLES.map((r) => [r, n('min' + r, 0)])),
+  };
+  const roleSum = Object.values(s.minRole).reduce((a, b) => a + b, 0);
+  if (roleSum > s.squadSize) throw new Error(`Role minimums add up to ${roleSum}, more than the squad size of ${s.squadSize}`);
+  if (s.purse < s.squadSize * E.MIN_SLOT_RESERVE) throw new Error(`Purse must be at least ${fmt(s.squadSize * E.MIN_SLOT_RESERVE)} for ${s.squadSize} players`);
+  return s;
 }
 
 function saveMine(c, tid, key, name, league) {
@@ -123,7 +184,7 @@ async function joinRoom(c, teamName) {
   if ((teams.length + 1) * r.meta.settings.squadSize > pool)
     return toast(`League is full: ${pool} players fit ${Math.floor(pool / r.meta.settings.squadSize)} teams of ${r.meta.settings.squadSize}`);
   const tid = 't' + rid(5), key = rid(10);
-  await db.set(`rooms/${c}/teams/${tid}`, { name: teamName, key, color: COLORS[teams.length % COLORS.length], joined: db.now() });
+  await db.set(`rooms/${c}/teams/${tid}`, { name: teamName, key, color: COLORS[teams.length % COLORS.length], emoji: EMOJIS[teams.length % EMOJIS.length], joined: db.now() });
   saveMine(c, tid, key, teamName, r.meta.name);
   location.hash = `#/r/${c}`;
 }
@@ -135,7 +196,11 @@ function openRoom(c, key) {
     code = c; room = null; tab = 'auction'; ui = {};
     $app.innerHTML = '<p class="muted center">Opening league…</p>';
     unsub = db.subscribe(`rooms/${c}`, (val) => {
+      const before = room?.state, had = !!room;
       room = val;
+      if (before) events(before, room?.state);
+      if (had && room) chatEvents(prevChat, room.chat);
+      prevChat = room?.chat;
       if (key && room?.teams) {
         const hit = Object.entries(room.teams).find(([, t]) => t.key === key);
         if (hit) { saveMine(c, hit[0], key, hit[1].name, room.meta?.name); toast(`Signed in as ${hit[1].name}`); }
@@ -146,7 +211,7 @@ function openRoom(c, key) {
   }
 }
 
-const S = () => ({ ...E.DEFAULT_SETTINGS, ...(room?.meta?.settings || {}) });
+const S = () => E.withDefaults(room?.meta?.settings);
 const teamIds = () => Object.keys(room?.teams || {}).sort((a, b) => (room.teams[a].joined || 0) - (room.teams[b].joined || 0));
 const myTid = () => (me() && room?.teams?.[me().tid] ? me().tid : null);
 const isHost = () => myTid() && room.meta.hostTid === myTid();
@@ -154,21 +219,57 @@ const state = () => room?.state || null;
 const phase = () => state()?.phase || 'lobby';
 function poolIds(r = room) { return PLAYERS.filter((p) => !r?.removed?.[p.id]).map((p) => p.id); }
 const teamName = (tid) => esc(room?.teams?.[tid]?.name || '?');
-const dot = (tid) => `<i class="dot" style="background:${room?.teams?.[tid]?.color || '#888'}"></i>`;
+const dot = (tid) => {
+  const t = room?.teams?.[tid];
+  return t?.emoji ? `<i class="badge" style="background:${t.color || '#888'}">${t.emoji}</i>` : `<i class="dot" style="background:${t?.color || '#888'}"></i>`;
+};
+
+// Sounds, vibration and the SOLD banner when the shared state changes.
+function events(a, b) {
+  if (!a || !b) return;
+  const mine = myTid(), ca = a.cur, cb = b.cur;
+  if (ca && (!cb || cb.pid !== ca.pid) && a.phase === 'live') {
+    const sale = b.sold?.[ca.pid], p = BY_ID[ca.pid];
+    if (sale && (!a.sold || !a.sold[ca.pid])) {
+      banner(`SOLD`, `${esc(p?.name || ca.pid)} to ${dot(sale.t)}${teamName(sale.t)}`, fmt(sale.p), room.teams?.[sale.t]?.color);
+      sale.t === mine ? sfx.won() : sfx.sold();
+    } else if (b.unsold?.[ca.pid]) { banner('UNSOLD', esc(p?.name || ca.pid), '', '#555'); sfx.unsold(); }
+  }
+  if (ca && cb && ca.pid === cb.pid && cb.bidder && cb.bidder !== ca.bidder) {
+    if (ca.bidder === mine && mine) sfx.outbid();
+    else if (cb.bidder !== mine) sfx.bid();
+  }
+}
+function banner(title, line, price, color) {
+  let el = document.getElementById('banner');
+  if (!el) { el = document.createElement('div'); el.id = 'banner'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="bn" style="border-color:${color || 'var(--accent)'}"><div class="bt">${title}</div><div>${line}</div>${price ? `<div class="bp">${price}</div>` : ''}</div>`;
+  el.className = 'show';
+  clearTimeout(banner.t); banner.t = setTimeout(() => (el.className = ''), 2600);
+}
 
 function render() {
   if (!room) { $app.innerHTML = `<p class="center">No league with code ${esc(code)}. <a href="#/">Back</a></p>`; return; }
   const focus = document.activeElement?.id;
-  const tabs = [['auction', 'Auction'], ['squads', 'Squads'], ['board', 'Leaderboard'], ['matches', 'Matches'], ['players', 'Players'], ['rules', 'Rules']];
-  const views = { auction: viewAuction, squads: viewSquads, board: viewBoard, matches: viewMatches, players: viewPlayers, rules: viewRules };
+  const kept = {};
+  $app.querySelectorAll('.keep[id]').forEach((el) => { kept[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
+  const openAdv = $app.querySelector('details.adv')?.open;
+  if (tab === 'chat') markRead();
+  const unread = unreadCount();
+  const tabs = [['auction', 'Auction'], ['chat', `Chat${unread ? ` <b class="unread">${unread}</b>` : ''}`], ['squads', 'Squads'], ['board', 'Leaderboard'], ['matches', 'Matches'], ['players', 'Players'], ['rules', 'Rules']];
+  const views = { auction: viewAuction, chat: viewChat, squads: viewSquads, board: viewBoard, matches: viewMatches, players: viewPlayers, rules: viewRules };
   $app.innerHTML = `
     <header class="top room"><a href="#/" class="back">‹</a><div><h1>${esc(room.meta.name)}</h1>
-      <p class="muted">Code <b>${esc(code)}</b>${myTid() ? ` · You are ${dot(myTid())}${teamName(myTid())}` : ' · Watching'}</p></div></header>
+      <p class="muted">Code <b>${esc(code)}</b>${myTid() ? ` · You are ${dot(myTid())}${teamName(myTid())}` : ' · Watching'}</p></div>
+      <button class="sound" data-act="sound" title="Sound and vibration">${soundOn() ? '🔊' : '🔇'}</button></header>
     <nav class="tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</nav>
     <main>${views[tab]()}</main>`;
   $app.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; render(); }));
+  for (const [id, v] of Object.entries(kept)) { const el = document.getElementById(id); if (el) { if (el.type === 'checkbox') el.checked = v; else el.value = v; } }
+  if (openAdv) { const d = $app.querySelector('details.adv'); if (d) d.open = true; }
   bindActions();
-  if (focus) { const el = document.getElementById(focus); if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
+  const cl = document.getElementById('chatlist'); if (cl) cl.scrollTop = cl.scrollHeight;
+  if (focus) { const el = document.getElementById(focus); if (el) { el.focus(); try { if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } catch { /* number inputs */ } } }
   tick();
 }
 
@@ -181,13 +282,15 @@ function viewAuction() {
   if (ph === 'live' && st.cur) {
     const cur = st.cur, p = BY_ID[cur.pid] || { name: cur.pid };
     const hist = POINTS.history?.['2026']?.[cur.pid];
-    html += `<section class="card block">
+    const tc = IPL_COLORS[p.team] || '#444';
+    const lead = cur.bidder && cur.bidder === mine;
+    html += `<section class="card block" style="--tc:${tc}">
       <div class="muted small">Round ${st.round} · Player ${st.idx + 1} of ${st.queue.length}${myStars()[cur.pid] ? ' · ⭐ on your list' : ''}</div>
-      <h2 class="pname">${esc(p.name)}</h2>
-      <div class="tags"><span>${esc(IPL_TEAMS[p.team] || p.team)}</span><span>${ROLE_NAME[p.role] || p.role}</span>${p.overseas ? '<span class="os">Overseas</span>' : ''}<span>Base ${fmt(cur.base)}</span>${hist ? `<span>IPL 2026: ${hist.pts} pts in ${hist.m}</span>` : ''}</div>
+      <div class="phead"><div class="avatar">${ROLE_ICON[p.role] || '🏏'}</div><div><h2 class="pname">${esc(p.name)}</h2>
+        <div class="tags"><span class="ipl">${esc(p.team)}</span><span>${ROLE_NAME[p.role] || p.role}</span>${p.overseas ? '<span class="os">✈️ Overseas</span>' : ''}<span>Base ${fmt(cur.base)}</span>${hist ? `<span>IPL 2026: ${hist.pts} pts in ${hist.m}</span>` : ''}</div></div></div>
       <div class="bidline"><div><div class="muted small">${cur.bidder ? 'Highest bid' : 'Opening bid'}</div>
-        <div class="big">${fmt(cur.bidder ? cur.bid : cur.base)}</div><div>${cur.bidder ? `${dot(cur.bidder)}${teamName(cur.bidder)}` : '<span class="muted">No bids yet</span>'}</div></div>
-        <div class="clock" id="clock">${cur.paused ? 'Paused' : ''}</div></div>
+        <div class="big ${lead ? 'lead' : ''}">${fmt(cur.bidder ? cur.bid : cur.base)}</div><div>${cur.bidder ? `${dot(cur.bidder)}${teamName(cur.bidder)}${lead ? ' <b class="you">You lead</b>' : ''}` : '<span class="muted">No bids yet</span>'}</div></div>
+        ${s.mode === 'app' ? `<div class="ringwrap"><svg viewBox="0 0 100 100" class="ring"><circle cx="50" cy="50" r="44" class="trk"/><circle cx="50" cy="50" r="44" class="fg" id="ringfg"/></svg><div class="clock" id="clock">${cur.paused ? 'II' : ''}</div></div>` : '<div class="clock" id="clock"></div>'}</div>
       ${s.mode === 'app' && mine ? bidButtons(cur) : ''}
       ${s.mode === 'verbal' && isHost() ? verbalControls(cur) : ''}
       ${s.mode === 'verbal' && !isHost() ? '<p class="muted">Call your bids out loud. The host records the sale.</p>' : ''}
@@ -195,29 +298,60 @@ function viewAuction() {
         ${s.mode === 'app' ? `<button class="btn" data-act="closenow">${cur.bidder ? 'Sell now' : 'Mark unsold'}</button>` : ''}
         <button class="btn" data-act="undo" ${st.lastSold?.length ? '' : 'disabled'}>Undo last sale</button></div>` : ''}
     </section>`;
+    if (s.showNext) {
+      const next = [];
+      for (let i = st.idx + 1; i < st.queue.length && next.length < 3; i++) if (!st.sold?.[st.queue[i]]) next.push(st.queue[i]);
+      if (next.length) html += `<section class="card"><h3>Coming up</h3>${next.map((pid) => { const q = BY_ID[pid] || { name: pid };
+        return `<div class="row"><span>${ROLE_ICON[q.role] || ''} ${esc(q.name)} <span class="muted small">${q.team}${q.overseas ? ' · ✈️' : ''}</span></span><span class="small">${fmt(st.bases?.[pid] ?? q.base)}</span></div>`; }).join('')}</section>`;
+    }
   }
+  if (ph === 'live' || ph === 'nominate') html += `<section class="card"><h3>Chat</h3>${chatBox(4, 'chatlist')}</section>`;
   if (ph === 'nominate') html += viewNominate();
   if (ph === 'done') html += `<section class="card"><h2>Auction finished 🎉</h2><p>Set your captain and vice-captain in the Squads tab. Points come in after each IPL match.</p>
     ${isHost() ? '<button class="btn" data-act="reopen">Reopen re-auction</button>' : ''}</section>`;
   if (st.lastSold?.length) html += `<section class="card"><h3>Last sold</h3>${st.lastSold.map((pid) => `<div class="row"><span>${esc(BY_ID[pid]?.name || pid)}</span><span>${dot(st.sold[pid]?.t)}${teamName(st.sold[pid]?.t)} · <b>${fmt(st.sold[pid]?.p)}</b></span></div>`).join('')}</section>`;
   html += pursesCard();
+  html += salesLog();
   return html;
+}
+
+function salesLog() {
+  const sold = Object.entries(state()?.sold || {}).map(([pid, x]) => ({ pid, ...x }));
+  if (!sold.length) return '';
+  const big = sold.slice().sort((a, b) => b.p - a.p).slice(0, 5);
+  const byTime = sold.slice().sort((a, b) => b.at - a.at);
+  const total = sold.reduce((a, x) => a + x.p, 0);
+  return `<section class="card"><h3>Biggest buys</h3>
+    ${big.map((x, i) => `<div class="row"><span>${i + 1}. ${esc(BY_ID[x.pid]?.name || x.pid)} <span class="muted small">${BY_ID[x.pid]?.team || ''}</span></span><span>${dot(x.t)}<b>${fmt(x.p)}</b></span></div>`).join('')}
+    <details><summary class="small">All ${sold.length} sales · ${fmt(total)} spent</summary>
+    ${byTime.map((x) => `<div class="row small"><span>${esc(BY_ID[x.pid]?.name || x.pid)}${x.r > 1 ? ' <span class="muted">(re-auction)</span>' : ''}</span><span>${dot(x.t)}${teamName(x.t)} · ${fmt(x.p)}</span></div>`).join('')}</details></section>`;
 }
 
 function bidButtons(cur) {
   const mine = myTid(), now = db.now(), st = state(), s = S();
-  const min = E.nextBid(cur);
-  const amounts = [...new Set(cur.bidder ? [min, cur.bid + 50, cur.bid + 100].filter((a) => a >= min) : [min])];
+  const min = E.nextBid(cur, s);
+  const amounts = [...new Set(cur.bidder ? [min, cur.bid + 50, cur.bid + 100].filter((a) => a >= min) : [min, min + 50])];
   const why = E.bidBlocker(st, s, mine, min, BY_ID, now);
-  return `<div class="bids">${amounts.map((a) => {
+  const max = E.maxBidFor(st, s, mine, cur.pid, BY_ID);
+  return `<div class="bids">${amounts.map((a, i) => {
     const block = E.bidBlocker(st, s, mine, a, BY_ID, now);
-    return `<button class="btn primary bid" data-act="bid" data-amt="${a}" ${block ? 'disabled' : ''}>Bid ${fmt(a)}</button>`;
-  }).join('')}</div>${why && why !== 'Time is up' ? `<p class="muted small">${esc(why)}</p>` : ''}`;
+    return `<button class="btn ${i ? '' : 'primary'} bid" data-act="bid" data-amt="${a}" ${block ? 'disabled' : ''}>${i ? '' : 'Bid '}${fmt(a)}</button>`;
+  }).join('')}</div>
+  <div class="custom"><input class="keep" id="cbid" type="number" inputmode="decimal" step="0.05" min="0" placeholder="Other amount (₹ Cr)"><button class="btn" data-act="cbid" ${why ? 'disabled' : ''}>Bid</button></div>
+  <p class="muted small">${why && why !== 'Time is up' ? esc(why) : `You can bid up to ${fmt(max)} on this player.`}</p>
+  ${squadNeeds(mine)}`;
+}
+
+function squadNeeds(t) {
+  const st = state(), s = S(), c = E.teamCounts(st, t, BY_ID);
+  const need = E.rolesStillNeeded(st, s, t, null, BY_ID);
+  const needTxt = Object.entries(need).map(([r, n]) => `${n} ${ROLE_ICON[r]}${r}`).join(', ');
+  return `<p class="small needs">Your squad: <b>${c.count}/${s.squadSize}</b>${s.overseasMax ? ` · ✈️ ${c.overseas}/${s.overseasMax}` : ''}${needTxt ? ` · still need ${needTxt}` : ''}</p>`;
 }
 
 function verbalControls(cur) {
-  return `<div class="verbal"><select id="vteam">${teamIds().map((t) => `<option value="${t}">${teamName(t)}</option>`).join('')}</select>
-    <input id="vprice" type="number" min="${cur.base}" step="5" placeholder="Price in lakh (base ${cur.base})">
+  return `<div class="verbal"><select class="keep" id="vteam">${teamIds().map((t) => `<option value="${t}">${teamName(t)}</option>`).join('')}</select>
+ <input class="keep" id="vprice" type="number" min="${cur.base}" step="5" placeholder="Price in lakh (base ${cur.base})">
     <button class="btn primary" data-act="vsell">Sold</button><button class="btn" data-act="vunsold">Unsold</button></div>`;
 }
 
@@ -229,14 +363,17 @@ function viewLobby() {
     <p>Share the code <b>${esc(code)}</b> with your friends.</p>
     <div class="hostbar"><a class="btn" href="${wa}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn" data-act="copylink" data-link="${esc(link)}">Copy link</button></div>
     <h3>${ids.length} team${ids.length === 1 ? '' : 's'} joined</h3>
-    ${ids.map((t) => `<div class="row"><span>${dot(t)}${teamName(t)}${t === room.meta.hostTid ? ' <span class="muted">(host)</span>' : ''}</span></div>`).join('')}
+    ${ids.map((t) => `<div class="row"><span>${dot(t)}${teamName(t)}${t === room.meta.hostTid ? ' <span class="muted">(host)</span>' : ''}</span>${isHost() && t !== room.meta.hostTid ? `<button class="chip" data-act="kick" data-t="${t}">Remove</button>` : ''}</div>`).join('')}
     <p class="muted small">${pool} players in the pool, so up to ${fit} teams of ${s.squadSize}.</p>
+    ${myTid() ? teamLook() : ''}
     ${!myTid() ? `<form id="joinhere" class="inline"><input name="team" id="jt" placeholder="Your team name" maxlength="24" required><button class="btn primary">Join</button></form>` : ''}
     ${isHost() ? `<button class="btn primary wide" data-act="start" ${ids.length < 2 ? 'disabled' : ''}>Start auction</button>
       ${ids.length < 2 ? '<p class="muted small">At least 2 teams need to join first.</p>' : ''}
       <p class="muted small">You can take players out of the pool in the Players tab before you start.</p>`
       : '<p class="muted">The host starts the auction when everyone is in.</p>'}
-  </section>${pursesCard()}`;
+  </section>
+  ${isHost() ? `<section class="card"><h2>League settings</h2><form id="setform">${settingsFields(s)}<button class="btn primary wide">Save settings</button></form></section>`
+    : `<section class="card"><h3>League settings</h3>${rulesList(s)}</section>`}`;
 }
 
 function viewNominate() {
@@ -256,9 +393,61 @@ function viewNominate() {
 
 function pursesCard() {
   const st = state(), s = S();
-  return `<section class="card"><h3>Teams</h3><table class="tbl"><tr><th>Team</th><th>Purse left</th><th>Players</th><th>OS</th></tr>
-    ${teamIds().map((t) => { const c = E.teamCounts(st, t, BY_ID); return `<tr class="${t === myTid() ? 'me' : ''}"><td>${dot(t)}${teamName(t)}</td><td>${fmt(st?.purse?.[t] ?? s.purse)}</td><td>${c.count}/${s.squadSize}</td><td>${c.overseas}</td></tr>`; }).join('')}
-  </table></section>`;
+  return `<section class="card"><h3>Teams</h3>
+    ${teamIds().map((t) => { const c = E.teamCounts(st, t, BY_ID), left = st?.purse?.[t] ?? s.purse;
+      const roles = Object.fromEntries(E.ROLES.map((r) => [r, 0]));
+      for (const pid of E.squadOf(st, t)) if (BY_ID[pid]) roles[BY_ID[pid].role]++;
+      return `<div class="purse ${t === myTid() ? 'me' : ''}"><div class="pt"><span>${dot(t)}${teamName(t)}</span><b>${fmt(left)}</b></div>
+        <div class="bar"><i style="width:${Math.max(0, Math.min(100, (left / s.purse) * 100))}%;background:${room.teams[t]?.color || 'var(--accent)'}"></i></div>
+        <div class="muted tiny">${c.count}/${s.squadSize} players · ${c.overseas} overseas · ${E.ROLES.map((r) => `${ROLE_ICON[r]}${roles[r]}${s.minRole[r] ? '/' + s.minRole[r] : ''}`).join(' ')}</div></div>`; }).join('')}
+  </section>`;
+}
+
+function teamLook() {
+  const t = room.teams[myTid()];
+  return `<details class="look"><summary>Change your team's colour and badge</summary>
+    <div class="swatches">${COLORS.map((c) => `<button class="sw ${t.color === c ? 'on' : ''}" style="background:${c}" data-act="color" data-c="${c}" aria-label="Colour"></button>`).join('')}</div>
+    <div class="swatches">${EMOJIS.map((e) => `<button class="em ${t.emoji === e ? 'on' : ''}" data-act="emoji" data-e="${e}">${e}</button>`).join('')}</div></details>`;
+}
+
+// ---------- chat ----------
+const REACTS = ['🔥', '😂', '😱', '👏', '🤡', '💸'];
+function chatMsgs() {
+  return Object.entries(room?.chat || {}).map(([k, v]) => ({ k, ...v })).sort((a, b) => a.at - b.at || (a.k < b.k ? -1 : 1));
+}
+const readKey = () => `ipl-chat-read-${code}`;
+function markRead() { const m = chatMsgs(); if (m.length) store.set(readKey(), m[m.length - 1].at); }
+function unreadCount() {
+  if (tab === 'chat') return 0;
+  const last = store.get(readKey(), 0), mine = myTid();
+  return chatMsgs().filter((m) => m.at > last && m.t !== mine).length;
+}
+function chatEvents(a, b) {
+  const mine = myTid();
+  const fresh = Object.keys(b || {}).filter((k) => !a?.[k]).map((k) => b[k]).filter((m) => m.t !== mine);
+  if (fresh.length && tab !== 'chat') { beep(990, 50, 0, 0.04); const m = fresh[fresh.length - 1]; toast(`${room.teams?.[m.t]?.name || '?'}: ${m.m}`); }
+}
+async function sendChat(text) {
+  const m = String(text || '').trim().slice(0, 300);
+  if (!m) return;
+  if (!myTid()) return toast('Join the league to chat');
+  const k = db.now() + '-' + rid(4);
+  await db.set(`rooms/${code}/chat/${k}`, { t: myTid(), m, at: db.now() });
+  const el = document.getElementById('chatin'); if (el) el.value = '';
+  // Keep the chat small: drop the oldest messages past 300.
+  const all = chatMsgs();
+  if (all.length > 300) for (const old of all.slice(0, all.length - 250)) db.set(`rooms/${code}/chat/${old.k}`, null);
+}
+function chatBox(limit, id = 'chatlist') {
+  const msgs = chatMsgs().slice(-limit), mine = myTid();
+  return `<div class="chatlist ${limit < 20 ? 'mini' : ''}" ${id ? `id="${id}"` : ''}>${msgs.map((m) => `<div class="msg ${m.t === mine ? 'mine' : ''}">
+      ${m.t === mine ? '' : `<div class="who">${dot(m.t)}${teamName(m.t)}</div>`}<div class="txt">${esc(m.m)}</div>
+      <div class="tiny muted">${new Date(m.at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })}</div></div>`).join('') || '<p class="muted small">No messages yet. Say hi!</p>'}</div>
+    ${myTid() ? `<div class="reacts">${REACTS.map((e) => `<button data-act="react" data-e="${e}">${e}</button>`).join('')}</div>
+    <form class="chatform" id="chatform"><input class="keep" id="chatin" maxlength="300" placeholder="Message" autocomplete="off"><button class="btn primary">Send</button></form>` : ''}`;
+}
+function viewChat() {
+  return `<section class="card"><h2>League chat</h2>${chatBox(150)}</section>`;
 }
 
 // ---------- squads tab ----------
@@ -271,13 +460,14 @@ function viewSquads() {
     const capNow = capsFor(room.caps?.[t], '9999-12-31');
     const capToday = capsFor(room.caps?.[t], istDate(db.now()));
     const mineHere = t === myTid();
-    return `<section class="card"><h2>${dot(t)}${teamName(t)}</h2>
+    return `<section class="card"><h2>${dot(t)}${teamName(t)}</h2>${mineHere ? teamLook() : ''}
       <p class="muted small">${pids.length}/${s.squadSize} players · ${fmt(st?.purse?.[t] ?? s.purse)} left</p>
-      ${mineHere && pids.length ? `<div class="capform"><label>Captain (2×)<select id="capc">${opts(pids, capNow.c)}</select></label>
-        <label>Vice-captain (1.5×)<select id="capvc">${opts(pids, capNow.vc)}</select></label><button class="btn primary" data-act="savecap">Save</button></div>
+      ${mineHere && pids.length ? `<div class="capform"><label>Captain (${s.cX}×)<select class="keep" id="capc">${opts(pids, capNow.c)}</select></label>
+        <label>Vice-captain (${s.vcX}×)<select class="keep" id="capvc">${opts(pids, capNow.vc)}</select></label><button class="btn primary" data-act="savecap">Save</button></div>
         <p class="muted small">A change counts from tomorrow's matches.${capToday.c ? ` Today: C ${esc(BY_ID[capToday.c]?.name)}, VC ${esc(BY_ID[capToday.vc]?.name || '-')}.` : ''}</p>` : ''}
       ${pids.map((pid) => { const p = BY_ID[pid] || { name: pid };
         return `<div class="row"><span>${esc(p.name)}${capNow.c === pid ? ' <b class="cap">C</b>' : capNow.vc === pid ? ' <b class="cap">VC</b>' : ''} <span class="muted small">${p.team} · ${p.role}${p.overseas ? ' · OS' : ''}</span></span><span>${fmt(st.sold[pid].p)}<span class="muted small"> · ${totals[pid]?.pts ?? 0} pts</span></span></div>`; }).join('') || '<p class="muted">No players yet.</p>'}
+      ${pids.length ? `<button class="btn small" data-act="sharesquad" data-t="${t}">Share squad on WhatsApp</button>` : ''}
       ${mineHere ? `<p class="muted small">Playing on another phone? <button class="linkbtn" data-act="mylink">Copy your team's login link</button> and open it there. Keep it private.</p>` : ''}
     </section>`;
   }).join('');
@@ -285,17 +475,35 @@ function viewSquads() {
 const opts = (pids, sel) => `<option value="">-</option>` + pids.map((p) => `<option value="${p}" ${p === sel ? 'selected' : ''}>${esc(BY_ID[p]?.name || p)}</option>`).join('');
 
 // ---------- leaderboard tab ----------
-function board() {
-  return leaderboard({ teams: room.teams, sold: state()?.sold, caps: room.caps, points: POINTS, bestN: S().bestN });
+const topN = () => ui.topN || S().topN;
+function board(top = false, points = POINTS) {
+  const s = S();
+  return leaderboard({ teams: room.teams, sold: state()?.sold, caps: room.caps, points, bestN: top ? topN() : 0, cX: s.cX, vcX: s.vcX });
+}
+// Rank change since the latest match day.
+function rankMoves(top) {
+  const ms = POINTS.matches || [];
+  if (ms.length < 2) return {};
+  const lastDate = ms.reduce((a, m) => (m.date > a ? m.date : a), '');
+  const prev = board(top, { ...POINTS, matches: ms.filter((m) => m.date !== lastDate) });
+  return Object.fromEntries(prev.map((r) => [r.tid, r.rank]));
 }
 function viewBoard() {
-  const rows = board();
-  const n = POINTS.matches?.length || 0;
+  const top = ui.lb === 'top', rows = board(top), N = topN();
+  const n = POINTS.matches?.length || 0, prev = rankMoves(top);
+  const move = (r) => { const p = prev[r.tid]; if (!p || p === r.rank) return ''; return p > r.rank ? `<span class="up">▲${p - r.rank}</span>` : `<span class="down">▼${r.rank - p}</span>`; };
   return `<section class="card"><h2>Leaderboard</h2>
+    <div class="seg"><button class="${top ? '' : 'on'}" data-act="lb" data-m="all">All players</button><button class="${top ? 'on' : ''}" data-act="lb" data-m="top">Top ${N} per match</button></div>
+    ${top ? `<div class="inline topn"><label>Count each team's top<input class="keep" id="topn" type="number" min="1" max="40" inputmode="numeric" value="${N}"></label><span class="muted small">scorers in every match</span></div>` : ''}
     <p class="muted small">${n ? `${n} match${n === 1 ? '' : 'es'} scored · updated ${POINTS.updatedAt ? new Date(POINTS.updatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : '-'}` : 'Points start with the first IPL 2027 match and update after each match.'}</p>
-    ${rows.map((r) => `<details class="lb ${r.tid === myTid() ? 'me' : ''}"><summary><span class="rank">${r.rank}</span><span class="grow">${dot(r.tid)}${teamName(r.tid)}</span><b>${r.total}</b></summary>
+    ${rows.map((r) => `<details class="lb ${r.tid === myTid() ? 'me' : ''}"><summary><span class="rank">${r.rank}</span><span class="grow">${dot(r.tid)}${teamName(r.tid)} ${move(r)}</span><b>${r.total}</b></summary>
+      ${bestOf(r)}
       ${r.perMatch.slice().reverse().map((m) => `<div class="row small"><span>${matchTitle(m.id)}</span><span>${m.pts} <span class="muted">· top ${esc(BY_ID[m.top.pid]?.name)} ${m.top.pts}</span></span></div>`).join('') || '<p class="muted small">No points yet.</p>'}
     </details>`).join('')}</section>`;
+}
+function bestOf(r) {
+  const top = Object.entries(r.players).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  return top.length ? `<p class="muted small">Top scorers: ${top.map(([pid, pts]) => `${esc(BY_ID[pid]?.name || pid)} ${pts}`).join(', ')}</p>` : '';
 }
 function matchTitle(id) {
   const m = POINTS.matches.find((x) => x.id === id);
@@ -353,16 +561,22 @@ function viewPlayers() {
 }
 
 // ---------- rules tab ----------
-function viewRules() {
-  const s = S();
-  return `<section class="card"><h2>League rules</h2>
-    <ul><li>Purse ${fmt(s.purse)} per team, squads of ${s.squadSize}, at most ${s.overseasMax || 'any number of'} overseas players.</li>
+function rulesList(s) {
+  const mins = E.ROLES.filter((r) => s.minRole[r]).map((r) => `${s.minRole[r]} ${ROLE_NAME[r].toLowerCase()}${s.minRole[r] > 1 ? 's' : ''}`);
+  return `<ul><li>Purse ${fmt(s.purse)} per team, squads of ${s.squadSize}, ${s.overseasMax ? `at most ${s.overseasMax}` : 'any number of'} overseas players.</li>
+    ${mins.length ? `<li>Every squad needs at least ${mins.join(', ')}.</li>` : ''}
     <li>${s.mode === 'app' ? `Bid on your phone. Each bid resets the ${s.timer}-second timer. When it runs out, the top bid wins.` : 'Bids are called out loud and the host records each sale.'}</li>
-    <li>Bid steps: ₹5 L up to ₹1 Cr, ₹10 L up to ₹2 Cr, ₹20 L up to ₹5 Cr, then ₹25 L.</li>
+    <li>Players come up ${{ random: 'in random order', marquee: 'big names first', role: 'in role sets: keepers, batters, all-rounders, then bowlers', team: 'one IPL team at a time' }[s.order] || 'in random order'}.</li>
+    <li>Bid steps: ${s.step ? `${fmt(s.step)} every time` : '₹5 L up to ₹1 Cr, ₹10 L up to ₹2 Cr, ₹20 L up to ₹5 Cr, then ₹25 L'}.</li>
     <li>You must keep ${fmt(E.MIN_SLOT_RESERVE)} for every empty slot in your squad, so the app stops a bid that would leave you short.</li>
     <li>Unsold players can be nominated for a re-auction at half their base price (min ${fmt(E.REAUCTION_FLOOR)}).</li>
-    <li>Captain scores 2×, vice-captain 1.5×. A change counts from the next day's matches.</li>
-    <li>${s.bestN ? `Only your best ${s.bestN} scores count in each match.` : 'Every player in your squad scores in every match they play.'}</li></ul>
+    <li>Captain scores ${s.cX}×, vice-captain ${s.vcX}×. A change counts from the next day's matches.</li>
+    <li>Every player in your squad scores in every match they play. The leaderboard also has a second view where only each team's top ${s.topN} scorers in a match count.</li></ul>`;
+}
+
+function viewRules() {
+  const s = S();
+  return `<section class="card"><h2>League rules</h2>${rulesList(s)}
     <h3>Fantasy points (Dream11 T20 system)</h3>
     <table class="tbl small">
     ${[['In the playing XI (or impact sub who plays)', '+4'], ['Each run', '+1'], ['Four / six', '+4 / +6'], ['25 / 50 / 75 / 100 runs', '+4 / +8 / +12 / +16 (highest only)'], ['Duck (not bowlers)', '−2'],
@@ -377,6 +591,22 @@ function viewRules() {
 // ---------- actions ----------
 function bindActions() {
   $app.querySelectorAll('[data-act]').forEach((el) => { el.onclick = (e) => { e.preventDefault(); act(el.dataset.act, el.dataset).catch((err) => toast(err.message || String(err))); }; });
+  const sf = document.getElementById('setform');
+  if (sf) sf.onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const ns = readSettings(sf), pool = poolIds().length;
+      if (teamIds().length * ns.squadSize > pool) return toast(`${pool} players only fit ${Math.floor(pool / ns.squadSize)} teams of ${ns.squadSize}`);
+      await db.set(`rooms/${code}/meta/settings`, ns);
+      toast('Settings saved');
+    } catch (err) { toast(err.message); }
+  };
+  const tn = document.getElementById('topn');
+  if (tn) tn.oninput = () => { const v = Math.round(Number(tn.value)); if (v >= 1 && v <= 40) { ui.topN = v; render(); } };
+  const cf = document.getElementById('chatform');
+  if (cf) cf.onsubmit = (e) => { e.preventDefault(); sendChat(document.getElementById('chatin').value).catch((err) => toast(err.message)); };
+  const cb = document.getElementById('cbid');
+  if (cb) cb.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); act('cbid', {}).catch((err) => toast(err.message)); } };
   const jh = document.getElementById('joinhere');
   if (jh) jh.onsubmit = (e) => { e.preventDefault(); joinRoom(code, new FormData(jh).get('team').trim()); };
   const pq = document.getElementById('pq');
@@ -398,13 +628,42 @@ async function act(a, d) {
       if (!r.committed) toast(E.bidBlocker(state(), s, myTid(), amt, BY_ID, db.now()) || 'Someone bid first, try again');
       break;
     }
+    case 'cbid': {
+      const el = document.getElementById('cbid'), cr = Number(el?.value);
+      if (!cr) return toast('Type an amount in crore, like 2.5');
+      const amt = Math.round((cr * 100) / 5) * 5;
+      const why = E.bidBlocker(state(), s, myTid(), amt, BY_ID, db.now());
+      if (why) return toast(why);
+      const r = await tx((st) => E.applyBid(st, s, myTid(), amt, BY_ID, db.now()));
+      if (r.committed) { el.value = ''; } else toast(E.bidBlocker(state(), s, myTid(), amt, BY_ID, db.now()) || 'Someone bid first, try again');
+      break;
+    }
     case 'start': {
       const pool = poolIds();
       if (ids.length * s.squadSize > pool.length) return toast(`Too many teams: ${pool.length} players fit ${Math.floor(pool.length / s.squadSize)} teams of ${s.squadSize}`);
+      for (const r of E.ROLES) {
+        const have = pool.filter((p) => BY_ID[p].role === r).length;
+        if (s.minRole[r] * ids.length > have) return toast(`Only ${have} ${ROLE_NAME[r].toLowerCase()}s in the pool, not enough for ${s.minRole[r]} each. Lower the minimum in settings.`);
+      }
       const bases = Object.fromEntries(pool.map((p) => [p, BY_ID[p].base]));
-      await tx((st) => (st && st.phase && st.phase !== 'lobby' ? undefined : E.startRound(st, s, pool, bases, ids, db.now())));
+      await tx((st) => (st && st.phase && st.phase !== 'lobby' ? undefined : E.startRound(st, s, pool, bases, ids, db.now(), Math.random, BY_ID)));
       break;
     }
+    case 'lb': ui.lb = d.m; render(); break;
+    case 'kick': if (phase() === 'lobby' && confirm(`Remove ${room.teams[d.t]?.name} from the league?`)) await db.set(`rooms/${code}/teams/${d.t}`, null); break;
+    case 'sharesquad': {
+      const st = state(), t = d.t, pids = E.squadOf(st, t).sort((a, b) => ROLE_ORDER.indexOf(BY_ID[a]?.role) - ROLE_ORDER.indexOf(BY_ID[b]?.role) || st.sold[b].p - st.sold[a].p);
+      const cap = capsFor(room.caps?.[t], '9999-12-31');
+      const lines = pids.map((p) => `${ROLE_ICON[BY_ID[p]?.role] || ''} ${BY_ID[p]?.name || p}${cap.c === p ? ' (C)' : cap.vc === p ? ' (VC)' : ''} - ${fmt(st.sold[p].p)}`);
+      const txt = `${room.teams[t].emoji || '🏏'} ${room.teams[t].name} (${room.meta.name})\n${lines.join('\n')}\nPurse left: ${fmt(st.purse?.[t] ?? s.purse)}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
+      break;
+    }
+    case 'chat': await sendChat(document.getElementById('chatin')?.value); break;
+    case 'react': await sendChat(d.e); break;
+    case 'sound': store.set('ipl-sound', !soundOn()); if (soundOn()) sfx.bid(); render(); break;
+    case 'color': await db.set(`rooms/${code}/teams/${myTid()}/color`, d.c); break;
+    case 'emoji': await db.set(`rooms/${code}/teams/${myTid()}/emoji`, d.e); break;
     case 'pause': await tx((st) => E.togglePause(st, db.now())); break;
     case 'closenow': if (cur) await tx((st) => E.hostCloseNow(st, s, ids, db.now(), cur.pid)); break;
     case 'undo': if (confirm('Undo the last sale? That player goes back up for bidding.')) await tx((st) => E.undoLastSale(st, s, db.now())); break;
@@ -423,7 +682,7 @@ async function act(a, d) {
       const pids = Object.keys(st.noms || {});
       const bases = { ...(st.bases || {}) };
       for (const p of pids) bases[p] = E.reauctionBase(bases[p] ?? BY_ID[p].base);
-      await tx((x) => (x?.phase === 'nominate' ? E.startRound(x, s, pids, bases, ids, db.now()) : undefined));
+      await tx((x) => (x?.phase === 'nominate' ? E.startRound(x, s, pids, bases, ids, db.now(), Math.random, BY_ID) : undefined));
       break;
     }
     case 'finish': if (confirm('Finish the auction? Unsold players stay unsold.')) await tx((st) => E.finish(st)); break;
@@ -456,11 +715,18 @@ function tick() {
   const el = document.getElementById('clock');
   if (el && S().mode === 'verbal') el.textContent = cur.paused ? 'Paused' : '';
   else if (el) {
-    if (cur.paused) { el.textContent = 'Paused'; el.className = 'clock'; }
+    if (cur.paused) { el.textContent = 'II'; el.className = 'clock'; }
     else {
-      const left = Math.max(0, Math.ceil((cur.endsAt - now) / 1000));
+      const ms = Math.max(0, cur.endsAt - now), left = Math.ceil(ms / 1000);
       el.textContent = left > 0 ? String(left) : (cur.bidder ? 'Sold!' : 'Unsold');
       el.className = 'clock' + (left <= 5 ? ' hurry' : '');
+      const fg = document.getElementById('ringfg');
+      if (fg) {
+        const C = 2 * Math.PI * 44, frac = Math.min(1, ms / (S().timer * 1000));
+        fg.style.strokeDasharray = C; fg.style.strokeDashoffset = C * (1 - frac);
+        fg.style.stroke = left <= 5 ? 'var(--bad)' : 'var(--accent)';
+      }
+      if (left > 0 && left <= 3 && tick.last !== cur.pid + ':' + left) { tick.last = cur.pid + ':' + left; sfx.tick(); }
     }
   }
   // Refresh bid buttons once the time runs out, so they turn off.

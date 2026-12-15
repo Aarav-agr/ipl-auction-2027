@@ -4,6 +4,9 @@ A private auction and fantasy league site for a group of friends, in the style o
 
 - **Auction room:** the host creates a league and shares a 5-letter code. Friends join from their phones and bid live with a timer. The site checks purses, squad size, the overseas limit and keeps ₹20 L back for every empty slot. Unsold players can be nominated for a re-auction at half their base price. The host can pause, sell now, undo the last sale, or record bids called out loud.
 - **Fantasy league:** after the auction each team picks a captain (2×) and vice-captain (1.5×). Points use the Dream11 T20 system and come from free Cricsheet scorecards. A scheduled job updates them a few times a day in the IPL season. Leaderboard, match-by-match points and every player's season total are shown to everyone.
+- **Host settings:** purse, squad size, timer, overseas limit, auction order (random, big names first, role sets or IPL team sets), bid step, minimum players per role, captain and vice-captain multipliers. The host can change them in the waiting room until the auction starts.
+- **Auction screen:** IPL team colours, a timer ring, SOLD and UNSOLD banners, sounds and vibration (outbid, last 3 seconds, sold), quick bids or any amount, your max bid and what your squad still needs, players coming up next, a sales log and the biggest buys.
+- **League extras:** chat with quick reactions, each team's colour and emoji badge, a second leaderboard view that counts only each team's top N scorers per match (anyone can change N), rank arrows after each match day, and sharing a squad on WhatsApp.
 
 Everything runs on free services, with no card needed:
 

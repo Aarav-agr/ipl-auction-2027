@@ -21,14 +21,14 @@ export function capsFor(capHistory, matchDate) {
   return best ? { c: best.c, vc: best.vc } : { c: null, vc: null };
 }
 
-export function multiplier(pid, caps) {
-  if (caps.c === pid) return CAPTAIN_X;
-  if (caps.vc === pid) return VICE_X;
+export function multiplier(pid, caps, cX = CAPTAIN_X, vcX = VICE_X) {
+  if (caps.c === pid) return cX;
+  if (caps.vc === pid) return vcX;
   return 1;
 }
 
 // Returns rows sorted by total: { tid, total, played: matches with points, perMatch: [{id, pts, top}], best }
-export function leaderboard({ teams, sold, caps, points, bestN = 0 }) {
+export function leaderboard({ teams, sold, caps, points, bestN = 0, cX = CAPTAIN_X, vcX = VICE_X }) {
   const squads = {};
   for (const tid of Object.keys(teams || {})) squads[tid] = [];
   for (const [pid, s] of Object.entries(sold || {})) if (squads[s.t]) squads[s.t].push(pid);
@@ -42,7 +42,7 @@ export function leaderboard({ teams, sold, caps, points, bestN = 0 }) {
       for (const pid of squads[row.tid]) {
         const p = m.players?.[pid];
         if (!p) continue;
-        const x = multiplier(pid, cap);
+        const x = multiplier(pid, cap, cX, vcX);
         scores.push({ pid, base: p.pts, x, pts: p.pts * x });
       }
       scores.sort((a, b) => b.pts - a.pts);
