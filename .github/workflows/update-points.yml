@@ -1,11 +1,18 @@
 name: Update fantasy points
 
 # Runs a few times a day in the IPL season (times in UTC; 18:30 UTC = midnight IST).
-# Also runs when you press "Run workflow" on the Actions tab.
+# Also runs when you press "Run workflow" on the Actions tab, and when the scoring script or player list changes.
 on:
   schedule:
     - cron: "30 1,7,13,19 * 3-6 *"
   workflow_dispatch:
+  # Also when the scoring script changes, so new stats show up straight away.
+  push:
+    branches: [main]
+    paths:
+      - "scripts/update_points.py"
+      - "data/players.json"
+      - ".github/workflows/update-points.yml"
 
 permissions:
   contents: write

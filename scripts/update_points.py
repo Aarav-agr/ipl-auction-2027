@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CRICSHEET_URL = "https://cricsheet.org/downloads/ipl_json.zip"
 SEASON = "2027"
+HISTORY_SEASONS = ("2025", "2026")  # past seasons kept as "recent stats" for the auction
 HISTORY_SEASON = "2026"
 
 TEAM_CODES = {
@@ -107,6 +108,37 @@ def score_line(s, role):
         bd["fielding"] = fielding
     bd = {k: v for k, v in bd.items() if v}
     return sum(bd.values()), bd
+
+
+def add_history(season_hist, pid, s, pts, date):
+    """Add one match to a player's past-season line."""
+    h = season_hist.setdefault(pid, {"m": 0, "pts": 0, "r": 0, "b": 0, "inn": 0, "out": 0, "hs": 0, "f50": 0,
+                                     "w": 0, "bb": 0, "c": 0, "ct": 0, "best": [0, 0], "_log": []})
+    h["m"] += 1
+    h["pts"] += pts
+    if s["batted"]:
+        h["inn"] += 1; h["r"] += s["r"]; h["b"] += s["b"]; h["out"] += int(s["out"])
+        h["hs"] = max(h["hs"], s["r"])
+        if s["r"] >= 50:
+            h["f50"] += 1
+    if s["balls_bowled"]:
+        h["w"] += s["w"]; h["bb"] += s["balls_bowled"]; h["c"] += s["conceded"]
+        if (s["w"], -s["conceded"]) > (h["best"][0], -h["best"][1]) or h["best"] == [0, 0]:
+            h["best"] = [s["w"], s["conceded"]]
+    h["ct"] += s["ct"] + s["st"]
+    h["_log"].append((date, pts))
+
+
+def finish_history(season_hist):
+    """Turn running totals into the compact form the site reads (last 5 newest first)."""
+    out = {}
+    for pid, h in season_hist.items():
+        log = sorted(h.pop("_log"))
+        h["last"] = [p for _, p in reversed(log[-5:])]
+        if not h["bb"]:
+            h.pop("best")
+        out[pid] = {k: v for k, v in h.items() if v not in (0, [0, 0]) or k in ("m", "pts")}
+    return dict(sorted(out.items()))
 
 
 def match_stats(m):
@@ -262,12 +294,14 @@ def main():
     pool_by_id = {p["id"]: p for p in pool}
 
     matches, unmatched, history = [], {}, {}
+    for hs in HISTORY_SEASONS:
+        history[hs] = {}
     for mid, m in load_matches(args):
         info = m.get("info", {})
         if "Indian Premier League" not in (info.get("event", {}) or {}).get("name", ""):
             continue
         season = str(info.get("season", ""))
-        if season not in (SEASON, HISTORY_SEASON):
+        if season != SEASON and season not in HISTORY_SEASONS:
             continue
         if not any(inn.get("overs") for inn in m.get("innings", [])):
             continue  # abandoned without a ball bowled
@@ -281,10 +315,9 @@ def main():
                 p = match_player(name, by_team.get(code, [])) if season == SEASON else match_player(name, pool)
             role = p["role"] if p else "BAT"
             pts, bd = score_line(s, role)
-            if season == HISTORY_SEASON:
+            if season != SEASON:
                 if p:
-                    h = history.setdefault(p["id"], {"m": 0, "pts": 0})
-                    h["m"] += 1; h["pts"] += pts
+                    add_history(history.setdefault(season, {}), p["id"], s, pts, (info.get("dates") or [""])[0])
                 continue
             if not p:
                 unmatched[key] = unmatched.get(key, 0) + 1
@@ -312,7 +345,7 @@ def main():
         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": "Cricsheet (cricsheet.org), Dream11 T20 points",
         "season": SEASON, "matches": matches,
-        "history": {HISTORY_SEASON: history},
+        "history": {hs: finish_history(h) for hs, h in history.items()},
         "unmatched": dict(sorted(unmatched.items())),
     }
     # Keep the old timestamp when nothing changed, so the scheduled job only commits real news.
@@ -326,7 +359,7 @@ def main():
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"), ensure_ascii=False)
     os.replace(tmp, args.out)
-    print(f"{len(matches)} IPL {SEASON} matches, {len(history)} players with {HISTORY_SEASON} history, "
+    print(f"{len(matches)} IPL {SEASON} matches, " + ", ".join(f"{len(h)} players with {hs} stats" for hs, h in history.items()) + ", "
           f"{len(unmatched)} unmatched names")
 
 

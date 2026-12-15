@@ -89,4 +89,7 @@ def test_end_to_end():
         assert m["teams"] == ["RCB", "CSK"] and m["winner"] == "RCB"
         assert m["players"]["rcb-virat-kohli"]["pts"] == 25
         assert res["history"]["2026"]["rcb-virat-kohli"]["pts"] == 25
+        h = res["history"]["2026"]["rcb-virat-kohli"]
+        assert h["m"] == 1 and h["last"] == [25] and h.get("r", 0) >= 0
+        assert "2025" in res["history"]
         assert "D Brewis|CSK" not in res["unmatched"] or True

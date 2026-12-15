@@ -7,7 +7,9 @@ const $app = document.getElementById('app');
 const COLORS = ['#f5a623', '#4a90e2', '#e94e77', '#50e3c2', '#b388ff', '#7ed321', '#ff7043', '#26c6da', '#ffd54f', '#90a4ae'];
 const ROLE_NAME = { BAT: 'Batter', WK: 'Wicketkeeper', AR: 'All-rounder', BOWL: 'Bowler' };
 const ROLE_ORDER = ['WK', 'BAT', 'AR', 'BOWL'];
-const ROLE_ICON = { WK: '🧤', BAT: '🏏', AR: '⚡', BOWL: '🎯' };
+const ROLE_ICON = { WK: 'WK', BAT: 'BAT', AR: 'AR', BOWL: 'BWL' };
+const pill = (r) => `<span class="rp r-${r}">${ROLE_ICON[r] || r}</span>`;
+const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 const IPL_COLORS = { CSK: '#f9cd05', MI: '#004ba0', RCB: '#d1171b', KKR: '#3a225d', DC: '#17479e', PBKS: '#dd1f2d', RR: '#ea1a85', SRH: '#f26522', GT: '#1b2133', LSG: '#2ab5c6' };
 const EMOJIS = ['🦁', '🐯', '🦅', '🐺', '🦈', '🐉', '🔥', '⚡', '👑', '🚀', '💎', '🌪️', '🐍', '🦏', '🏏', '⭐'];
 const STEPS = [[0, 'IPL style (₹5 L to ₹25 L)'], [5, '₹5 L every time'], [10, '₹10 L every time'], [25, '₹25 L every time'], [50, '₹50 L every time']];
@@ -94,24 +96,46 @@ function route() {
 // ---------- home: create / join ----------
 function renderHome() {
   const rooms = Object.entries(myRooms());
+  const mode = ui.home || (rooms.length ? 'join' : 'create');
+  const teams = Object.keys(IPL_TEAMS).length;
   $app.innerHTML = `
-    <header class="top"><h1>🏏 IPL 2027 League</h1><p class="muted">Auction with friends, then fantasy points all season.</p></header>
-    ${db.mode === 'local' ? `<div class="note">Demo mode: everything stays on this device. Open the room in a second tab to play as a friend. Add your free Firebase setup in <code>js/config.js</code> to play across phones.</div>` : ''}
-    ${rooms.length ? `<section class="card"><h2>Your leagues</h2>${rooms.map(([c, r]) => `<a class="row link" href="#/r/${c}"><b>${esc(r.league || c)}</b><span class="muted">${esc(r.name)} · ${c}</span></a>`).join('')}</section>` : ''}
-    <section class="card"><h2>Join a league</h2>
-      <form id="join"><input name="code" placeholder="League code" maxlength="5" autocapitalize="characters" required>
-      <input name="team" placeholder="Your team name" maxlength="24" required><button class="btn primary">Join</button></form></section>
-    <section class="card"><h2>Start a new league</h2>
-      <form id="create">
-        <input name="league" placeholder="League name" maxlength="30" required>
-        <input name="team" placeholder="Your team name" maxlength="24" required>
+    <header class="hero">
+      <div class="brand"><i class="ball"></i><b>Friends League</b><span>IPL 2027</span></div>
+      <h1>Run your own IPL auction.<br><em>Then play it out all season.</em></h1>
+      <p class="lede">Bid against your friends live from your phones, build a ${E.DEFAULT_SETTINGS.squadSize}-player squad, and watch the table move after every IPL match.</p>
+      <div class="facts"><div><b>${PLAYERS.length}</b><span>players</span></div><div><b>${teams}</b><span>IPL teams</span></div><div><b>${fmt(E.DEFAULT_SETTINGS.purse)}</b><span>purse each</span></div></div>
+    </header>
+    ${db.mode === 'local' ? `<div class="note">Demo mode: everything stays on this device. Open a league in a second tab to play as a friend.</div>` : ''}
+    ${rooms.length ? `<section class="mine"><h2 class="label">Your leagues</h2>${rooms.map(([c, r]) => `<a class="league" href="#/r/${c}"><div><b>${esc(r.league || c)}</b><span>${esc(r.name)}</span></div><code>${c}</code></a>`).join('')}</section>` : ''}
+    <section class="card start">
+      <div class="seg"><button class="${mode === 'join' ? 'on' : ''}" data-home="join">Join a league</button><button class="${mode === 'create' ? 'on' : ''}" data-home="create">Start a league</button></div>
+      ${mode === 'join' ? `<form id="join">
+        <label>League code<input class="codebox" name="code" placeholder="ABCDE" maxlength="5" autocapitalize="characters" autocomplete="off" required></label>
+        <label>Your team name<input name="team" placeholder="e.g. Bandra Blasters" maxlength="24" required></label>
+        <button class="btn primary wide">Join</button></form>`
+      : `<form id="create">
+        <div class="grid2"><label>League name<input name="league" placeholder="e.g. Sunday Gang" maxlength="30" required></label>
+        <label>Your team name<input name="team" placeholder="e.g. Bandra Blasters" maxlength="24" required></label></div>
         ${settingsFields(E.withDefaults({}))}
-        <button class="btn primary">Create league</button></form></section>`;
+        <button class="btn primary wide">Create league</button>
+        <p class="muted small">You can change every setting in the waiting room until the auction starts.</p></form>`}
+    </section>
+    <section class="how">
+      <div><b>1</b><p><strong>Make a league.</strong> Share the 5-letter code on WhatsApp.</p></div>
+      <div><b>2</b><p><strong>Auction night.</strong> ${E.DEFAULT_SETTINGS.timer}-second lots, live on every phone, with chat.</p></div>
+      <div><b>3</b><p><strong>The season.</strong> Fantasy points land after each match. Pick your captain.</p></div>
+    </section>
+    <footer class="foot muted tiny">Free and private. Scorecards from Cricsheet, points on the Dream11 T20 system.</footer>`;
+  $app.querySelectorAll('[data-home]').forEach((b) => (b.onclick = () => { ui.home = b.dataset.home; renderHome(); }));
+  if (!document.getElementById('join')) { bindCreate(); return; }
   document.getElementById('join').onsubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
     await joinRoom(String(f.get('code')).trim().toUpperCase(), String(f.get('team')).trim());
   };
+}
+
+function bindCreate() {
   document.getElementById('create').onsubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -148,7 +172,7 @@ function settingsFields(s) {
         ${num('vcX', 'Vice-captain points ×', s.vcX, 1, 5, 0.5)}
       </div>
       <p class="muted small">Fewest players of each role a squad must have</p>
-      <div class="grid4">${E.ROLES.map((r) => num('min' + r, `${ROLE_ICON[r]} ${r}`, s.minRole[r] || 0, 0, 15)).join('')}</div>
+      <div class="grid4">${E.ROLES.map((r) => num('min' + r, ROLE_NAME[r], s.minRole[r] || 0, 0, 15)).join('')}</div>
       <label class="check"><input type="checkbox" class="keep" id="set-showNext" name="showNext" ${s.showNext ? 'checked' : ''}> Show the next 3 players coming up</label>
     </details>`;
 }
@@ -281,13 +305,13 @@ function viewAuction() {
   let html = '';
   if (ph === 'live' && st.cur) {
     const cur = st.cur, p = BY_ID[cur.pid] || { name: cur.pid };
-    const hist = POINTS.history?.['2026']?.[cur.pid];
     const tc = IPL_COLORS[p.team] || '#444';
     const lead = cur.bidder && cur.bidder === mine;
     html += `<section class="card block" style="--tc:${tc}">
       <div class="muted small">Round ${st.round} · Player ${st.idx + 1} of ${st.queue.length}${myStars()[cur.pid] ? ' · ⭐ on your list' : ''}</div>
-      <div class="phead"><div class="avatar">${ROLE_ICON[p.role] || '🏏'}</div><div><h2 class="pname">${esc(p.name)}</h2>
-        <div class="tags"><span class="ipl">${esc(p.team)}</span><span>${ROLE_NAME[p.role] || p.role}</span>${p.overseas ? '<span class="os">✈️ Overseas</span>' : ''}<span>Base ${fmt(cur.base)}</span>${hist ? `<span>IPL 2026: ${hist.pts} pts in ${hist.m}</span>` : ''}</div></div></div>
+      <div class="phead"><div class="avatar">${initials(p.name)}</div><div><h2 class="pname">${esc(p.name)}</h2>
+        <div class="tags"><span class="ipl">${esc(p.team)}</span><span>${ROLE_NAME[p.role] || p.role}</span>${p.overseas ? '<span class="os">Overseas</span>' : ''}<span>Base ${fmt(cur.base)}</span></div></div></div>
+      ${statsPanel(cur.pid)}
       <div class="bidline"><div><div class="muted small">${cur.bidder ? 'Highest bid' : 'Opening bid'}</div>
         <div class="big ${lead ? 'lead' : ''}">${fmt(cur.bidder ? cur.bid : cur.base)}</div><div>${cur.bidder ? `${dot(cur.bidder)}${teamName(cur.bidder)}${lead ? ' <b class="you">You lead</b>' : ''}` : '<span class="muted">No bids yet</span>'}</div></div>
         ${s.mode === 'app' ? `<div class="ringwrap"><svg viewBox="0 0 100 100" class="ring"><circle cx="50" cy="50" r="44" class="trk"/><circle cx="50" cy="50" r="44" class="fg" id="ringfg"/></svg><div class="clock" id="clock">${cur.paused ? 'II' : ''}</div></div>` : '<div class="clock" id="clock"></div>'}</div>
@@ -302,7 +326,7 @@ function viewAuction() {
       const next = [];
       for (let i = st.idx + 1; i < st.queue.length && next.length < 3; i++) if (!st.sold?.[st.queue[i]]) next.push(st.queue[i]);
       if (next.length) html += `<section class="card"><h3>Coming up</h3>${next.map((pid) => { const q = BY_ID[pid] || { name: pid };
-        return `<div class="row"><span>${ROLE_ICON[q.role] || ''} ${esc(q.name)} <span class="muted small">${q.team}${q.overseas ? ' · ✈️' : ''}</span></span><span class="small">${fmt(st.bases?.[pid] ?? q.base)}</span></div>`; }).join('')}</section>`;
+        return `<div class="row"><span>${pill(q.role)} ${esc(q.name)} <span class="muted small">${q.team}${q.overseas ? ' · OS' : ''}</span></span><span class="small">${fmt(st.bases?.[pid] ?? q.base)}</span></div>`; }).join('')}</section>`;
     }
   }
   if (ph === 'live' || ph === 'nominate') html += `<section class="card"><h3>Chat</h3>${chatBox(4, 'chatlist')}</section>`;
@@ -342,11 +366,30 @@ function bidButtons(cur) {
   ${squadNeeds(mine)}`;
 }
 
+// Recent IPL form from the last two seasons (Cricsheet scorecards, Dream11 points).
+function statsPanel(pid) {
+  const H = POINTS.history || {};
+  const seasons = ['2026', '2025'].filter((y) => H[y]?.[pid]);
+  if (!seasons.length) return `<div class="stats none">No IPL games in 2025 or 2026${Object.keys(H['2026'] || {}).length ? '' : ' loaded yet'}.</div>`;
+  const line = (y) => {
+    const h = H[y][pid], avg = Math.round(h.pts / h.m);
+    const sr = h.b ? Math.round((h.r / h.b) * 100) : null, ave = h.r && h.out ? (h.r / h.out).toFixed(1) : null;
+    const eco = h.bb ? ((h.c / h.bb) * 6).toFixed(1) : null;
+    const cells = [['Games', h.m], ['Avg pts', avg]];
+    if (h.r || h.inn) cells.push(['Runs', h.r || 0], ['SR', sr ?? '-']);
+    if (h.bb) cells.push(['Wkts', h.w || 0], ['Econ', eco]);
+    return `<div class="season"><div class="sy">IPL ${y}</div><div class="cells">${cells.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
+      <div class="more muted tiny">${[h.r ? `HS ${h.hs || 0}${h.f50 ? `, ${h.f50}× 50+` : ''}${ave ? `, ave ${ave}` : ''}` : '', h.best ? `best ${h.best[0]}/${h.best[1]}` : '', h.ct ? `${h.ct} catches` : ''].filter(Boolean).join(' · ')}</div>
+      ${h.last?.length ? `<div class="last"><span class="muted tiny">Last ${h.last.length}</span>${h.last.slice().reverse().map((x) => `<i style="height:${Math.max(4, Math.min(100, x))}%" title="${x}"><em>${x}</em></i>`).join('')}</div>` : ''}</div>`;
+  };
+  return `<div class="stats">${line(seasons[0])}${seasons[1] ? `<details class="prev"><summary class="tiny">IPL ${seasons[1]}</summary>${line(seasons[1])}</details>` : ''}</div>`;
+}
+
 function squadNeeds(t) {
   const st = state(), s = S(), c = E.teamCounts(st, t, BY_ID);
   const need = E.rolesStillNeeded(st, s, t, null, BY_ID);
-  const needTxt = Object.entries(need).map(([r, n]) => `${n} ${ROLE_ICON[r]}${r}`).join(', ');
-  return `<p class="small needs">Your squad: <b>${c.count}/${s.squadSize}</b>${s.overseasMax ? ` · ✈️ ${c.overseas}/${s.overseasMax}` : ''}${needTxt ? ` · still need ${needTxt}` : ''}</p>`;
+  const needTxt = Object.entries(need).map(([r, n]) => `${n} ${ROLE_NAME[r].toLowerCase()}${n > 1 ? 's' : ''}`).join(', ');
+  return `<p class="small needs">Your squad: <b>${c.count}/${s.squadSize}</b>${s.overseasMax ? ` · overseas ${c.overseas}/${s.overseasMax}` : ''}${needTxt ? ` · still need ${needTxt}` : ''}</p>`;
 }
 
 function verbalControls(cur) {
@@ -399,7 +442,7 @@ function pursesCard() {
       for (const pid of E.squadOf(st, t)) if (BY_ID[pid]) roles[BY_ID[pid].role]++;
       return `<div class="purse ${t === myTid() ? 'me' : ''}"><div class="pt"><span>${dot(t)}${teamName(t)}</span><b>${fmt(left)}</b></div>
         <div class="bar"><i style="width:${Math.max(0, Math.min(100, (left / s.purse) * 100))}%;background:${room.teams[t]?.color || 'var(--accent)'}"></i></div>
-        <div class="muted tiny">${c.count}/${s.squadSize} players · ${c.overseas} overseas · ${E.ROLES.map((r) => `${ROLE_ICON[r]}${roles[r]}${s.minRole[r] ? '/' + s.minRole[r] : ''}`).join(' ')}</div></div>`; }).join('')}
+        <div class="muted tiny">${c.count}/${s.squadSize} players · ${c.overseas} overseas · ${E.ROLES.map((r) => `${ROLE_ICON[r]} ${roles[r]}${s.minRole[r] ? '/' + s.minRole[r] : ''}`).join(' · ')}</div></div>`; }).join('')}
   </section>`;
 }
 
@@ -535,6 +578,7 @@ function breakdown(p) {
 function myStars() { return store.get(`ipl-stars-${code}`, {}); }
 function viewPlayers() {
   const st = state(), stars = myStars(), totals = playerTotals(POINTS), hist = POINTS.history?.['2026'] || {};
+  const openP = ui.openP;
   const q = (ui.q || '').toLowerCase(), f = ui.f || 'all', team = ui.team || '';
   const canEdit = isHost() && phase() === 'lobby';
   const list = PLAYERS.filter((p) => {
@@ -554,7 +598,8 @@ function viewPlayers() {
     <p class="muted small">${list.length} players. ⭐ marks your private list, only you see it.${canEdit ? ' As host you can take players out of the pool before the auction starts.' : ''}</p>
     ${list.map((p) => { const sold = st?.sold?.[p.id], out = room.removed?.[p.id];
       return `<div class="row ${out ? 'out' : ''}"><span><button class="star ${stars[p.id] ? 'on' : ''}" data-act="star" data-pid="${p.id}">${stars[p.id] ? '★' : '☆'}</button>${esc(p.name)}
-        <span class="muted small">${p.team} · ${p.role}${p.overseas ? ' · OS' : ''} · base ${fmt(p.base)}${hist[p.id] ? ` · 2026: ${hist[p.id].pts}` : ''}</span></span>
+        <button class="linkbtn plain" data-act="pinfo" data-pid="${p.id}">${pill(p.role)}</button>
+        <span class="muted small">${p.team}${p.overseas ? ' · OS' : ''} · base ${fmt(p.base)}${hist[p.id] ? ` · 2026 avg ${Math.round(hist[p.id].pts / hist[p.id].m)} pts` : ''}</span>${openP === p.id ? statsPanel(p.id) : ''}</span>
         <span class="small">${sold ? `${dot(sold.t)}${fmt(sold.p)}` : st?.unsold?.[p.id] ? '<span class="muted">Unsold</span>' : ''}${totals[p.id] ? ` · <b>${totals[p.id].pts}</b>` : ''}
         ${canEdit ? `<button class="chip" data-act="remove" data-pid="${p.id}">${out ? 'Add back' : 'Remove'}</button>` : ''}</span></div>`; }).join('')}
   </section>`;
@@ -650,11 +695,12 @@ async function act(a, d) {
       break;
     }
     case 'lb': ui.lb = d.m; render(); break;
+    case 'pinfo': ui.openP = ui.openP === d.pid ? null : d.pid; render(); break;
     case 'kick': if (phase() === 'lobby' && confirm(`Remove ${room.teams[d.t]?.name} from the league?`)) await db.set(`rooms/${code}/teams/${d.t}`, null); break;
     case 'sharesquad': {
       const st = state(), t = d.t, pids = E.squadOf(st, t).sort((a, b) => ROLE_ORDER.indexOf(BY_ID[a]?.role) - ROLE_ORDER.indexOf(BY_ID[b]?.role) || st.sold[b].p - st.sold[a].p);
       const cap = capsFor(room.caps?.[t], '9999-12-31');
-      const lines = pids.map((p) => `${ROLE_ICON[BY_ID[p]?.role] || ''} ${BY_ID[p]?.name || p}${cap.c === p ? ' (C)' : cap.vc === p ? ' (VC)' : ''} - ${fmt(st.sold[p].p)}`);
+      const lines = pids.map((p) => `${ROLE_ICON[BY_ID[p]?.role] || ''} · ${BY_ID[p]?.name || p}${cap.c === p ? ' (C)' : cap.vc === p ? ' (VC)' : ''} - ${fmt(st.sold[p].p)}`);
       const txt = `${room.teams[t].emoji || '🏏'} ${room.teams[t].name} (${room.meta.name})\n${lines.join('\n')}\nPurse left: ${fmt(st.purse?.[t] ?? s.purse)}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener');
       break;
