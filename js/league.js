@@ -27,19 +27,40 @@ export function multiplier(pid, caps, cX = CAPTAIN_X, vcX = VICE_X) {
   return 1;
 }
 
+// Who owned a player for a match on `matchDate`. A trade on day D counts from matches after day D.
+export function ownerAt(pid, sold, movesByPid, matchDate) {
+  const moves = movesByPid[pid];
+  if (!moves) return sold[pid]?.t;
+  let owner = moves[0].from;
+  for (const m of moves) if (istDate(m.at) < matchDate) owner = m.to;
+  return owner;
+}
+export function movesByPlayer(moves) {
+  const out = {};
+  for (const m of Object.values(moves || {})) (out[m.pid] ||= []).push(m);
+  for (const l of Object.values(out)) l.sort((a, b) => a.at - b.at);
+  return out;
+}
+
 // Returns rows sorted by total: { tid, total, played: matches with points, perMatch: [{id, pts, top}], best }
-export function leaderboard({ teams, sold, caps, points, bestN = 0, cX = CAPTAIN_X, vcX = VICE_X }) {
-  const squads = {};
-  for (const tid of Object.keys(teams || {})) squads[tid] = [];
-  for (const [pid, s] of Object.entries(sold || {})) if (squads[s.t]) squads[s.t].push(pid);
+export function leaderboard({ teams, sold, caps, points, bestN = 0, cX = CAPTAIN_X, vcX = VICE_X, moves = null }) {
+  const byPid = movesByPlayer(moves);
+  const squadsOn = (date) => {
+    const sq = {};
+    for (const tid of Object.keys(teams || {})) sq[tid] = [];
+    for (const pid of Object.keys(sold || {})) { const t = ownerAt(pid, sold, byPid, date); if (sq[t]) sq[t].push(pid); }
+    return sq;
+  };
+  const squads = squadsOn('9999-12-31');
 
   const rows = Object.keys(squads).map((tid) => ({ tid, total: 0, perMatch: [], players: {} }));
   const matches = (points?.matches || []).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : (a.no || 0) - (b.no || 0)));
   for (const m of matches) {
+    const sq = Object.keys(byPid).length ? squadsOn(m.date) : squads;
     for (const row of rows) {
       const cap = capsFor(caps?.[row.tid], m.date);
       const scores = [];
-      for (const pid of squads[row.tid]) {
+      for (const pid of sq[row.tid] || []) {
         const p = m.players?.[pid];
         if (!p) continue;
         const x = multiplier(pid, cap, cX, vcX);

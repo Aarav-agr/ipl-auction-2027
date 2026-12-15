@@ -218,3 +218,33 @@ test('custom captain multipliers', () => {
   const points = { matches: [{ id: 'm1', date: '2027-04-01', players: { a: { pts: 10 } } }] };
   assert.equal(leaderboard({ teams, sold, caps, points, cX: 3 })[0].total, 30);
 });
+
+test('trades check squads and move points by date', () => {
+  const PP = {
+    a: { id: 'a', name: 'A', role: 'BAT', overseas: false }, b: { id: 'b', name: 'B', role: 'BOWL', overseas: true },
+    c: { id: 'c', name: 'C', role: 'WK', overseas: true }, d: { id: 'd', name: 'D', role: 'AR', overseas: false },
+  };
+  const st = { phase: 'done', sold: { a: { t: 't1', p: 100 }, b: { t: 't1', p: 50 }, c: { t: 't2', p: 80 }, d: { t: 't2', p: 60 } } };
+  const set = { ...E.DEFAULT_SETTINGS, squadSize: 3, overseasMax: 1 };
+  const tr = { from: 't1', to: 't2', give: ['a'], get: ['d'] };
+  assert.equal(E.tradeBlocker(st, set, tr, PP), null);
+  assert.match(E.tradeBlocker({ ...st, phase: 'live' }, set, tr, PP), /once the auction is over/);
+  assert.match(E.tradeBlocker(st, set, { ...tr, get: [] }, PP), /at least one player/);
+  assert.match(E.tradeBlocker(st, set, { ...tr, get: ['c'] }, PP, { t1: 'Lions' }), /Lions would have 2 overseas/);
+  assert.match(E.tradeBlocker(st, { ...set, minRole: { WK: 1, BAT: 0, AR: 0, BOWL: 0 } }, { from: 't2', to: 't1', give: ['c'], get: ['a'] }, PP), /below 1 wicketkeeper/);
+  assert.match(E.tradeBlocker(st, set, { ...tr, give: ['c'] }, PP), /no longer in that squad/);
+  assert.match(E.tradeBlocker(st, { ...set, trades: false }, tr, PP), /turned trades off/);
+
+  // Trade on 3 Apr (IST): the 2 Apr match stays with t1, the 5 Apr match goes to t2.
+  const at = Date.parse('2027-04-03T06:00:00Z');
+  const after = E.applyTrade(st, tr, at);
+  assert.equal(after.sold.a.t, 't2'); assert.equal(after.sold.d.t, 't1'); assert.equal(st.sold.a.t, 't1');
+  const points = { matches: [
+    { id: 'm1', date: '2027-04-02', players: { a: { pts: 10 } } },
+    { id: 'm2', date: '2027-04-03', players: { a: { pts: 7 } } },
+    { id: 'm3', date: '2027-04-05', players: { a: { pts: 20 }, d: { pts: 5 } } },
+  ] };
+  const rows = leaderboard({ teams: { t1: {}, t2: {} }, sold: after.sold, caps: {}, points, moves: after.moves });
+  const tot = Object.fromEntries(rows.map((r) => [r.tid, r.total]));
+  assert.deepEqual(tot, { t1: 22, t2: 20 });
+});

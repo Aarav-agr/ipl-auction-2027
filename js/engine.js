@@ -26,6 +26,7 @@ export const DEFAULT_SETTINGS = {
   cX: 2,            // captain multiplier
   vcX: 1.5,         // vice-captain multiplier
   showNext: true,   // show the next few players coming up
+  trades: true,     // teams can swap players after the auction
 };
 
 export const ROLES = ['WK', 'BAT', 'AR', 'BOWL'];
@@ -284,6 +285,50 @@ export function toggleNomination(state, pid, teamId) {
 export function finish(state) {
   if (state === null) return null;
   return { ...state, phase: 'done', cur: null };
+}
+
+// ---------- trades (after the auction) ----------
+// trade: { from, to, give: [pids from gives], get: [pids to gives], status }
+const ROLE_LABEL = { WK: 'wicketkeeper', BAT: 'batter', AR: 'all-rounder', BOWL: 'bowler' };
+function squadAfter(state, teamId, out, inn) {
+  return squadOf(state, teamId).filter((p) => !out.includes(p)).concat(inn);
+}
+export function tradeBlocker(state, settings, trade, playersById, teamNames = {}) {
+  const s = withDefaults(settings);
+  const { from, to } = trade || {};
+  const give = trade?.give || [], get = trade?.get || [];
+  if (!state || state.phase !== 'done') return 'Trades open once the auction is over';
+  if (s.trades === false) return 'The host has turned trades off';
+  if (!from || !to || from === to) return 'Pick another team to trade with';
+  if (!give.length && !get.length) return 'Pick at least one player';
+  if (!give.length || !get.length) return 'Each side has to give at least one player';
+  for (const p of give) if (state.sold?.[p]?.t !== from) return `${playersById[p]?.name || p} is no longer in that squad`;
+  for (const p of get) if (state.sold?.[p]?.t !== to) return `${playersById[p]?.name || p} is no longer in that squad`;
+  for (const [t, out, inn] of [[from, give, get], [to, get, give]]) {
+    const name = teamNames[t] || 'A team';
+    const before = squadOf(state, t), after = squadAfter(state, t, out, inn);
+    if (after.length > s.squadSize) return `${name} would have ${after.length} players, more than ${s.squadSize}`;
+    const os = (l) => l.filter((p) => playersById[p]?.overseas).length;
+    if (s.overseasMax && os(after) > s.overseasMax && os(after) > os(before)) return `${name} would have ${os(after)} overseas players, more than ${s.overseasMax}`;
+    for (const r of ROLES) {
+      const min = s.minRole?.[r] || 0, n = (l) => l.filter((p) => playersById[p]?.role === r).length;
+      if (min && n(after) < min && n(after) < n(before)) return `${name} would drop below ${min} ${ROLE_LABEL[r]}${min > 1 ? 's' : ''}`;
+    }
+  }
+  return null;
+}
+
+// Moves the players and logs each move, so points before the trade stay with the old team.
+export function applyTrade(state, trade, now) {
+  const next = structuredClone(state);
+  next.moves ||= {};
+  for (const [list, a, b] of [[trade.give, trade.from, trade.to], [trade.get, trade.to, trade.from]]) {
+    for (const pid of list) {
+      next.sold[pid] = { ...next.sold[pid], t: b };
+      next.moves[`${now}-${pid}`] = { pid, from: a, to: b, at: now };
+    }
+  }
+  return next;
 }
 
 export function reauctionBase(base) {

@@ -186,3 +186,12 @@ details.prev { margin-top:8px; } details.prev summary { color:var(--muted); padd
   .how p { margin:0; }
   .big { font-size:38px; }
 }
+
+/* trades */
+.offer { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0; }
+.offer p { margin:0 0 6px; }
+.bad { color:var(--bad); }
+.picks { display:flex; flex-wrap:wrap; gap:6px; }
+.pick { background:transparent; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 9px; font:inherit; font-size:13px; cursor:pointer; }
+.pick.on { border-color:var(--accent); background:#3a2c0c; }
+.pick .rp { min-width:30px; padding:3px 4px; }

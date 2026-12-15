@@ -46,6 +46,8 @@ python3 scripts/build_players.py
 
 The script also sorts players into IPL-style auction sets: two Marquee sets with the 16 biggest names, then batters, all-rounders, wicketkeepers, fast bowlers and spinners, then the same groups for uncapped players. Who bowls spin and who is uncapped comes from `scripts/player_tags.txt`; add new players there too. The "IPL-style sets" auction order (the default) uses these sets, in random order inside each set.
 
+**Trades:** after the auction, any team can offer a swap to another team in the Squads tab (any number of players each way). The other team accepts or declines. Squad size, overseas and role limits still apply. Points a player scored before the trade stay with the old team; the new team gets their points from the day after. The host can turn trades off in the league settings.
+
 Run the friends' auction after this, so the pool matches the real IPL squads. With about 250 players in the final pool, 30-player squads fit at most 8 teams.
 
 ## Points

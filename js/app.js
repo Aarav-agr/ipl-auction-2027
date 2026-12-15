@@ -175,6 +175,7 @@ function settingsFields(s) {
       <p class="muted small">Fewest players of each role a squad must have</p>
       <div class="grid4">${E.ROLES.map((r) => num('min' + r, ROLE_NAME[r], s.minRole[r] || 0, 0, 15)).join('')}</div>
       <label class="check"><input type="checkbox" class="keep" id="set-showNext" name="showNext" ${s.showNext ? 'checked' : ''}> Show the next 3 players coming up</label>
+      <label class="check"><input type="checkbox" class="keep" id="set-trades" name="trades" ${s.trades !== false ? 'checked' : ''}> Allow trades between teams after the auction</label>
     </details>`;
 }
 
@@ -185,7 +186,7 @@ function readSettings(form) {
     purse: Math.round(n('purse', d.purse / 100) * 100), squadSize: n('squadSize', d.squadSize),
     timer: n('timer', d.timer), overseasMax: n('overseasMax', d.overseasMax), mode: f.get('mode') || d.mode,
     bestN: 0, topN: n('topN', d.topN), order: f.get('order') || d.order, step: n('step', 0),
-    cX: n('cX', d.cX), vcX: n('vcX', d.vcX), showNext: f.get('showNext') === 'on',
+    cX: n('cX', d.cX), vcX: n('vcX', d.vcX), showNext: f.get('showNext') === 'on', trades: f.get('trades') === 'on',
     minRole: Object.fromEntries(E.ROLES.map((r) => [r, n('min' + r, 0)])),
   };
   const roleSum = Object.values(s.minRole).reduce((a, b) => a + b, 0);
@@ -281,7 +282,7 @@ function render() {
   const openAdv = $app.querySelector('details.adv')?.open;
   if (tab === 'chat') markRead();
   const unread = unreadCount();
-  const tabs = [['auction', 'Auction'], ['chat', `Chat${unread ? ` <b class="unread">${unread}</b>` : ''}`], ['squads', 'Squads'], ['board', 'Leaderboard'], ['matches', 'Matches'], ['players', 'Players'], ['rules', 'Rules']];
+  const tabs = [['auction', 'Auction'], ['chat', `Chat${unread ? ` <b class="unread">${unread}</b>` : ''}`], ['squads', `Squads${openTradesForMe() ? ` <b class="unread">${openTradesForMe()}</b>` : ''}`], ['board', 'Leaderboard'], ['matches', 'Matches'], ['players', 'Players'], ['rules', 'Rules']];
   const views = { auction: viewAuction, chat: viewChat, squads: viewSquads, board: viewBoard, matches: viewMatches, players: viewPlayers, rules: viewRules };
   $app.innerHTML = `
     <header class="top room"><a href="#/" class="back">‹</a><div><h1>${esc(room.meta.name)}</h1>
@@ -499,7 +500,7 @@ function viewSquads() {
   const st = state(), s = S();
   const order = myTid() ? [myTid(), ...teamIds().filter((t) => t !== myTid())] : teamIds();
   const totals = playerTotals(POINTS);
-  return order.map((t) => {
+  return viewTrades() + order.map((t) => {
     const pids = E.squadOf(st, t).sort((a, b) => ROLE_ORDER.indexOf(BY_ID[a]?.role) - ROLE_ORDER.indexOf(BY_ID[b]?.role) || st.sold[b].p - st.sold[a].p);
     const capNow = capsFor(room.caps?.[t], '9999-12-31');
     const capToday = capsFor(room.caps?.[t], istDate(db.now()));
@@ -509,8 +510,9 @@ function viewSquads() {
       ${mineHere && pids.length ? `<div class="capform"><label>Captain (${s.cX}×)<select class="keep" id="capc">${opts(pids, capNow.c)}</select></label>
         <label>Vice-captain (${s.vcX}×)<select class="keep" id="capvc">${opts(pids, capNow.vc)}</select></label><button class="btn primary" data-act="savecap">Save</button></div>
         <p class="muted small">A change counts from tomorrow's matches.${capToday.c ? ` Today: C ${esc(BY_ID[capToday.c]?.name)}, VC ${esc(BY_ID[capToday.vc]?.name || '-')}.` : ''}</p>` : ''}
+      ${mineHere && [capNow.c, capNow.vc].some((x) => x && !pids.includes(x)) ? '<p class="small bad">Your captain or vice-captain was traded away. Pick a new one.</p>' : ''}
       ${pids.map((pid) => { const p = BY_ID[pid] || { name: pid };
-        return `<div class="row"><span>${esc(p.name)}${capNow.c === pid ? ' <b class="cap">C</b>' : capNow.vc === pid ? ' <b class="cap">VC</b>' : ''} <span class="muted small">${p.team} · ${p.role}${p.overseas ? ' · OS' : ''}</span></span><span>${fmt(st.sold[pid].p)}<span class="muted small"> · ${totals[pid]?.pts ?? 0} pts</span></span></div>`; }).join('') || '<p class="muted">No players yet.</p>'}
+        return `<div class="row"><span>${esc(p.name)}${capNow.c === pid ? ' <b class="cap">C</b>' : capNow.vc === pid ? ' <b class="cap">VC</b>' : ''}${Object.values(st.moves || {}).some((m) => m.pid === pid && m.to === t) ? ' <span class="muted tiny">traded in</span>' : ''} <span class="muted small">${p.team} · ${p.role}${p.overseas ? ' · OS' : ''}</span></span><span>${fmt(st.sold[pid].p)}<span class="muted small"> · ${totals[pid]?.pts ?? 0} pts</span></span></div>`; }).join('') || '<p class="muted">No players yet.</p>'}
       ${pids.length ? `<button class="btn small" data-act="sharesquad" data-t="${t}">Share squad on WhatsApp</button>` : ''}
       ${mineHere ? `<p class="muted small">Playing on another phone? <button class="linkbtn" data-act="mylink">Copy your team's login link</button> and open it there. Keep it private.</p>` : ''}
     </section>`;
@@ -518,11 +520,50 @@ function viewSquads() {
 }
 const opts = (pids, sel) => `<option value="">-</option>` + pids.map((p) => `<option value="${p}" ${p === sel ? 'selected' : ''}>${esc(BY_ID[p]?.name || p)}</option>`).join('');
 
+// ---------- trades ----------
+const tradesOf = () => Object.entries(state()?.trades || {}).map(([id, tr]) => ({ id, ...tr, give: tr.give || [], get: tr.get || [] })).sort((a, b) => b.at - a.at);
+const names = (l) => l.map((p) => esc(BY_ID[p]?.name || p)).join(', ');
+const teamNames = () => Object.fromEntries(teamIds().map((t) => [t, room.teams[t]?.name || t]));
+function openTradesForMe() {
+  const me = myTid();
+  return me ? tradesOf().filter((tr) => tr.status === 'open' && tr.to === me).length : 0;
+}
+function viewTrades() {
+  const st = state(), s = S(), me = myTid();
+  if (!st || st.phase !== 'done' || s.trades === false) return '';
+  const all = tradesOf(), open = all.filter((tr) => tr.status === 'open'), done = all.filter((tr) => tr.status === 'done');
+  const line = (tr) => `${dot(tr.from)}${teamName(tr.from)} gives <b>${names(tr.give)}</b> · ${dot(tr.to)}${teamName(tr.to)} gives <b>${names(tr.get)}</b>`;
+  let html = `<section class="card trades"><h2>Trades</h2>`;
+  const mine = open.filter((tr) => me && (tr.from === me || tr.to === me));
+  for (const tr of mine) {
+    const why = E.tradeBlocker(st, s, tr, BY_ID, teamNames());
+    html += `<div class="offer"><p class="small">${tr.to === me ? 'Offer for you' : 'Your offer, waiting'}</p><p>${line(tr)}</p>
+      ${why ? `<p class="small bad">${esc(why)}</p>` : ''}
+      <div class="inline">${tr.to === me ? `<button class="btn primary" data-act="tracc" data-id="${tr.id}" ${why ? 'disabled' : ''}>Accept</button><button class="btn" data-act="trdec" data-id="${tr.id}">Decline</button>`
+        : `<button class="btn" data-act="trcan" data-id="${tr.id}">Cancel offer</button>`}</div></div>`;
+  }
+  if (me) {
+    const others = teamIds().filter((t) => t !== me), to = others.includes(ui.trTo) ? ui.trTo : '';
+    const give = (ui.trGive || []).filter((p) => st.sold?.[p]?.t === me), get = (ui.trGet || []).filter((p) => st.sold?.[p]?.t === to);
+    const chips = (t, side, picked) => E.squadOf(st, t).sort((a, b) => ROLE_ORDER.indexOf(BY_ID[a]?.role) - ROLE_ORDER.indexOf(BY_ID[b]?.role))
+      .map((p) => `<button class="pick ${picked.includes(p) ? 'on' : ''}" data-act="trpick" data-side="${side}" data-pid="${p}">${pill(BY_ID[p]?.role)}${esc(BY_ID[p]?.name || p)}</button>`).join('');
+    html += `<details class="adv" ${to || !mine.length ? 'open' : ''}><summary>Offer a trade</summary>
+      <label>Trade with<select id="trto"><option value="">Pick a team</option>${others.map((t) => `<option value="${t}" ${t === to ? 'selected' : ''}>${teamName(t)}</option>`).join('')}</select></label>
+      ${to ? `<p class="label">You give</p><div class="picks">${chips(me, 'give', give)}</div>
+        <p class="label">You get from ${teamName(to)}</p><div class="picks">${chips(to, 'get', get)}</div>
+        ${give.length || get.length ? `<p class="small">${give.length ? names(give) : 'Nobody'} for ${get.length ? names(get) : 'nobody'}</p>` : ''}
+        <button class="btn primary wide" data-act="trsend" ${give.length && get.length ? '' : 'disabled'}>Send offer</button>` : ''}
+      <p class="muted small">Points a player scored before the trade stay with the old team. The new team gets their points from the day after the trade.</p></details>`;
+  }
+  html += done.length ? `<p class="label">Done trades</p>${done.map((tr) => `<p class="small">${line(tr)} <span class="muted">· ${new Date(tr.doneAt || tr.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span></p>`).join('')}` : (me ? '' : '<p class="muted small">No trades yet.</p>');
+  return html + '</section>';
+}
+
 // ---------- leaderboard tab ----------
 const topN = () => ui.topN || S().topN;
 function board(top = false, points = POINTS) {
   const s = S();
-  return leaderboard({ teams: room.teams, sold: state()?.sold, caps: room.caps, points, bestN: top ? topN() : 0, cX: s.cX, vcX: s.vcX });
+  return leaderboard({ teams: room.teams, sold: state()?.sold, moves: state()?.moves, caps: room.caps, points, bestN: top ? topN() : 0, cX: s.cX, vcX: s.vcX });
 }
 // Rank change since the latest match day.
 function rankMoves(top) {
@@ -618,6 +659,7 @@ function rulesList(s) {
     <li>Bid steps: ${s.step ? `${fmt(s.step)} every time` : '₹5 L up to ₹1 Cr, ₹10 L up to ₹2 Cr, ₹20 L up to ₹5 Cr, then ₹25 L'}.</li>
     <li>You must keep ${fmt(E.MIN_SLOT_RESERVE)} for every empty slot in your squad, so the app stops a bid that would leave you short.</li>
     <li>Unsold players can be nominated for a re-auction at half their base price (min ${fmt(E.REAUCTION_FLOOR)}).</li>
+    ${s.trades !== false ? '<li>After the auction, teams can swap players in the Squads tab if both agree. Squad size and overseas limits still apply. Points before the trade stay with the old team; the new team scores from the next day.</li>' : ''}
     <li>Captain scores ${s.cX}×, vice-captain ${s.vcX}×. A change counts from the next day's matches.</li>
     <li>Every player in your squad scores in every match they play. The leaderboard also has a second view where only each team's top ${s.topN} scorers in a match count.</li></ul>`;
 }
@@ -661,6 +703,8 @@ function bindActions() {
   if (pq) pq.oninput = () => { ui.q = pq.value; render(); };
   const pt = document.getElementById('pteam');
   if (pt) pt.onchange = () => { ui.team = pt.value; render(); };
+  const trto = document.getElementById('trto');
+  if (trto) trto.onchange = () => { ui.trTo = trto.value; ui.trGet = []; render(); };
   const pss = document.getElementById('pset');
   if (pss) pss.onchange = () => { ui.pset = pss.value; render(); };
   const pf = document.getElementById('pf');
@@ -738,6 +782,45 @@ async function act(a, d) {
     }
     case 'finish': if (confirm('Finish the auction? Unsold players stay unsold.')) await tx((st) => E.finish(st)); break;
     case 'reopen': await tx((st) => (st?.phase === 'done' && Object.keys(st.unsold || {}).length ? { ...st, phase: 'nominate', noms: null } : undefined)); break;
+    case 'trpick': {
+      const key = d.side === 'give' ? 'trGive' : 'trGet', l = ui[key] || [];
+      ui[key] = l.includes(d.pid) ? l.filter((p) => p !== d.pid) : [...l, d.pid];
+      render(); break;
+    }
+    case 'trsend': {
+      const tr = { from: myTid(), to: ui.trTo, give: ui.trGive || [], get: ui.trGet || [], at: now, status: 'open' };
+      const why = E.tradeBlocker(state(), s, tr, BY_ID, teamNames());
+      if (why) return toast(why);
+      await db.set(`rooms/${code}/state/trades/${now}-${Math.random().toString(36).slice(2, 6)}`, tr);
+      ui.trGive = []; ui.trGet = []; ui.trTo = '';
+      toast(`Offer sent to ${room.teams[tr.to]?.name}`); break;
+    }
+    case 'tracc': {
+      let why = null;
+      const fromName = room.teams[state()?.trades?.[d.id]?.from]?.name || 'a team';
+      const r = await tx((st) => {
+        const tr = st?.trades?.[d.id];
+        if (!tr || tr.status !== 'open' || tr.to !== myTid()) return undefined;
+        const full = { ...tr, give: tr.give || [], get: tr.get || [] };
+        why = E.tradeBlocker(st, s, full, BY_ID, teamNames());
+        if (why) return undefined;
+        const next = E.applyTrade(st, full, db.now());
+        next.trades[d.id] = { ...tr, status: 'done', doneAt: db.now() };
+        return next;
+      });
+      toast(r.committed ? 'Trade done. The players have moved.' : why || 'This offer is no longer open');
+      if (r.committed) await db.set(`rooms/${code}/chat/${now}-tr`, { t: myTid(), m: `Trade done with ${fromName} 🤝`, at: now });
+      break;
+    }
+    case 'trdec': case 'trcan': {
+      await tx((st) => {
+        const tr = st?.trades?.[d.id];
+        if (!tr || tr.status !== 'open' || (a === 'trdec' ? tr.to : tr.from) !== myTid()) return undefined;
+        st.trades[d.id] = { ...tr, status: a === 'trdec' ? 'declined' : 'cancelled', doneAt: db.now() };
+        return st;
+      });
+      toast(a === 'trdec' ? 'Offer declined' : 'Offer cancelled'); break;
+    }
     case 'savecap': {
       const c = document.getElementById('capc').value || null, vc = document.getElementById('capvc').value || null;
       if (c && c === vc) return toast('Captain and vice-captain must be different players');
