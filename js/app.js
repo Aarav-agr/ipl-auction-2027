@@ -1,4 +1,5 @@
 import { FIREBASE_CONFIG } from './config.js';
+import { marketPrices, MARKET } from './market.js';
 import { openDB } from './db.js';
 import * as E from './engine.js';
 import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, revealed, resultFor, predictionBonus } from './league.js';
@@ -181,6 +182,8 @@ function settingsFields(s) {
       <div class="grid4">${E.ROLES.map((r) => num('min' + r, ROLE_NAME[r], s.minRole[r] || 0, 0, 15)).join('')}</div>
       <label class="check"><input type="checkbox" class="keep" id="set-showNext" name="showNext" ${s.showNext ? 'checked' : ''}> Show the next 3 players coming up</label>
       <label class="check"><input type="checkbox" class="keep" id="set-trades" name="trades" ${s.trades !== false ? 'checked' : ''}> Allow trades between teams after the auction</label>
+      <label class="check"><input type="checkbox" class="keep" id="set-injuries" name="injuries" ${s.injuries !== false ? 'checked' : ''}> Allow injury replacements from the market mid-season (host approves)</label>
+      <label class="check"><input type="checkbox" class="keep" id="set-injTopOnly" name="injTopOnly" ${s.injTopOnly !== false ? 'checked' : ''}> Only for players in a team's top ${s.topN}</label>
     </details>`;
 }
 
@@ -191,7 +194,7 @@ function readSettings(form) {
     purse: Math.round(n('purse', d.purse / 100) * 100), squadSize: n('squadSize', d.squadSize),
     timer: n('timer', d.timer), overseasMax: n('overseasMax', d.overseasMax), mode: f.get('mode') || d.mode,
     bestN: 0, topN: n('topN', d.topN), order: f.get('order') || d.order, step: n('step', 0),
-    cX: n('cX', d.cX), vcX: n('vcX', d.vcX), showNext: f.get('showNext') === 'on', trades: f.get('trades') === 'on', predPts: n('predPts', d.predPts),
+    cX: n('cX', d.cX), vcX: n('vcX', d.vcX), showNext: f.get('showNext') === 'on', trades: f.get('trades') === 'on', injuries: f.get('injuries') === 'on', injTopOnly: f.get('injTopOnly') === 'on', predPts: n('predPts', d.predPts),
     minRole: Object.fromEntries(E.ROLES.map((r) => [r, n('min' + r, 0)])),
   };
   const roleSum = Object.values(s.minRole).reduce((a, b) => a + b, 0);
@@ -287,9 +290,9 @@ function render() {
   const openAdv = $app.querySelector('details.adv')?.open;
   if (tab === 'chat') markRead();
   const unread = unreadCount();
-  const tabs = [['auction', 'Auction'], ['chat', `Chat${unread ? ` <b class="unread">${unread}</b>` : ''}`], ['squads', `Squads${openTradesForMe() ? ` <b class="unread">${openTradesForMe()}</b>` : ''}`], ['board', 'Leaderboard'], ...(S().predPts > 0 ? [['predict', `Predict${openPicks() ? ` <b class="unread">${openPicks()}</b>` : ''}`]] : []), ['matches', 'Matches'], ['players', 'Players'], ['rules', 'Rules']];
-  const views = { auction: viewAuction, chat: viewChat, squads: viewSquads, board: viewBoard, predict: viewPredict, matches: viewMatches, players: viewPlayers, rules: viewRules };
-  if (!views[tab] || (tab === 'predict' && !(S().predPts > 0))) tab = 'auction';
+  const tabs = [['auction', 'Auction'], ['chat', `Chat${unread ? ` <b class="unread">${unread}</b>` : ''}`], ['squads', `Squads${openTradesForMe() ? ` <b class="unread">${openTradesForMe()}</b>` : ''}`], ['board', 'Leaderboard'], ...(S().predPts > 0 ? [['predict', `Predict${openPicks() ? ` <b class="unread">${openPicks()}</b>` : ''}`]] : []), ...(marketOn() ? [['market', `Market${openReqsForMe() ? ` <b class="unread">${openReqsForMe()}</b>` : ''}`]] : []), ['matches', 'Matches'], ['players', 'Players'], ['rules', 'Rules']];
+  const views = { auction: viewAuction, chat: viewChat, squads: viewSquads, board: viewBoard, predict: viewPredict, market: viewMarket, matches: viewMatches, players: viewPlayers, rules: viewRules };
+  if (!views[tab] || (tab === 'predict' && !(S().predPts > 0)) || (tab === 'market' && !marketOn())) tab = 'auction';
   $app.innerHTML = `
     <header class="top room"><a href="#/" class="back">‹</a><div><h1>${esc(room.meta.name)}</h1>
       <p class="muted">Code <b>${esc(code)}</b>${myTid() ? ` · You are ${dot(myTid())}${teamName(myTid())}` : ' · Watching'}</p></div>
@@ -516,9 +519,9 @@ function viewSquads() {
       ${mineHere && pids.length ? `<div class="capform"><label>Captain (${s.cX}×)<select class="keep" id="capc">${opts(pids, capNow.c)}</select></label>
         <label>Vice-captain (${s.vcX}×)<select class="keep" id="capvc">${opts(pids, capNow.vc)}</select></label><button class="btn primary" data-act="savecap">Save</button></div>
         <p class="muted small">A change counts from tomorrow's matches.${capToday.c ? ` Today: C ${esc(BY_ID[capToday.c]?.name)}, VC ${esc(BY_ID[capToday.vc]?.name || '-')}.` : ''}</p>` : ''}
-      ${mineHere && [capNow.c, capNow.vc].some((x) => x && !pids.includes(x)) ? '<p class="small bad">Your captain or vice-captain was traded away. Pick a new one.</p>' : ''}
+      ${mineHere && [capNow.c, capNow.vc].some((x) => x && !pids.includes(x)) ? '<p class="small bad">Your captain or vice-captain has left your squad. Pick a new one.</p>' : ''}
       ${pids.map((pid) => { const p = BY_ID[pid] || { name: pid };
-        return `<div class="row"><span>${esc(p.name)}${capNow.c === pid ? ' <b class="cap">C</b>' : capNow.vc === pid ? ' <b class="cap">VC</b>' : ''}${Object.values(st.moves || {}).some((m) => m.pid === pid && m.to === t) ? ' <span class="muted tiny">traded in</span>' : ''} <span class="muted small">${p.team} · ${p.role}${p.overseas ? ' · OS' : ''}</span></span><span>${fmt(st.sold[pid].p)}<span class="muted small"> · ${totals[pid]?.pts ?? 0} pts</span></span></div>`; }).join('') || '<p class="muted">No players yet.</p>'}
+        return `<div class="row"><span>${esc(p.name)}${capNow.c === pid ? ' <b class="cap">C</b>' : capNow.vc === pid ? ' <b class="cap">VC</b>' : ''}${st.sold[pid].repl ? ' <span class="muted tiny">injury replacement</span>' : Object.values(st.moves || {}).some((m) => m.pid === pid && m.to === t && m.from) ? ' <span class="muted tiny">traded in</span>' : ''} <span class="muted small">${p.team} · ${p.role}${p.overseas ? ' · OS' : ''}</span></span><span>${fmt(st.sold[pid].p)}<span class="muted small"> · ${totals[pid]?.pts ?? 0} pts</span></span></div>`; }).join('') || '<p class="muted">No players yet.</p>'}
       ${pids.length ? `<button class="btn small" data-act="sharesquad" data-t="${t}">Share squad on WhatsApp</button>` : ''}
       ${mineHere ? `<p class="muted small">Playing on another phone? <button class="linkbtn" data-act="mylink">Copy your team's login link</button> and open it there. Keep it private.</p>` : ''}
     </section>`;
@@ -659,11 +662,81 @@ function viewPredict() {
     ${done.length ? sec('Revealed', done.slice(0, 20), doneCard, '') : ''}`;
 }
 
+// ---------- market tab (mid-season injury replacements) ----------
+const marketOn = () => phase() === 'done' && S().injuries !== false;
+const marketIds = () => { const sold = state()?.sold || {}; return poolIds().filter((p) => !sold[p]); };
+let priceCache = { key: '', val: {} };
+function prices() {
+  const ids = marketIds(), key = `${POINTS.updatedAt}|${POINTS.matches?.length}|${ids.length}|${ids[0]}|${ids[ids.length - 1]}`;
+  if (priceCache.key !== key) priceCache = { key, val: marketPrices({ pids: ids, players: BY_ID, points: POINTS }) };
+  return priceCache.val;
+}
+const injReqs = () => Object.entries(state()?.injuries || {}).map(([id, r]) => ({ id, ...r })).sort((a, b) => b.at - a.at);
+function openReqsForMe() {
+  if (!marketOn()) return 0;
+  const open = injReqs().filter((r) => r.status === 'open');
+  return isHost() ? open.length : 0;
+}
+function seasonPts(tid) { return board().find((r) => r.tid === tid)?.players || {}; }
+function topOf(tid) { return E.topPlayers(state(), tid, S().topN, seasonPts(tid)); }
+function replWhy(r) {
+  const pr = prices()[r.in]?.price;
+  return E.replaceBlocker(state(), S(), r, pr ?? Infinity, BY_ID, marketIds(), topOf(r.tid));
+}
+const arrow = (o) => (o.price > o.prev ? `<span class="up">▲${fmt(o.price - o.prev)}</span>` : o.price < o.prev ? `<span class="down">▼${fmt(o.prev - o.price)}</span>` : '');
+function viewMarket() {
+  const st = state(), s = S(), me = myTid(), pr = prices(), ids = marketIds();
+  const reqs = injReqs(), open = reqs.filter((r) => r.status === 'open');
+  const nm = (p) => esc(BY_ID[p]?.name || p);
+  let form = '';
+  if (me) {
+    const top = topOf(me), squad = E.squadOf(st, me);
+    const outs = s.injTopOnly !== false ? top : squad;
+    const out = outs.includes(ui.injOut) ? ui.injOut : '';
+    const budget = out ? (st.purse?.[me] ?? s.purse) + (st.sold[out].p || 0) : 0;
+    const choices = out ? ids.filter((p) => pr[p] && pr[p].price <= budget && !E.replaceBlocker(st, s, { tid: me, out, in: p }, pr[p].price, BY_ID, ids, top)).sort((a, b) => pr[b].price - pr[a].price) : [];
+    const inn = choices.includes(ui.injIn) ? ui.injIn : '';
+    form = `<details class="adv" ${ui.injOpen ? 'open' : ''} id="injbox"><summary>Replace an injured player</summary>
+      <label>Injured or ruled out<select class="keep" id="injout"><option value="">Pick a player</option>${outs.map((p) => `<option value="${p}" ${p === out ? 'selected' : ''}>${nm(p)} · paid ${fmt(st.sold[p].p)}</option>`).join('')}</select></label>
+      ${s.injTopOnly !== false ? `<p class="muted small">Only your top ${s.topN} can be replaced: most points for your team so far, then highest price paid.</p>` : ''}
+      ${out ? `<p class="small">You can spend <b>${fmt(budget)}</b> (${fmt(st.purse?.[me] ?? s.purse)} left + ${fmt(st.sold[out].p)} paid for ${nm(out)}).</p>
+        <label>Replacement<select class="keep" id="injin"><option value="">Pick from the market (${choices.length} you can afford)</option>${choices.map((p) => `<option value="${p}" ${p === inn ? 'selected' : ''}>${nm(p)} · ${BY_ID[p]?.role} · ${fmt(pr[p].price)}</option>`).join('')}</select></label>
+        <label>What happened (optional)<input class="keep" id="injnote" maxlength="80" placeholder="e.g. ruled out with a hamstring injury"></label>
+        <button class="btn primary wide" data-act="injreq" ${inn ? '' : 'disabled'}>Ask the host to approve</button>` : ''}
+      <p class="muted small">The price is the market price when the host approves.</p></details>`;
+  }
+  const reqCard = (r) => {
+    const why = r.status === 'open' ? replWhy(r) : null, now = pr[r.in]?.price;
+    return `<div class="offer ${why ? 'bad' : ''}"><p>${dot(r.tid)}${teamName(r.tid)}: <b>${nm(r.out)}</b> out, <b>${nm(r.in)}</b> in${r.status === 'done' ? ` for ${fmt(r.price)}` : now != null ? ` at ${fmt(now)} now` : ''}</p>
+      ${r.note ? `<p class="muted small">${esc(r.note)}</p>` : ''}
+      ${r.status === 'open' ? `${why ? `<p class="small bad">${esc(why)}</p>` : ''}<div class="inline">
+        ${isHost() ? `<button class="btn primary" data-act="injapp" data-id="${r.id}" ${why ? 'disabled' : ''}>Approve</button><button class="btn" data-act="injdec" data-id="${r.id}">Decline</button>` : ''}
+        ${r.tid === me ? `<button class="btn" data-act="injcan" data-id="${r.id}">Cancel</button>` : ''}
+        ${!isHost() && r.tid !== me ? '<span class="muted small">Waiting for the host</span>' : ''}</div>`
+        : `<p class="muted small">${{ done: 'Approved', declined: 'Declined by the host', cancelled: 'Cancelled' }[r.status] || r.status}</p>`}</div>`;
+  };
+  const q = (ui.mq || '').toLowerCase(), role = ui.mrole || '';
+  const list = ids.filter((p) => pr[p] && (!q || BY_ID[p]?.name.toLowerCase().includes(q)) && (!role || BY_ID[p]?.role === role)).sort((a, b) => pr[b].price - pr[a].price || BY_ID[a].name.localeCompare(BY_ID[b].name));
+  const n = POINTS.matches?.length || 0;
+  return `<section class="card"><h2>Market</h2>
+      <p class="muted small">Players nobody owns, priced like stocks. Prices start from IPL 2025 and 2026 form and move after every IPL 2027 match with how each player did, at most ${Math.round(MARKET.maxMove * 100)}% a match. Same formula for everyone, straight from the scorecards.${n ? '' : ' Nothing has moved yet: the first IPL 2027 match starts it.'}</p>
+      ${form}</section>
+    ${open.length ? `<section class="card"><h2>Waiting for the host</h2>${open.map(reqCard).join('')}</section>` : ''}
+    <section class="card"><h2>Prices</h2>
+      <div class="filters"><input id="mq" placeholder="Search" value="${esc(ui.mq || '')}">
+      <select id="mrole"><option value="">All roles</option>${ROLE_ORDER.map((r) => `<option value="${r}" ${r === role ? 'selected' : ''}>${ROLE_NAME[r]}</option>`).join('')}</select></div>
+      <p class="muted small">${list.length} players</p>
+      ${list.slice(0, 80).map((p) => { const o = pr[p], b = BY_ID[p];
+        return `<div class="row"><span>${esc(b.name)} ${pill(b.role)} <span class="muted small">${b.team}${b.overseas ? ' · OS' : ''} · form ${o.rating} pts${o.played ? ` · ${o.played} played` : ''}</span></span><span><b>${fmt(o.price)}</b> ${arrow(o)}</span></div>`; }).join('')}
+      ${list.length > 80 ? '<p class="muted small">Search to see the rest.</p>' : ''}</section>
+    ${reqs.some((r) => r.status !== 'open') ? `<section class="card"><h2>Past requests</h2>${reqs.filter((r) => r.status !== 'open').slice(0, 20).map(reqCard).join('')}</section>` : ''}`;
+}
+
 // ---------- matches tab ----------
 function viewMatches() {
   const ms = (POINTS.matches || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
   if (!ms.length) return `<section class="card"><h2>Matches</h2><p class="muted">No IPL 2027 matches scored yet. Each match shows up here with every player's points once its scorecard is out.</p></section>`;
-  const owner = Object.fromEntries(Object.entries(state()?.sold || {}).map(([p, s]) => [p, s.t]));
+  const owner = Object.fromEntries(Object.entries(state()?.sold || {}).filter(([, s]) => room.teams?.[s.t]).map(([p, s]) => [p, s.t]));
   const rows = board();
   return ms.map((m) => `<section class="card"><details><summary><b>${matchTitle(m.id)}</b>${m.winner ? ` <span class="muted small">· ${m.winner} won</span>` : ''}</summary>
     <table class="tbl small"><tr><th>Team</th><th>Pts</th></tr>${rows.map((r) => { const pm = r.perMatch.find((x) => x.id === m.id); return `<tr><td>${dot(r.tid)}${teamName(r.tid)}</td><td>${pm ? pm.pts : 0}</td></tr>`; }).join('')}</table>
@@ -708,7 +781,7 @@ function viewPlayers() {
       return `<div class="row ${out ? 'out' : ''}"><span><button class="star ${stars[p.id] ? 'on' : ''}" data-act="star" data-pid="${p.id}">${stars[p.id] ? '★' : '☆'}</button>${esc(p.name)}
         <button class="linkbtn plain" data-act="pinfo" data-pid="${p.id}">${pill(p.role)}</button>
         <span class="muted small">${p.team}${p.overseas ? ' · OS' : ''} · base ${fmt(p.base)}${setName(p.id) ? ` · ${esc(setName(p.id))}` : ''}${hist[p.id] ? ` · 2026 avg ${Math.round(hist[p.id].pts / hist[p.id].m)} pts` : ''}</span>${openP === p.id ? statsPanel(p.id) : ''}</span>
-        <span class="small">${sold ? `${dot(sold.t)}${fmt(sold.p)}` : st?.unsold?.[p.id] ? '<span class="muted">Unsold</span>' : ''}${totals[p.id] ? ` · <b>${totals[p.id].pts}</b>` : ''}
+        <span class="small">${sold?.t === E.OUT ? '<span class="muted">Injured, out</span>' : sold ? `${dot(sold.t)}${fmt(sold.p)}` : st?.unsold?.[p.id] ? '<span class="muted">Unsold</span>' : ''}${totals[p.id] ? ` · <b>${totals[p.id].pts}</b>` : ''}
         ${canEdit ? `<button class="chip" data-act="remove" data-pid="${p.id}">${out ? 'Add back' : 'Remove'}</button>` : ''}</span></div>`; }).join('')}
   </section>`;
 }
@@ -724,6 +797,8 @@ function rulesList(s) {
     <li>You must keep ${fmt(E.MIN_SLOT_RESERVE)} for every empty slot in your squad, so the app stops a bid that would leave you short.</li>
     <li>Unsold players can be nominated for a re-auction at half their base price (min ${fmt(E.REAUCTION_FLOOR)}).</li>
     ${s.trades !== false ? '<li>After the auction, teams can swap players in the Squads tab if both agree. Squad size and overseas limits still apply. Points before the trade stay with the old team; the new team scores from the next day.</li>' : ''}
+    ${s.injuries !== false ? `<li>Mid-season, if ${s.injTopOnly !== false ? `a player in your top ${s.topN} (most points for your team so far)` : 'one of your players'} is injured or ruled out, you can swap him for a player nobody owns from the Market tab, once the host approves. You can spend your purse left plus what you paid for the injured player. He leaves your squad for good; his points so far stay, and the new player scores from the next day.</li>
+    <li>Market prices move after every IPL match, the same formula for everyone, worked out from real scorecards: they start from each player's IPL 2025 and 2026 form and follow his 2027 points, moving at most 20% a match.</li>` : ''}
     ${s.predPts > 0 ? `<li>Pick the winner of each IPL match in the Predict tab before it starts. Picks and results stay hidden until the next day, then each right pick adds ${s.predPts} points to your team.</li>` : ''}
     <li>Captain scores ${s.cX}×, vice-captain ${s.vcX}×. A change counts from the next day's matches.</li>
     <li>Every player in your squad scores in every match they play. The leaderboard also has a second view where only each team's top ${s.topN} scorers in a match count.</li></ul>`;
@@ -772,6 +847,16 @@ function bindActions() {
   if (trto) trto.onchange = () => { ui.trTo = trto.value; ui.trGet = []; render(); };
   const pss = document.getElementById('pset');
   if (pss) pss.onchange = () => { ui.pset = pss.value; render(); };
+  const io = document.getElementById('injout');
+  if (io) io.onchange = () => { ui.injOut = io.value; ui.injIn = ''; ui.injOpen = true; render(); };
+  const ii = document.getElementById('injin');
+  if (ii) ii.onchange = () => { ui.injIn = ii.value; ui.injOpen = true; render(); };
+  const ib = document.getElementById('injbox');
+  if (ib) ib.ontoggle = () => { ui.injOpen = ib.open; };
+  const mq = document.getElementById('mq');
+  if (mq) mq.oninput = () => { ui.mq = mq.value; render(); };
+  const mr = document.getElementById('mrole');
+  if (mr) mr.onchange = () => { ui.mrole = mr.value; render(); };
   const fxf = document.getElementById('fxform');
   if (fxf) fxf.onsubmit = async (e) => {
     e.preventDefault();
@@ -906,6 +991,46 @@ async function act(a, d) {
     case 'star': { const st = myStars(); if (st[d.pid]) delete st[d.pid]; else st[d.pid] = 1; store.set(`ipl-stars-${code}`, st); render(); break; }
     case 'remove': await db.set(`rooms/${code}/removed/${d.pid}`, room.removed?.[d.pid] ? null : true); break;
     case 'copylink': await copy(d.link); break;
+    case 'injreq': {
+      const out = ui.injOut, inn = ui.injIn, tid = myTid();
+      if (!tid || !out || !inn) break;
+      const why = replWhy({ tid, out, in: inn });
+      if (why) { toast(why); break; }
+      if (injReqs().some((r) => r.status === 'open' && (r.out === out || r.in === inn))) { toast('There is already a request for one of these players'); break; }
+      const note = (document.getElementById('injnote')?.value || '').trim().slice(0, 80);
+      await db.set(`rooms/${code}/state/injuries/${now}-${rid(4)}`, { tid, out, in: inn, note, at: now, status: 'open' });
+      ui.injOut = ''; ui.injIn = ''; ui.injOpen = false;
+      await db.set(`rooms/${code}/chat/${now}-inj`, { t: tid, m: `Asked to swap injured ${BY_ID[out]?.name} for ${BY_ID[inn]?.name} 🩹`, at: now });
+      toast('Sent to the host');
+      break;
+    }
+    case 'injapp': {
+      if (!isHost()) break;
+      const r0 = injReqs().find((r) => r.id === d.id);
+      if (!r0) break;
+      const price = prices()[r0.in]?.price, ids2 = marketIds(), top = topOf(r0.tid);
+      let why = null;
+      const res = await tx((st) => {
+        const r = st?.injuries?.[d.id];
+        if (!r || r.status !== 'open') { why = 'That request is no longer open'; return undefined; }
+        const full = { tid: r.tid, out: r.out, in: r.in };
+        if (price == null) { why = 'That player has no market price'; return undefined; }
+        why = E.replaceBlocker(st, s, full, price, BY_ID, ids2.filter((p) => !st.sold?.[p]), top);
+        if (why) return undefined;
+        const next = E.applyReplacement(st, full, price, db.now());
+        next.injuries[d.id] = { ...r, status: 'done', price, doneAt: db.now() };
+        return next;
+      });
+      if (!res.committed) { toast(why || 'Could not approve'); break; }
+      await db.set(`rooms/${code}/chat/${now}-injok`, { t: myTid(), m: `Approved: ${room.teams[r0.tid]?.name} swap ${BY_ID[r0.out]?.name} for ${BY_ID[r0.in]?.name} at ${fmt(price)} ✅`, at: now });
+      break;
+    }
+    case 'injdec': case 'injcan': {
+      const r = injReqs().find((x) => x.id === d.id);
+      if (!r || r.status !== 'open' || (a === 'injdec' ? !isHost() : r.tid !== myTid())) break;
+      await db.set(`rooms/${code}/state/injuries/${d.id}/status`, a === 'injdec' ? 'declined' : 'cancelled');
+      break;
+    }
     case 'pred': {
       const f = allFixtures()[d.f];
       if (!f || !myTid()) break;

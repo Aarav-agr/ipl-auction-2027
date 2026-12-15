@@ -28,6 +28,8 @@ export const DEFAULT_SETTINGS = {
   showNext: true,   // show the next few players coming up
   trades: true,     // teams can swap players after the auction
   predPts: 25,      // bonus points for picking a match winner right (0 = predictions off)
+  injuries: true,   // mid-season: swap an injured player for one from the market, host approves
+  injTopOnly: true, // only players in a team's top topN can be replaced
 };
 
 export const ROLES = ['WK', 'BAT', 'AR', 'BOWL'];
@@ -329,6 +331,54 @@ export function applyTrade(state, trade, now) {
       next.moves[`${now}-${pid}`] = { pid, from: a, to: b, at: now };
     }
   }
+  return next;
+}
+
+// ---------- mid-season injury replacements ----------
+export const OUT = '_out'; // owner of a player taken out of a squad as injured
+
+// The team's top `n` players right now: most season points for that team, then highest price paid.
+export function topPlayers(state, teamId, n, seasonPts = {}) {
+  return squadOf(state, teamId)
+    .sort((a, b) => (seasonPts[b] || 0) - (seasonPts[a] || 0) || (state.sold[b].p || 0) - (state.sold[a].p || 0))
+    .slice(0, n);
+}
+
+// Why a replacement can't happen, or null. req = { tid, out, in }, price = the market price now.
+// market = ids of players nobody owns; top = ids of the team's top players (only checked with injTopOnly).
+export function replaceBlocker(state, settings, req, price, playersById, market, top) {
+  const s = withDefaults(settings);
+  if (!state || state.phase !== 'done') return 'Replacements open once the auction is over';
+  if (s.injuries === false) return 'The host has turned injury replacements off';
+  const { tid, out } = req || {}, inn = req?.in;
+  if (!tid || !out || !inn) return 'Pick the injured player and a replacement';
+  if (state.sold?.[out]?.t !== tid) return `${playersById[out]?.name || out} is no longer in that squad`;
+  if (!market.includes(inn)) return `${playersById[inn]?.name || inn} is not on the market`;
+  if (s.injTopOnly && !top.includes(out)) return `${playersById[out]?.name || out} is not in the team's top ${s.topN}, so can't be replaced`;
+  const budget = (state.purse?.[tid] ?? s.purse) + (state.sold[out].p || 0);
+  if (!(price >= 0)) return `${playersById[inn]?.name || inn} has no market price`;
+  if (price > budget) return `${playersById[inn]?.name || inn} costs ${fmt(price)}, more than the ${fmt(budget)} available`;
+  const before = squadOf(state, tid), after = squadAfter(state, tid, [out], [inn]);
+  const os = (l) => l.filter((p) => playersById[p]?.overseas).length;
+  if (s.overseasMax && os(after) > s.overseasMax && os(after) > os(before)) return `That would make ${os(after)} overseas players, more than ${s.overseasMax}`;
+  for (const r of ROLES) {
+    const min = s.minRole?.[r] || 0, n = (l) => l.filter((p) => playersById[p]?.role === r).length;
+    if (min && n(after) < min && n(after) < n(before)) return `That would drop below ${min} ${ROLE_LABEL[r]}${min > 1 ? 's' : ''}`;
+  }
+  return null;
+}
+
+// Takes the injured player out, buys the replacement at `price`, refunds what the injured
+// player cost. Moves are logged, so points before the swap stay and the new player counts from the next day.
+export function applyReplacement(state, req, price, now) {
+  const next = structuredClone(state);
+  const { tid, out } = req, inn = req.in, paid = next.sold[out].p || 0;
+  next.moves ||= {};
+  next.sold[out] = { ...next.sold[out], t: OUT, outOf: tid, outAt: now };
+  next.moves[`${now}-${out}`] = { pid: out, from: tid, to: OUT, at: now };
+  next.sold[inn] = { t: tid, p: price, repl: now };
+  next.moves[`${now}-${inn}`] = { pid: inn, from: null, to: tid, at: now };
+  next.purse = { ...next.purse, [tid]: (next.purse?.[tid] ?? 0) + paid - price };
   return next;
 }
 

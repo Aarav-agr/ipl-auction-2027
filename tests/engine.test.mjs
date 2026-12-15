@@ -269,3 +269,48 @@ test('match picks stay hidden until the next IST day and add bonus', () => {
   assert.equal(rows[0].tid, 't2');
   assert.equal(rows[0].total, 25);
 });
+
+test('market prices follow form, capped per match', async () => {
+  const { marketPrices, priceOfRating, startRating } = await import('../js/market.js');
+  assert.equal(priceOfRating(12), 20);
+  assert.equal(priceOfRating(30), 100);
+  assert.equal(Math.round(startRating(undefined, undefined)), 16); // no history: league-average prior
+  const players = { x: { team: 'CSK' }, y: { team: 'CSK' }, z: { team: 'MI' } };
+  const points = { history: { '2026': { x: { m: 10, pts: 300 }, y: { m: 10, pts: 300 } } }, matches: [
+    { id: '1', date: '2027-03-26', teams: ['CSK', 'RCB'], players: { x: { pts: 120 } } },
+    { id: '2', date: '2027-03-28', teams: ['CSK', 'MI'], players: { x: { pts: 0 } } },
+  ] };
+  const pr = marketPrices({ pids: ['x', 'y', 'z'], players, points });
+  assert.equal(pr.x.start, pr.y.start);
+  const afterBig = pr.x.hist[0].price;
+  assert.ok(afterBig > pr.x.start && afterBig <= Math.round(pr.x.start * 1.2 / 5) * 5, 'big game raises price by at most 20%');
+  assert.ok(pr.y.price < pr.y.start, 'benched player falls');
+  assert.equal(pr.z.hist.length, 1); // MI played once, z did not play: one fall
+  assert.ok(pr.x.price <= afterBig, 'a duck never raises the price');
+  // deterministic
+  assert.deepEqual(marketPrices({ pids: ['x', 'y', 'z'], players, points }), pr);
+});
+
+test('injury replacement checks budget and top players, keeps old points', () => {
+  const PB = { a: { id: 'a', role: 'BAT' }, b: { id: 'b', role: 'BOWL' }, c: { id: 'c', role: 'BAT' }, m: { id: 'm', role: 'BAT' }, n: { id: 'n', role: 'BAT', overseas: true } };
+  const st = { phase: 'done', sold: { a: { t: 't1', p: 300 }, b: { t: 't1', p: 50 }, c: { t: 't2', p: 100 } }, purse: { t1: 200, t2: 500 } };
+  const s = { ...E.DEFAULT_SETTINGS, topN: 1, overseasMax: 0 };
+  const top = E.topPlayers(st, 't1', 1, {});
+  assert.deepEqual(top, ['a']);
+  assert.deepEqual(E.topPlayers(st, 't1', 1, { b: 40 }), ['b']);
+  const req = { tid: 't1', out: 'a', in: 'm' };
+  assert.equal(E.replaceBlocker(st, s, req, 500, PB, ['m', 'n'], top), null);
+  assert.match(E.replaceBlocker(st, s, req, 505, PB, ['m', 'n'], top), /more than/);
+  assert.match(E.replaceBlocker(st, s, { tid: 't1', out: 'b', in: 'm' }, 10, PB, ['m'], top), /top 1/);
+  assert.match(E.replaceBlocker(st, s, { tid: 't1', out: 'a', in: 'c' }, 10, PB, ['m'], top), /not on the market/);
+  const at = Date.parse('2027-03-27T10:00:00Z');
+  const next = E.applyReplacement(st, req, 450, at);
+  assert.equal(next.purse.t1, 50);
+  assert.deepEqual(E.squadOf(next, 't1').sort(), ['b', 'm']);
+  const points = { matches: [
+    { id: '1', date: '2027-03-27', players: { a: { pts: 30 }, m: { pts: 70 } } },
+    { id: '2', date: '2027-03-28', players: { a: { pts: 40 }, m: { pts: 5 } } },
+  ] };
+  const rows = leaderboard({ teams: { t1: {}, t2: {} }, sold: next.sold, moves: next.moves, caps: {}, points });
+  assert.equal(rows.find((r) => r.tid === 't1').total, 35); // a's 30 on swap day, m's 5 after
+});
