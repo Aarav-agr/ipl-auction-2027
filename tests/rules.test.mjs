@@ -106,6 +106,22 @@ await no('bob chats as cara', post(bob, Cc, 'I am cara'));
 await no('very long chat message', post(bob, B, 'x'.repeat(5000)));
 await no('chat with a made-up time', bob.update('', { [`${R}/chat/k1`]: { t: B, m: 'hi', at: 1 }, [`${R}/lastChat/${B}`]: bob.ts() }));
 await no('outsider chats', post(eve, 'tevil1', 'hi'));
+// stickers and GIFs: ids only
+const send = (db, tid, body) => db.update('', { [`${R}/chat/${Date.now()}-${rid(3)}`]: { t: tid, ...body, at: db.ts() }, [`${R}/lastChat/${tid}`]: db.ts() });
+await ok('bob sends a sticker', send(bob, B, { s: 'six' }));
+await sleep(800);
+await ok('bob sends a GIPHY GIF by id', send(bob, B, { g: 'l0MYt5jPR6QX5pnqM' }));
+await sleep(800);
+await no('GIF as a link', send(bob, B, { g: 'https://evil.example/x.gif' }));
+await no('sticker with HTML', send(bob, B, { s: '<img src=x onerror=alert(1)>' }));
+await no('text and GIF in one message', send(bob, B, { m: 'hi', g: 'l0MYt5jPR6QX5pnqM' }));
+await no('message with nothing in it', send(bob, B, {}));
+await no('message with a picture link field', send(bob, B, { m: 'hi', img: 'https://evil.example/x.png' }));
+await ok('host turns GIFs on', host.set(`${R}/meta/gif`, 'abcDEF1234567890abcdef12'));
+await no('bob changes the GIF key', bob.set(`${R}/meta/gif`, 'zzzZZZ1234567890abcdef12'));
+await no('GIF key with odd characters', host.set(`${R}/meta/gif`, 'abc"><script>alert(1)</script>'));
+is('league members can read the GIF key', (await bob.get(`${R}/meta/gif`)) === 'abcDEF1234567890abcdef12');
+await ok('host turns GIFs off', host.set(`${R}/meta/gif`, null));
 
 // ---------- captains ----------
 await ok('bob picks a captain (server time)', bob.set(`${R}/caps/${B}/k${rid(4)}`, { c: pid1, at: bob.ts() }));

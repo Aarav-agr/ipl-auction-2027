@@ -17,6 +17,7 @@ How the rules keep the league fair (all checked by Firebase's servers, not the p
 - Match picks lock at the start time and nobody else's picks can be read until the
   day after the match.
 - Names, chat, colours, badges and ids have strict formats and length limits.
+- Chat holds text, a built-in sticker id or a GIPHY id: never a link or HTML.
 """
 import json
 import os
@@ -306,7 +307,10 @@ room = {
         ".write": f"(auth != null && !data.exists() && newData.child('hostTid').val() == newData.parent().child('members/'+auth.uid+'/t').val()) || {HOST}",
         ".validate": "newData.hasChildren(['name', 'hostTid', 'settings'])",
         "name": {".validate": s(30)}, "hostTid": {".validate": f"newData.val().matches({TID})"},
-        "created": {".validate": NUM}, "settings": settings, "$other": NO,
+        "created": {".validate": NUM}, "settings": settings,
+        # The league's GIPHY key, set by the host. Letters and digits only.
+        "gif": {".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{16,64}$/)"},
+        "$other": NO,
     },
     "teams": {
         ".read": "auth != null",
@@ -339,8 +343,15 @@ room = {
                        f" && newData.parent().parent().child('lastChat').child({ME}).val() == now"
                        f" && (!{R}.child('lastChat').child({ME}).exists() || {R}.child('lastChat').child({ME}).val() < now - 700))"
                        f" || (data.exists() && !newData.exists() && ({HOST} || data.child('t').val() == {ME}))"),
-            ".validate": f"$k.matches({KEY}) && newData.hasChildren(['t', 'm', 'at'])",
-            "t": {".validate": f"newData.val().matches({TID})"}, "m": {".validate": s(300)}, "at": {".validate": NUM}, "$other": NO,
+            # Exactly one of: text (m), a GIPHY id (g) or a built-in sticker id (s). Never a link or HTML.
+            ".validate": (f"$k.matches({KEY}) && newData.hasChildren(['t', 'at'])"
+                          " && ((newData.hasChild('m') && !newData.hasChild('g') && !newData.hasChild('s'))"
+                          " || (!newData.hasChild('m') && newData.hasChild('g') && !newData.hasChild('s'))"
+                          " || (!newData.hasChild('m') && !newData.hasChild('g') && newData.hasChild('s')))"),
+            "t": {".validate": f"newData.val().matches({TID})"}, "m": {".validate": s(300)}, "at": {".validate": NUM},
+            "g": {".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{5,40}$/)"},
+            "s": {".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{2,16}$/)"},
+            "$other": NO,
         },
     },
     "lastChat": {"$tid": {".write": f"{ME} == $tid", ".validate": "newData.val() == now"}},

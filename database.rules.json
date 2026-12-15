@@ -77,6 +77,9 @@
        ".validate": "false"
       }
      },
+     "gif": {
+      ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{16,64}$/)"
+     },
      "$other": {
       ".validate": "false"
      }
@@ -367,7 +370,7 @@
      ".read": "auth != null",
      "$k": {
       ".write": "(!data.exists() && (auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && newData.child('t').val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() && newData.child('at').val() == now && newData.parent().parent().child('lastChat').child(root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val()).val() == now && (!root.child('rooms/'+$c).child('lastChat').child(root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val()).exists() || root.child('rooms/'+$c).child('lastChat').child(root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val()).val() < now - 700)) || (data.exists() && !newData.exists() && (((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val()) || data.child('t').val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val()))",
-      ".validate": "$k.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['t', 'm', 'at'])",
+      ".validate": "$k.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['t', 'at']) && ((newData.hasChild('m') && !newData.hasChild('g') && !newData.hasChild('s')) || (!newData.hasChild('m') && newData.hasChild('g') && !newData.hasChild('s')) || (!newData.hasChild('m') && !newData.hasChild('g') && newData.hasChild('s')))",
       "t": {
        ".validate": "newData.val().matches(/^t[a-z0-9]{3,10}$/)"
       },
@@ -376,6 +379,12 @@
       },
       "at": {
        ".validate": "newData.isNumber()"
+      },
+      "g": {
+       ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{5,40}$/)"
+      },
+      "s": {
+       ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{2,16}$/)"
       },
       "$other": {
        ".validate": "false"

@@ -1,8 +1,9 @@
 import { FIREBASE_CONFIG } from './config.js';
-import { marketPrices } from './market.js';
-import { openDB } from './db.js';
-import * as E from './engine.js';
-import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, revealed, revealAt, resultFor, predictionBonus } from './league.js';
+import { marketPrices } from './market.js?v=8';
+import { openDB } from './db.js?v=8';
+import * as E from './engine.js?v=8';
+import { EMOJI, STICKERS, STICKER_RE, GIF_RE, GIF_KEY_RE, bigEmoji, stickerSrc, gifSrc, searchGifs } from './chatkit.js?v=8';
+import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, fixtureDate, revealed, revealAt, resultFor, predictionBonus, headToHead, awards, badges, weekOf } from './league.js?v=8';
 
 const $app = document.getElementById('app');
 const COLORS = ['#f5a623', '#4a90e2', '#e94e77', '#50e3c2', '#b388ff', '#7ed321', '#ff7043', '#26c6da', '#ffd54f', '#90a4ae'];
@@ -475,6 +476,7 @@ function render() {
   for (const [id, v] of Object.entries(kept)) { const el = document.getElementById(id); if (el) { if (el.type === 'checkbox') el.checked = v; else el.value = v; } }
   if (openAdv) { const d = $app.querySelector('details.adv'); if (d) d.open = true; }
   bindActions();
+  $app.querySelectorAll('details[data-k]').forEach((el) => (el.ontoggle = () => { (ui.open ||= {})[el.dataset.k] = el.open; }));
   const cl = document.getElementById('chatlist'); if (cl) cl.scrollTop = cl.scrollHeight;
   if (focus) { const el = document.getElementById(focus); if (el) { el.focus(); try { if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } catch { /* number inputs */ } } }
   tick();
@@ -671,34 +673,79 @@ function unreadCount() {
 function chatEvents(a, b) {
   const mine = myTid();
   const fresh = Object.keys(b || {}).filter((k) => !a?.[k]).map((k) => b[k]).filter((m) => m.t !== mine);
-  if (fresh.length && tab !== 'chat') { beep(990, 50, 0, 0.04); const m = fresh[fresh.length - 1]; toast(`${room.teams?.[m.t]?.name || '?'}: ${m.m}`); }
+  if (fresh.length && tab !== 'chat') { beep(990, 50, 0, 0.04); const m = fresh[fresh.length - 1]; toast(`${room.teams?.[m.t]?.name || '?'}: ${msgPreview(m)}`); }
 }
+const msgPreview = (m) => (m.g ? 'sent a GIF' : m.s ? `sent a sticker${STICKERS[m.s] ? `: ${STICKERS[m.s].label}` : ''}` : m.m || '');
 async function sendChat(text) {
   const m = String(text || '').trim().slice(0, 300);
   if (!m) return;
-  if (!myTid()) return toast('Join the league to chat');
-  try { await post(m); } catch (err) { return toast(/permission/i.test(String(err?.message)) ? 'Slow down a little' : writeError(err)); }
+  if (await sendMsg({ m }) === false) return;
   const el = document.getElementById('chatin'); if (el) el.value = '';
+}
+// Sends one chat message: text { m }, a GIPHY GIF { g } or a built-in sticker { s }.
+async function sendMsg(body) {
+  if (!myTid()) { toast('Join the league to chat'); return false; }
+  try { await post(body); } catch (err) { toast(/permission/i.test(String(err?.message)) ? 'Slow down a little' : writeError(err)); return false; }
   // Keep the chat small: the host's phone drops the oldest messages past 300.
   const all = chatMsgs();
   if (isHost() && all.length > 300) db.update('', Object.fromEntries(all.slice(0, all.length - 250).map((o) => [`rooms/${code}/chat/${o.k}`, null]))).catch(() => {});
+  return true;
 }
 // A chat line from this team, stamped with the server's clock.
-function post(m) {
+function post(body) {
   const t = myTid();
   if (!t) return Promise.resolve();
+  const b = typeof body === 'string' ? { m: body } : body;
+  const msg = b.g ? { g: String(b.g) } : b.s ? { s: String(b.s) } : { m: String(b.m).slice(0, 300) };
   return db.update('', {
-    [`rooms/${code}/chat/${db.now()}-${rid(4)}`]: { t, m: String(m).slice(0, 300), at: db.ts() },
+    [`rooms/${code}/chat/${db.now()}-${rid(4)}`]: { t, ...msg, at: db.ts() },
     [`rooms/${code}/lastChat/${t}`]: db.ts(),
   });
 }
+// What a message shows: text, a big emoji, a sticker or a GIF. Only ids are stored, never links.
+function msgBody(m) {
+  if (m.g) { const src = gifSrc(m.g); return src ? `<img class="gif" src="${src}" alt="GIF" loading="lazy" referrerpolicy="no-referrer">` : '<span class="muted small">GIF</span>'; }
+  if (m.s) { const src = STICKER_RE.test(m.s) ? stickerSrc(m.s) : null; return src ? `<img class="stk" src="${src}" alt="${esc(STICKERS[m.s].label)}">` : '<span class="muted small">Sticker</span>'; }
+  return `<div class="txt${bigEmoji(m.m) ? ' big' : ''}">${esc(m.m)}</div>`;
+}
+const gifKey = () => (GIF_KEY_RE.test(room?.meta?.gif || '') ? room.meta.gif : null);
 function chatBox(limit, id = 'chatlist') {
   const msgs = chatMsgs().slice(-limit), mine = myTid();
-  return `<div class="chatlist ${limit < 20 ? 'mini' : ''}" ${id ? `id="${id}"` : ''}>${msgs.map((m) => `<div class="msg ${m.t === mine ? 'mine' : ''}">
-      ${m.t === mine ? '' : `<div class="who">${dot(m.t)}${teamName(m.t)}</div>`}<div class="txt">${esc(m.m)}</div>
+  const kind = (m) => (m.g ? ' media' : m.s ? ' media sticker' : bigEmoji(m.m) ? ' emo' : '');
+  return `<div class="chatlist ${limit < 20 ? 'mini' : ''}" ${id ? `id="${id}"` : ''}>${msgs.map((m) => `<div class="msg ${m.t === mine ? 'mine' : ''}${kind(m)}">
+      ${m.t === mine ? '' : `<div class="who">${dot(m.t)}${teamName(m.t)}</div>`}${msgBody(m)}
       <div class="tiny muted">${new Date(m.at).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })}</div></div>`).join('') || '<p class="muted small">No messages yet. Say hi!</p>'}</div>
     ${myTid() ? `<div class="reacts">${REACTS.map((e) => `<button data-act="react" data-e="${e}">${e}</button>`).join('')}</div>
-    <form class="chatform" id="chatform"><input class="keep" id="chatin" maxlength="300" placeholder="Message" autocomplete="off"><button class="btn primary">Send</button></form>` : ''}`;
+    ${limit >= 20 ? chatPanel() : ''}
+    <form class="chatform ${limit >= 20 ? 'full' : ''}" id="chatform">${limit >= 20 ? `<div class="tools">${[['emoji', '😀', 'Emoji'], ['stk', '🏏', 'Stickers'], ['gif', 'GIF', 'GIFs']].map(([k, l, t]) => `<button type="button" class="tool ${ui.cpanel === k ? 'on' : ''}" data-act="cpanel" data-p="${k}" aria-label="${t}" title="${t}">${l}</button>`).join('')}</div>` : ''}<input class="keep" id="chatin" maxlength="300" placeholder="Message" autocomplete="off"><button class="btn primary">Send</button></form>` : ''}`;
+}
+// The emoji, sticker or GIF drawer above the message box.
+function chatPanel() {
+  const p = ui.cpanel;
+  if (p === 'emoji') {
+    const cat = ui.ecat && EMOJI[ui.ecat] ? ui.ecat : 'Faces';
+    return `<div class="cpanel"><div class="ecats">${Object.keys(EMOJI).map((c) => `<button type="button" class="${c === cat ? 'on' : ''}" data-act="ecat" data-c="${c}">${c}</button>`).join('')}</div>
+      <div class="egrid">${EMOJI[cat].map((e) => `<button type="button" data-act="emo" data-e="${e}">${e}</button>`).join('')}</div></div>`;
+  }
+  if (p === 'stk') return `<div class="cpanel"><div class="sgrid">${Object.keys(STICKERS).map((k) => `<button type="button" data-act="stk" data-s="${k}" aria-label="${esc(STICKERS[k].label)}"><img src="${stickerSrc(k)}" alt=""></button>`).join('')}</div></div>`;
+  if (p === 'gif') {
+    if (!gifKey()) return `<div class="cpanel">${isHost() ? `<p class="small"><b>Turn on GIFs for this league.</b> GIFs come from GIPHY, which is free but needs a key that only you can make.</p>
+        <ol class="small steps"><li>Open developers.giphy.com and sign up or log in.</li><li>Tap <b>Create an API Key</b>, pick <b>API</b> (not SDK), and give it any name, like Friends League.</li><li>Copy the key it shows and paste it here.</li></ol>
+        <form id="gifkeyform" class="inline"><input class="keep" id="gifkey" maxlength="64" placeholder="Paste your GIPHY key" autocomplete="off" spellcheck="false"><button class="btn primary">Save</button></form>
+        <p class="muted tiny">Everyone in this league uses your key to search. GIPHY's free key allows 100 searches an hour, plenty for a group of friends. The key works only for GIF search and anyone in the league could see it, so don't reuse a password here.</p>`
+      : '<p class="small">GIFs aren\'t turned on in this league yet. The host can turn them on from this button.</p>'}</div>`;
+    const list = ui.gifs || [];
+    return `<div class="cpanel"><form id="gifform" class="inline"><input class="keep" id="gifq" maxlength="50" placeholder="Search GIFs" autocomplete="off"><button class="btn">Search</button></form>
+      <div class="ggrid">${ui.gifBusy ? '<p class="muted small">Loading…</p>' : list.map((g) => `<button type="button" data-act="gif" data-g="${g.id}" aria-label="${esc(g.title || 'GIF')}"><img src="${gifSrc(g.id)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('') || '<p class="muted small">No GIFs found.</p>'}</div>
+      <p class="muted tiny powered">Powered by GIPHY${isHost() ? ' · <button type="button" class="linkbtn" data-act="gifoff">Turn GIFs off</button>' : ''}</p></div>`;
+  }
+  return '';
+}
+async function loadGifs(q, key = gifKey()) {
+  if (!key) return;
+  ui.gifBusy = true; render();
+  try { ui.gifs = await searchGifs(key, q); } catch (err) { ui.gifs = []; toast(err.message); }
+  ui.gifBusy = false; render();
 }
 function viewChat() {
   return `<section class="card"><h2>League chat</h2>${chatBox(150)}</section>`;
@@ -770,10 +817,10 @@ function viewTrades() {
 
 // ---------- leaderboard tab ----------
 const topN = () => ui.topN || S().topN;
+const pickBonus = (points = POINTS) => predictionBonus({ fixtures: allFixtures(), preds: room.preds, points, pts: S().predPts, now: db.now() });
 function board(top = false, points = POINTS) {
   const s = S();
-  const bonus = predictionBonus({ fixtures: allFixtures(), preds: room.preds, points, pts: s.predPts, now: db.now() });
-  return leaderboard({ teams: room.teams, sold: state()?.sold, moves: state()?.moves, caps: room.caps, points, bestN: top ? topN() : 0, cX: s.cX, vcX: s.vcX, bonus });
+  return leaderboard({ teams: room.teams, sold: state()?.sold, moves: state()?.moves, caps: room.caps, points, bestN: top ? topN() : 0, cX: s.cX, vcX: s.vcX, bonus: pickBonus(points) });
 }
 // Rank change since the latest match day.
 function rankMoves(top) {
@@ -783,23 +830,112 @@ function rankMoves(top) {
   const prev = board(top, { ...POINTS, matches: ms.filter((m) => m.date !== lastDate) });
   return Object.fromEntries(prev.map((r) => [r.tid, r.rank]));
 }
+// Season dates: first and last match day, from the schedule and the scored matches.
+function seasonSpan() {
+  const days = [...Object.values(allFixtures()).map((f) => fixtureDate(f)), ...(POINTS.matches || []).map((m) => m.date)].filter(Boolean).sort();
+  return days.length ? { start: days[0], end: days[days.length - 1] } : null;
+}
+function h2hNow(rows = board()) {
+  const sp = seasonSpan();
+  if (!sp) return null;
+  return headToHead({ rows, start: sp.start, today: istDate(db.now()), upTo: weekOf(sp.end, sp.start) });
+}
+function awardsNow(rows = board()) {
+  const sp = seasonSpan();
+  return awards({ rows, sold: state()?.sold, start: sp?.start, today: istDate(db.now()), h2h: h2hNow(rows), bonus: pickBonus() });
+}
+const BADGE = { top: '🏆', week: '📅', mvp: '⭐', buy: '💰', flop: '🧊', cap: '©', oracle: '🔮', h2h: '🥊' };
+const badgeHtml = (list) => (list || []).map((b) => `<span class="badge" title="${esc(b.label)}">${BADGE[b.k] || ''} ${esc(b.label)}</span>`).join('');
+const pname = (pid) => esc(BY_ID[pid]?.name || pid);
+const pts1 = (x) => Math.round(x * 10) / 10;
+// Open sections stay open when the screen redraws.
+const isOpen = (k) => (ui.open?.[k] ? 'open' : '');
+
 function viewBoard() {
+  const v = ui.bv || 'table';
+  const seg = `<div class="seg"><button class="${v === 'table' ? 'on' : ''}" data-act="bv" data-v="table">Table</button><button class="${v === 'h2h' ? 'on' : ''}" data-act="bv" data-v="h2h">Head to head</button><button class="${v === 'awards' ? 'on' : ''}" data-act="bv" data-v="awards">Awards</button></div>`;
+  return seg + (v === 'h2h' ? viewH2H() : v === 'awards' ? viewAwards() : viewTable());
+}
+function viewTable() {
   const top = ui.lb === 'top', rows = board(top), N = topN();
   const n = POINTS.matches?.length || 0, prev = rankMoves(top);
+  const bd = n ? badges(awardsNow(top ? board() : rows), top ? board() : rows) : {};
   const move = (r) => { const p = prev[r.tid]; if (!p || p === r.rank) return ''; return p > r.rank ? `<span class="up">▲${p - r.rank}</span>` : `<span class="down">▼${r.rank - p}</span>`; };
   return `<section class="card"><h2>Leaderboard</h2>
     <div class="seg"><button class="${top ? '' : 'on'}" data-act="lb" data-m="all">All players</button><button class="${top ? 'on' : ''}" data-act="lb" data-m="top">Top ${N} per match</button></div>
     ${top ? `<div class="inline topn"><label>Count each team's top<input class="keep" id="topn" type="number" min="1" max="40" inputmode="numeric" value="${N}"></label><span class="muted small">scorers in every match</span></div>` : ''}
-    <p class="muted small">${n ? `${n} match${n === 1 ? '' : 'es'} scored · updated ${POINTS.updatedAt ? new Date(POINTS.updatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : '-'}` : 'Points start with the first IPL 2027 match and update after each match.'}</p>
-    ${rows.map((r) => `<details class="lb ${r.tid === myTid() ? 'me' : ''}"><summary><span class="rank">${r.rank}</span><span class="grow">${dot(r.tid)}${teamName(r.tid)} ${move(r)}</span><b data-count="${r.total}">${r.total}</b></summary>
-      ${bestOf(r)}
-      ${r.bonus ? `<p class="muted small">Includes +${r.bonus} from match picks.</p>` : ''}
-      ${r.perMatch.slice().reverse().map((m) => `<div class="row small"><span>${matchTitle(m.id)}</span><span>${m.pts} <span class="muted">· top ${esc(BY_ID[m.top.pid]?.name)} ${m.top.pts}</span></span></div>`).join('') || '<p class="muted small">No points yet.</p>'}
+    <p class="muted small">${n ? `${n} match${n === 1 ? '' : 'es'} scored · updated ${POINTS.updatedAt ? new Date(POINTS.updatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : '-'} · tap a team to see how its points were made` : 'Points start with the first IPL 2027 match and update after each match.'}</p>
+    ${rows.map((r) => `<details class="lb ${r.tid === myTid() ? 'me' : ''}" ${isOpen('lb' + r.tid)} data-k="lb${r.tid}"><summary><span class="rank">${r.rank}</span><span class="grow">${dot(r.tid)}${teamName(r.tid)} ${move(r)}${bd[r.tid] ? `<span class="badges">${bd[r.tid].map((b) => `<i title="${esc(b.label)}">${BADGE[b.k]}</i>`).join('')}</span>` : ''}</span><b data-count="${r.total}">${r.total}</b></summary>
+      ${teamBreakdown(r, top, N)}
     </details>`).join('')}</section>`;
 }
-function bestOf(r) {
-  const top = Object.entries(r.players).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  return top.length ? `<p class="muted small">Top scorers: ${top.map(([pid, pts]) => `${esc(BY_ID[pid]?.name || pid)} ${pts}`).join(', ')}</p>` : '';
+// How a team's total was made: players, captain extra, picks; then by player and by match.
+function teamBreakdown(r, top, N) {
+  if (!r.perMatch.length && !r.bonus) return '<p class="muted small">No points yet.</p>';
+  const st = state() || {}, s = S();
+  const tag = (pid) => {
+    const now = st.sold?.[pid];
+    const t = [];
+    if (now && now.t !== r.tid) t.push(now.t === '_out' ? 'swapped out injured' : `traded to ${teamName(now.t)}`);
+    if (now?.t === r.tid && now.repl) t.push('injury replacement');
+    else if (Object.values(st.moves || {}).some((m) => m.pid === pid && m.to === r.tid && m.from)) t.push('traded in');
+    return t.length ? ` <span class="muted tiny">${t.join(', ')}</span>` : '';
+  };
+  const players = Object.entries(r.detail).sort((a, b) => b[1].pts - a[1].pts);
+  const capLine = (d) => [d.c ? `C ×${d.c}` : '', d.vc ? `VC ×${d.vc}` : ''].filter(Boolean).join(' · ');
+  return `<div class="bd">
+      <div class="row small"><span>Players' own points</span><b>${r.base}</b></div>
+      <div class="row small"><span>Captain ${s.cX}× and vice-captain ${s.vcX}× extra</span><b>+${r.extra}</b></div>
+      ${s.predPts > 0 || r.bonus ? `<div class="row small"><span>Right match picks</span><b>+${r.bonus}</b></div>` : ''}
+      <div class="row small sum"><span>Total</span><b>${r.total}</b></div></div>
+    ${top ? `<p class="muted tiny">Only each team's top ${N} scorers in a match count in this view.</p>` : ''}
+    <p class="label">By player</p>
+    ${players.map(([pid, d]) => `<div class="row small"><span>${pname(pid)}${tag(pid)}<span class="muted tiny"> · ${d.m} match${d.m === 1 ? '' : 'es'}${capLine(d) ? ' · ' + capLine(d) : ''}</span></span><span><b>${d.pts}</b>${d.extra ? ` <span class="muted tiny">${d.base} + ${d.extra}</span>` : ''}</span></div>`).join('')}
+    <p class="label">By match</p>
+    ${r.perMatch.slice().reverse().map((m) => `<details class="mx" ${isOpen(`m${r.tid}${m.id}`)} data-k="m${r.tid}${esc(m.id)}"><summary class="row small"><span>${matchTitle(m.id)}</span><span><b>${m.pts}</b> <span class="muted">· top ${pname(m.top.pid)} ${m.top.pts}</span></span></summary>
+      <p class="muted tiny">Captain ${m.cap?.c ? pname(m.cap.c) : 'none'} · vice-captain ${m.cap?.vc ? pname(m.cap.vc) : 'none'}</p>
+      ${m.scores.map((sc) => `<div class="row tiny"><span>${pname(sc.pid)}${sc.x !== 1 ? ` <b class="cap">${sc.pid === m.cap?.c ? 'C' : 'VC'}</b>` : ''}</span><span>${sc.x !== 1 ? `${sc.base} × ${sc.x} = ` : ''}<b>${pts1(sc.pts)}</b></span></div>`).join('')}</details>`).join('')}`;
+}
+function viewH2H() {
+  const rows = board(), h = h2hNow(rows), ids = teamIds();
+  const intro = '<p class="muted small">Each week, Monday to Sunday, every team takes on one other team. Whoever scores more fantasy points that week wins. It\'s for bragging rights only: nothing here changes the leaderboard.</p>';
+  if (!h || ids.length < 2) return `<section class="card"><h2>Head to head</h2>${intro}<p class="muted">The pairings show up once the IPL 2027 schedule or the first match is in.</p></section>`;
+  const cur = h.weeks[h.weeks.length - 1];
+  const game = (g, wk) => g.b
+    ? `<div class="h2h ${g.win ? 'done' : ''}"><span class="${g.win === g.a ? 'won' : ''}">${dot(g.a)}${teamName(g.a)}</span><b>${g.pa}</b><span class="vs">v</span><b>${g.pb}</b><span class="${g.win === g.b ? 'won' : ''}">${teamName(g.b)}${dot(g.b)}</span></div>${g.win === 'draw' ? '<p class="muted tiny center">Draw</p>' : ''}`
+    : `<p class="muted small">${dot(g.a)}${teamName(g.a)} sits out week ${wk.n}.</p>`;
+  const dd = (d) => new Date(d + 'T12:00:00+05:30').toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
+  const range = (w) => `${dd(w.from)} to ${dd(w.to)}`;
+  const anyDone = h.weeks.some((w) => w.done);
+  return `<section class="card"><h2>Week ${cur.n}${cur.done ? '' : ' <span class="livedot">Live</span>'}</h2><p class="muted small">${range(cur)}</p>${cur.games.map((g) => game(g, cur)).join('')}</section>
+    <section class="card"><h2>Head-to-head table</h2>${intro}
+      ${anyDone ? `<div class="row tiny muted"><span>Team</span><span>W · D · L · points</span></div>${h.table.map((t, i) => `<div class="row ${t.tid === myTid() ? 'me' : ''}"><span>${i + 1}. ${dot(t.tid)}${teamName(t.tid)}</span><span><b>${t.w}</b> · ${t.d} · ${t.l} <span class="muted small">· ${t.pf}</span></span></div>`).join('')}` : '<p class="muted small">The table fills in when week 1 ends.</p>'}</section>
+    ${h.weeks.length > 1 ? `<section class="card"><h2>Earlier weeks</h2>${h.weeks.slice(0, -1).reverse().map((w) => `<details class="mx" ${isOpen('w' + w.n)} data-k="w${w.n}"><summary class="row small"><span>Week ${w.n}</span><span class="muted">${range(w)}</span></summary>${w.games.map((g) => game(g, w)).join('')}</details>`).join('')}</section>` : ''}`;
+}
+function viewAwards() {
+  const rows = board(), aw = awardsNow(rows);
+  if (!aw.mvp && !rows.some((r) => r.total)) return `<section class="card"><h2>Awards</h2><p class="muted">Awards start with the first IPL 2027 match: best buy, worst buy, MVP of the week, and a season recap at the end. They're just for fun and add no points.</p></section>`;
+  const final = (POINTS.matches || []).some((m) => /final/i.test(String(m.no || '')) && !/qualif|semi/i.test(String(m.no || '')));
+  const cr = (pid) => fmt(state()?.sold?.[pid]?.p || 0);
+  const line = (icon, title, body) => (body ? `<div class="award"><span class="ai">${icon}</span><div><p class="label">${title}</p><p>${body}</p></div></div>` : '');
+  const by = (tid) => `<span class="muted small">${dot(tid)}${teamName(tid)}</span>`;
+  const bd = badges(aw, rows);
+  const lead = rows[0];
+  return `${aw.week ? `<section class="card"><h2>Week ${aw.week.n}${aw.week.done ? '' : ' so far'}</h2>
+      ${line('📅', 'Team of the week', `${dot(aw.week.team.tid)}${teamName(aw.week.team.tid)} with ${aw.week.team.pts} points`)}
+      ${line('⭐', 'MVP of the week', aw.week.mvp ? `${pname(aw.week.mvp.pid)} with ${aw.week.mvp.base} points ${by(aw.week.mvp.tid)}` : '')}</section>` : ''}
+    <section class="card"><h2>${final ? 'Season recap' : 'Season so far'}</h2>
+      ${line('🏆', final ? 'Champions' : 'Leading', lead?.total ? `${dot(lead.tid)}${teamName(lead.tid)} with ${lead.total} points${rows[1] ? `, ${pts1(lead.total - rows[1].total)} ahead of ${teamName(rows[1].tid)}` : ''}` : '')}
+      ${line('⭐', 'Season MVP', aw.mvp ? `${pname(aw.mvp.pid)}, ${aw.mvp.base} points ${by(aw.mvp.tid)}` : '')}
+      ${line('💰', 'Best buy', aw.bestBuy ? `${pname(aw.bestBuy.pid)}: ${aw.bestBuy.base} points for ${cr(aw.bestBuy.pid)} ${by(aw.bestBuy.tid)}` : '')}
+      ${line('🧊', 'Worst buy', aw.worstBuy ? `${pname(aw.worstBuy.pid)}: ${aw.worstBuy.base} points for ${cr(aw.worstBuy.pid)} ${by(aw.worstBuy.tid)}` : '<span class="muted small">Shows up after 3 matches.</span>')}
+      ${line('©', "Captain's call", aw.captain ? `${dot(aw.captain.tid)}${teamName(aw.captain.tid)}, +${aw.captain.extra} from captain and vice-captain` : '')}
+      ${line('🔮', 'Best at picks', aw.oracle ? `${dot(aw.oracle.tid)}${teamName(aw.oracle.tid)}, ${aw.oracle.pts} pick points` : '')}
+      ${line('🥊', 'Head-to-head leader', aw.h2h ? `${dot(aw.h2h.tid)}${teamName(aw.h2h.tid)}, ${aw.h2h.w} win${aw.h2h.w === 1 ? '' : 's'}` : '')}
+      ${line('🔥', 'Biggest team match', aw.bestTeamGame ? `${dot(aw.bestTeamGame.tid)}${teamName(aw.bestTeamGame.tid)}, ${aw.bestTeamGame.pts} in ${matchTitle(aw.bestTeamGame.id)}` : '')}
+      ${line('🏏', 'Best single game', aw.bestPlayerGame ? `${pname(aw.bestPlayerGame.pid)}, ${aw.bestPlayerGame.base} in ${matchTitle(aw.bestPlayerGame.id)} ${by(aw.bestPlayerGame.tid)}` : '')}
+      <p class="muted tiny">Awards are just for fun and add no points.</p></section>
+    <section class="card"><h2>Badges</h2>${teamIds().map((t) => `<div class="row"><span>${dot(t)}${teamName(t)}</span><span class="badges wide">${badgeHtml(bd[t]) || '<span class="muted small">none yet</span>'}</span></div>`).join('')}</section>`;
 }
 function matchTitle(id) {
   const m = POINTS.matches.find((x) => x.id === id);
@@ -1009,7 +1145,9 @@ function rulesList(s) {
     <li>Market prices move after every IPL match, the same formula for everyone, worked out from real scorecards: they start from each player's last two IPL seasons and follow his 2027 games, recent ones counting most. A player can't be picked while one of his team's matches is still waiting for its scorecard, so nobody gets a hot player cheap before his price catches up.</li>` : ''}
     ${s.predPts > 0 ? `<li>Pick the winner of each IPL match in the Predict tab before it starts. Picks and results stay hidden until the next day, then each right pick adds ${s.predPts} points to your team.</li>` : ''}
     <li>Captain scores ${s.cX}×, vice-captain ${s.vcX}×. A change counts from the next day's matches.</li>
-    <li>Every player in your squad scores in every match they play. The leaderboard also has a second view where only each team's top ${s.topN} scorers in a match count.</li></ul>`;
+    <li>Every player in your squad scores in every match they play. The leaderboard also has a second view where only each team's top ${s.topN} scorers in a match count.</li>
+    <li>Tap a team on the table to see how its points were made: each player, the captain and vice-captain extra, match picks, and every match.</li>
+    <li>Head to head: each week, Monday to Sunday, every team takes on one other team, and the higher weekly score wins. Awards and badges (best buy, worst buy, MVP of the week) are just for fun. Neither adds any points.</li></ul>`;
 }
 
 function viewRules() {
@@ -1042,6 +1180,16 @@ function bindActions() {
   const tn = document.getElementById('topn');
   if (tn) tn.oninput = () => { const v = Math.round(Number(tn.value)); if (v >= 1 && v <= 40) { ui.topN = v; render(); } };
   const cf = document.getElementById('chatform');
+  const gk = document.getElementById('gifkeyform');
+  if (gk) gk.onsubmit = async (e) => {
+    e.preventDefault();
+    const k = document.getElementById('gifkey').value.trim();
+    if (!GIF_KEY_RE.test(k)) return toast('That doesn\'t look like a GIPHY key: letters and numbers only');
+    try { await searchGifs(k, 'cricket'); } catch (err) { return toast(err.message); }
+    try { await db.set(`rooms/${code}/meta/gif`, k); const ki = document.getElementById('gifkey'); if (ki) ki.value = ''; ui.gifs = null; toast('GIFs are on'); loadGifs('', k); } catch (err) { toast(writeError(err)); }
+  };
+  const gq = document.getElementById('gifform');
+  if (gq) gq.onsubmit = (e) => { e.preventDefault(); loadGifs(document.getElementById('gifq').value); };
   if (cf) cf.onsubmit = (e) => { e.preventDefault(); sendChat(document.getElementById('chatin').value).catch((err) => toast(err.message)); };
   const cb = document.getElementById('cbid');
   if (cb) cb.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); act('cbid', {}).catch((err) => toast(err.message)); } };
@@ -1148,6 +1296,7 @@ async function act(a, d) {
       break;
     }
     case 'lb': ui.lb = d.m; render(); break;
+    case 'bv': ui.bv = d.v; render(); break;
     case 'more': ui.more = !ui.more; render(); break;
     case 'pinfo': ui.openP = ui.openP === d.pid ? null : d.pid; render(); break;
     case 'kick': if (phase() === 'lobby' && confirm(`Remove ${room.teams[d.t]?.name} from the league?`)) await db.update('', { [`rooms/${code}/teams/${d.t}`]: null, [`rooms/${code}/secret/${d.t}`]: null }); break;
@@ -1161,6 +1310,12 @@ async function act(a, d) {
     }
     case 'chat': await sendChat(document.getElementById('chatin')?.value); break;
     case 'react': await sendChat(d.e); break;
+    case 'cpanel': ui.cpanel = ui.cpanel === d.p ? null : d.p; render(); if (ui.cpanel === 'gif' && gifKey() && !ui.gifs) loadGifs(''); break;
+    case 'ecat': ui.ecat = d.c; render(); break;
+    case 'emo': { const el = document.getElementById('chatin'); if (el && (el.value + d.e).length <= 300) el.value += d.e; break; }
+    case 'stk': if (STICKERS[d.s] && await sendMsg({ s: d.s })) { ui.cpanel = null; render(); } break;
+    case 'gif': if (GIF_RE.test(d.g || '') && await sendMsg({ g: d.g })) { ui.cpanel = null; render(); } break;
+    case 'gifoff': if (isHost() && confirm('Turn GIFs off for this league?')) { await db.set(`rooms/${code}/meta/gif`, null); ui.gifs = null; } break;
     case 'sound': store.set('ipl-sound', !soundOn()); if (soundOn()) sfx.bid(); render(); break;
     case 'color': if (COLOR_RE.test(d.c || '')) await db.set(`rooms/${code}/teams/${myTid()}/color`, d.c); break;
     case 'emoji': if (EMOJIS.includes(d.e)) await db.set(`rooms/${code}/teams/${myTid()}/emoji`, d.e); break;

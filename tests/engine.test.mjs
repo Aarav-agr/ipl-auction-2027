@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../js/engine.js';
-import { leaderboard, capsFor, istDate, predictionBonus, revealed, fixtureStart } from '../js/league.js';
+import { leaderboard, capsFor, istDate, predictionBonus, revealed, fixtureStart, headToHead, pairings, awards, badges, weekOf } from '../js/league.js';
 import { LocalDB } from '../js/db.js';
 
 const P = {
@@ -313,4 +313,75 @@ test('injury replacement checks budget and top players, keeps old points', () =>
   ] };
   const rows = leaderboard({ teams: { t1: {}, t2: {} }, sold: next.sold, moves: next.moves, caps: {}, points });
   assert.equal(rows.find((r) => r.tid === 't1').total, 35); // a's 30 on swap day, m's 5 after
+});
+
+test('points breakdown adds up: players + captain extra + picks = total', () => {
+  const teams = { t1: {}, t2: {} };
+  const sold = { a: { t: 't1', p: 200 }, b: { t: 't1', p: 50 }, c: { t: 't2', p: 100 }, d: { t: 't2', p: 400 } };
+  const caps = { t1: { k: { c: 'a', vc: 'b', at: Date.parse('2027-03-20T10:00:00+05:30') } } };
+  const points = { matches: [
+    { id: '1', date: '2027-03-27', players: { a: { pts: 10 }, b: { pts: 20 }, c: { pts: 30 }, d: { pts: 1 } } },
+    { id: '2', date: '2027-03-29', players: { a: { pts: 5 }, c: { pts: 40 }, d: { pts: 2 } } },
+  ] };
+  const rows = leaderboard({ teams, sold, caps, points, bonus: { t1: 25 } });
+  const t1 = rows.find((r) => r.tid === 't1');
+  assert.equal(t1.base, 35);
+  assert.equal(t1.extra, 25); // a: 15 extra as captain twice, b: 10 extra as vice once
+  assert.equal(t1.bonus, 25);
+  assert.equal(t1.total, t1.base + t1.extra + t1.bonus);
+  assert.deepEqual(t1.detail.a, { pts: 30, base: 15, extra: 15, m: 2, c: 2, vc: 0 });
+  assert.deepEqual(t1.detail.b, { pts: 30, base: 20, extra: 10, m: 1, c: 0, vc: 1 });
+  for (const r of rows) assert.equal(Math.round((Object.values(r.detail).reduce((s, d) => s + d.pts, 0) + r.bonus) * 10) / 10, r.total);
+});
+
+test('head-to-heads: round robin, weekly winners, never change totals', () => {
+  const ids = ['ta1', 'tb1', 'tc1', 'td1', 'te1'];
+  const met = new Set();
+  for (let w = 1; w <= 5; w++) for (const [a, b] of pairings(ids, w)) if (b) met.add([a, b].sort().join());
+  assert.equal(met.size, 10);
+  assert.equal(weekOf('2027-04-04', '2027-03-26'), 2); // Sunday after the first full week
+  const teams = { ta1: {}, tb1: {}, tc1: {}, td1: {} };
+  const sold = { a: { t: 'ta1', p: 100 }, b: { t: 'tb1', p: 100 }, c: { t: 'tc1', p: 100 }, d: { t: 'td1', p: 100 } };
+  const points = { matches: [
+    { id: '1', date: '2027-03-26', players: { a: { pts: 50 }, b: { pts: 10 }, c: { pts: 30 }, d: { pts: 30 } } },
+    { id: '2', date: '2027-03-30', players: { a: { pts: 1 }, b: { pts: 90 }, c: { pts: 5 }, d: { pts: 6 } } },
+  ] };
+  const rows = leaderboard({ teams, sold, caps: {}, points });
+  const before = rows.map((r) => r.total).join();
+  const h = headToHead({ rows, start: '2027-03-26', today: '2027-04-01', upTo: 2 });
+  assert.equal(h.weeks.length, 2);
+  assert.equal(h.weeks[0].done, true);
+  assert.equal(h.weeks[1].done, false); // week 2 still running on Apr 1
+  const g1 = h.weeks[0].games;
+  assert.deepEqual(g1.map((g) => [g.a, g.b, g.win]), [['ta1', 'td1', 'ta1'], ['tb1', 'tc1', 'tc1']]);
+  assert.equal(h.table[0].tid, 'ta1'); // win with most points for
+  assert.equal(h.table.reduce((s, t) => s + t.w + t.d + t.l, 0), 4);
+  assert.equal(rows.map((r) => r.total).join(), before);
+  const h2 = headToHead({ rows, start: '2027-03-26', today: '2027-04-05', upTo: 2 });
+  assert.equal(h2.weeks[1].done, true);
+});
+
+test('awards and badges', () => {
+  const teams = { t1: {}, t2: {} };
+  const sold = { a: { t: 't1', p: 1000 }, b: { t: 't1', p: 25 }, c: { t: 't2', p: 500 }, d: { t: 't2', p: 30 } };
+  const mk = (id, date, pts) => ({ id, date, players: pts });
+  const points = { matches: [
+    mk('1', '2027-03-26', { a: { pts: 5 }, b: { pts: 40 }, c: { pts: 60 }, d: { pts: 10 } }),
+    mk('2', '2027-03-27', { a: { pts: 0 }, b: { pts: 30 }, c: { pts: 80 }, d: { pts: 10 } }),
+    mk('3', '2027-03-30', { a: { pts: 2 }, b: { pts: 10 }, c: { pts: 20 }, d: { pts: 99 } }),
+  ] };
+  const rows = leaderboard({ teams, sold, caps: {}, points, bonus: { t1: 25 } });
+  const aw = awards({ rows, sold, start: '2027-03-26', today: '2027-03-31', bonus: { t1: 25 } });
+  assert.equal(aw.bestBuy.pid, 'd'); // 119 pts for 0.3 crore
+  assert.equal(aw.worstBuy.pid, 'a'); // 7 pts for 10 crore
+  assert.equal(aw.mvp.pid, 'c');
+  assert.equal(aw.oracle.tid, 't1');
+  assert.equal(aw.week.n, 2);
+  assert.equal(aw.week.mvp.pid, 'd');
+  assert.equal(aw.bestPlayerGame.pid, 'd');
+  const bd = badges(aw, rows);
+  assert.ok(bd.t2.some((b) => b.k === 'top'));
+  assert.ok(bd.t1.some((b) => b.k === 'flop'));
+  assert.equal(rows.find((r) => r.tid === 't1').total, 87 + 25); // awards add nothing
+  assert.deepEqual(awards({ rows: leaderboard({ teams, sold, caps: {}, points: { matches: [] } }), sold, start: null, today: '2027-03-01' }), {});
 });
