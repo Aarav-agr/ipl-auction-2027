@@ -34,6 +34,22 @@ const myRooms = () => { try { return JSON.parse(idStore().getItem('ipl-my-rooms'
 const me = () => myRooms()[code] || null;
 const rid = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const newCode = () => rid(5).toUpperCase();
+const ICON = {
+  auction: '<path d="M14 4l6 6-3 3-6-6zM11 7l-7 7 3 3 7-7M3 21h10"/>',
+  board: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/>',
+  squads: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M18 14c2 .6 3 2.8 3 6"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  predict: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+  players: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>',
+  more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  soundOn: '<path d="M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  soundOff: '<path d="M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  back: '<path d="M15 5l-7 7 7 7"/>',
+};
+const icon = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ''}</svg>`;
+const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
@@ -73,10 +89,21 @@ async function boot() {
   BY_ID = Object.fromEntries(PLAYERS.map((p) => [p.id, p]));
   await loadPoints();
   setInterval(loadPoints, 5 * 60 * 1000);
-  db = await openDB(FIREBASE_CONFIG);
+  // ?demo keeps everything on this device, so you can try things without touching the real league.
+  db = await openDB(new URLSearchParams(location.search).has('demo') ? null : FIREBASE_CONFIG);
   window.addEventListener('hashchange', route);
   setInterval(tick, 250);
+  parallax();
   route();
+}
+
+// Background layers drift with the scroll (cheap: one CSS variable, set once per frame).
+function parallax() {
+  if (reduceMotion()) return;
+  let queued = false;
+  const set = () => { queued = false; document.documentElement.style.setProperty('--sy', String(Math.round(window.scrollY))); };
+  window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(set); } }, { passive: true });
+  set();
 }
 
 async function loadPoints() {
@@ -100,6 +127,12 @@ function route() {
 }
 
 // ---------- home: create / join ----------
+function tickerHtml() {
+  const top = PLAYERS.slice().sort((a, b) => b.base - a.base).slice(0, 14);
+  if (!top.length) return '';
+  const items = top.map((p) => `<span>${pill(p.role)}${esc(p.name)} <b>${fmt(p.base)}</b></span>`).join('');
+  return `<div class="ticker" aria-hidden="true"><div class="track">${items}${items}</div></div>`;
+}
 function renderHome() {
   const rooms = Object.entries(myRooms());
   const mode = ui.home || (rooms.length ? 'join' : 'create');
@@ -109,6 +142,7 @@ function renderHome() {
       <div class="brand"><i class="ball"></i><b>Friends League</b><span>IPL 2027</span></div>
       <h1>Run your own IPL auction.<br><em>Then play it out all season.</em></h1>
       <p class="lede">Bid against your friends live from your phones, build a ${E.DEFAULT_SETTINGS.squadSize}-player squad, and watch the table move after every IPL match.</p>
+      ${tickerHtml()}
       <div class="facts"><div><b>${PLAYERS.length}</b><span>players</span></div><div><b>${teams}</b><span>IPL teams</span></div><div><b>${fmt(E.DEFAULT_SETTINGS.purse)}</b><span>purse each</span></div></div>
     </header>
     ${db.mode === 'local' ? `<div class="note">Demo mode: everything stays on this device. Open a league in a second tab to play as a friend.</div>` : ''}
@@ -122,9 +156,9 @@ function renderHome() {
       : `<form id="create">
         <div class="grid2"><label>League name<input name="league" placeholder="e.g. Sunday Gang" maxlength="30" required></label>
         <label>Your team name<input name="team" placeholder="e.g. Bandra Blasters" maxlength="24" required></label></div>
-        ${settingsFields(E.withDefaults({}))}
+        <details class="setup"><summary>Rules and purse <span class="muted small">${fmt(E.DEFAULT_SETTINGS.purse)} · ${E.DEFAULT_SETTINGS.squadSize} players · ${E.DEFAULT_SETTINGS.timer}s timer</span></summary>${settingsFields(E.withDefaults({}))}</details>
         <button class="btn primary wide">Create league</button>
-        <p class="muted small">You can change every setting in the waiting room until the auction starts.</p></form>`}
+        <p class="muted small">Everything can be changed in the waiting room until the auction starts.</p></form>`}
     </section>
     <section class="how">
       <div><b>1</b><p><strong>Make a league.</strong> Share the 5-letter code on WhatsApp.</p></div>
@@ -286,7 +320,11 @@ function events(a, b) {
 function banner(title, line, price, color) {
   let el = document.getElementById('banner');
   if (!el) { el = document.createElement('div'); el.id = 'banner'; document.body.appendChild(el); }
-  el.innerHTML = `<div class="bn" style="border-color:${color || 'var(--accent)'}"><div class="bt">${title}</div><div>${line}</div>${price ? `<div class="bp">${price}</div>` : ''}</div>`;
+  const burst = title === 'SOLD' && !reduceMotion()
+    ? `<div class="burst">${Array.from({ length: 14 }, (_, i) => `<i style="--a:${i * (360 / 14)}deg;--d:${70 + (i % 3) * 30}px;background:${i % 2 ? color || 'var(--accent)' : 'var(--accent)'}"></i>`).join('')}</div>` : '';
+  el.innerHTML = `<div class="bn" style="--bc:${color || 'var(--accent)'}">${burst}<div class="bt">${title}</div><div>${line}</div>${price ? `<div class="bp">${price}</div>` : ''}</div>`;
+  el.className = '';
+  void el.offsetWidth;
   el.className = 'show';
   clearTimeout(banner.t); banner.t = setTimeout(() => (el.className = ''), 2600);
 }
@@ -299,22 +337,61 @@ function render() {
   const openAdv = $app.querySelector('details.adv')?.open;
   if (tab === 'chat') markRead();
   const unread = unreadCount();
-  const tabs = [['auction', 'Auction'], ['chat', `Chat${unread ? ` <b class="unread">${unread}</b>` : ''}`], ['squads', `Squads${openTradesForMe() ? ` <b class="unread">${openTradesForMe()}</b>` : ''}`], ['board', 'Leaderboard'], ...(S().predPts > 0 ? [['predict', `Predict${openPicks() ? ` <b class="unread">${openPicks()}</b>` : ''}`]] : []), ...(marketOn() ? [['market', `Market${openReqsForMe() ? ` <b class="unread">${openReqsForMe()}</b>` : ''}`]] : []), ['matches', 'Matches'], ['players', 'Players'], ['rules', 'Rules']];
+  const tabs = ['auction', 'chat', 'squads', 'board', ...(S().predPts > 0 ? ['predict'] : []), ...(marketOn() ? ['market'] : []), 'matches', 'players', 'rules'].map((k) => [k]);
   const views = { auction: viewAuction, chat: viewChat, squads: viewSquads, board: viewBoard, predict: viewPredict, market: viewMarket, matches: viewMatches, players: viewPlayers, rules: viewRules };
+  if (!ui.tabSet) { ui.tabSet = true; if (phase() === 'done' && tab === 'auction') tab = 'board'; }
   if (!views[tab] || (tab === 'predict' && !(S().predPts > 0)) || (tab === 'market' && !marketOn())) tab = 'auction';
+  const ph = phase(), live = ph === 'live';
+  const main = ph === 'done'
+    ? ['board', 'squads', S().predPts > 0 ? 'predict' : 'matches', 'chat']
+    : ['auction', 'chat', 'squads', 'players'];
+  const LABEL = { auction: ph === 'done' ? 'Auction' : 'Live', chat: 'Chat', squads: 'Squads', board: 'Table', predict: 'Predict', market: 'Market', matches: 'Matches', players: 'Players', rules: 'Rules' };
+  const badge = { chat: unread, squads: openTradesForMe(), predict: S().predPts > 0 ? openPicks() : 0, market: marketOn() ? openReqsForMe() : 0 };
+  const avail = tabs.map(([k]) => k), extra = avail.filter((k) => !main.includes(k));
+  const extraBadge = extra.some((k) => badge[k]) || extra.includes(tab);
+  const b = (k) => (badge[k] ? `<b class="unread">${badge[k]}</b>` : '');
+  const viewKey = `${tab}|${ph}`, entering = viewKey !== render.lastView;
+  render.lastView = viewKey;
+  if (entering && ui.more) ui.more = false;
   $app.innerHTML = `
-    <header class="top room"><a href="#/" class="back">‹</a><div><h1>${esc(room.meta.name)}</h1>
-      <p class="muted">Code <b>${esc(code)}</b>${myTid() ? ` · You are ${dot(myTid())}${teamName(myTid())}` : ' · Watching'}</p></div>
-      <button class="sound" data-act="sound" title="Sound and vibration">${soundOn() ? '🔊' : '🔇'}</button></header>
-    <nav class="tabs">${tabs.map(([k, l]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('')}</nav>
-    <main>${views[tab]()}</main>`;
-  $app.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; render(); }));
+    <header class="top room"><a href="#/" class="back" aria-label="All leagues">${icon('back')}</a><div class="grow">
+      <h1>${esc(room.meta.name)}${live ? ' <span class="livedot">Live</span>' : ''}</h1>
+      <p class="muted small">${myTid() ? `${dot(myTid())}${teamName(myTid())}` : 'Watching'} · <button class="codechip" data-act="copylink" data-link="${esc(`${location.origin}${location.pathname}#/r/${code}`)}" title="Copy invite link">${esc(code)}</button></p></div>
+      <button class="sound" data-act="sound" title="Sound and vibration" aria-label="Sound ${soundOn() ? 'on' : 'off'}">${icon(soundOn() ? 'soundOn' : 'soundOff')}</button></header>
+    <main class="${entering && !reduceMotion() ? 'enter' : ''}">${views[tab]()}</main>
+    <nav class="dock" aria-label="Sections">
+      ${main.filter((k) => avail.includes(k)).map((k) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${icon(k === 'matches' ? 'board' : k)}<span>${LABEL[k]}</span>${b(k)}</button>`).join('')}
+      <button data-act="more" class="${extra.includes(tab) || ui.more ? 'on' : ''}" aria-expanded="${ui.more ? 'true' : 'false'}">${icon('more')}<span>More</span>${extraBadge && !extra.includes(tab) ? '<b class="unread dotonly"></b>' : ''}</button>
+    </nav>
+    <div class="sheet ${ui.more ? 'open' : ''}" ${ui.more ? '' : 'aria-hidden="true"'}><div class="sheetbg" data-act="more"></div><div class="sheetbody">
+      ${extra.map((k) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${LABEL[k]}${b(k)}</button>`).join('')}</div></div>`;
+  $app.querySelectorAll('[data-tab]').forEach((el) => (el.onclick = () => { tab = el.dataset.tab; ui.more = false; render(); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); }));
+  if (entering && !reduceMotion()) countUp();
   for (const [id, v] of Object.entries(kept)) { const el = document.getElementById(id); if (el) { if (el.type === 'checkbox') el.checked = v; else el.value = v; } }
   if (openAdv) { const d = $app.querySelector('details.adv'); if (d) d.open = true; }
   bindActions();
   const cl = document.getElementById('chatlist'); if (cl) cl.scrollTop = cl.scrollHeight;
   if (focus) { const el = document.getElementById(focus); if (el) { el.focus(); try { if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } catch { /* number inputs */ } } }
   tick();
+}
+
+// A short pop on the price whenever a new bid lands.
+function bidPop(cur) {
+  const k = `${cur.pid}:${cur.bid}:${cur.bidder || ''}`, prev = ui.bidKey;
+  ui.bidKey = k;
+  return prev && prev !== k && prev.split(':')[0] === cur.pid && !reduceMotion() ? 'pop' : '';
+}
+// Numbers count up from zero when a view opens.
+function countUp() {
+  const els = [...$app.querySelectorAll('[data-count]')];
+  if (!els.length) return;
+  const t0 = performance.now(), dur = 700;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    for (const el of els) { if (!el.isConnected) continue; const v = Number(el.dataset.count); el.textContent = k < 1 ? String(Math.round(v * e)) : el.dataset.count; }
+    if (k < 1 && els[0].isConnected) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 // ---------- auction tab ----------
@@ -333,7 +410,7 @@ function viewAuction() {
         <div class="tags"><span class="ipl">${esc(p.team)}</span><span>${ROLE_NAME[p.role] || p.role}</span>${p.overseas ? '<span class="os">Overseas</span>' : ''}<span>Base ${fmt(cur.base)}</span></div></div></div>
       ${statsPanel(cur.pid)}
       <div class="bidline"><div><div class="muted small">${cur.bidder ? 'Highest bid' : 'Opening bid'}</div>
-        <div class="big ${lead ? 'lead' : ''}">${fmt(cur.bidder ? cur.bid : cur.base)}</div><div>${cur.bidder ? `${dot(cur.bidder)}${teamName(cur.bidder)}${lead ? ' <b class="you">You lead</b>' : ''}` : '<span class="muted">No bids yet</span>'}</div></div>
+        <div class="big ${lead ? 'lead' : ''} ${bidPop(cur)}">${fmt(cur.bidder ? cur.bid : cur.base)}</div><div>${cur.bidder ? `${dot(cur.bidder)}${teamName(cur.bidder)}${lead ? ' <b class="you">You lead</b>' : ''}` : '<span class="muted">No bids yet</span>'}</div></div>
         ${s.mode === 'app' ? `<div class="ringwrap"><svg viewBox="0 0 100 100" class="ring"><circle cx="50" cy="50" r="44" class="trk"/><circle cx="50" cy="50" r="44" class="fg" id="ringfg"/></svg><div class="clock" id="clock">${cur.paused ? 'II' : ''}</div></div>` : '<div class="clock" id="clock"></div>'}</div>
       ${s.mode === 'app' && mine ? bidButtons(cur) : ''}
       ${s.mode === 'verbal' && isHost() ? verbalControls(cur) : ''}
@@ -351,7 +428,7 @@ function viewAuction() {
   }
   if (ph === 'live' || ph === 'nominate') html += `<section class="card"><h3>Chat</h3>${chatBox(4, 'chatlist')}</section>`;
   if (ph === 'nominate') html += viewNominate();
-  if (ph === 'done') html += `<section class="card"><h2>Auction finished 🎉</h2><p>Set your captain and vice-captain in the Squads tab. Points come in after each IPL match.</p>
+  if (ph === 'done') html += `<section class="card"><h2>Auction complete</h2><p>Set your captain and vice-captain in the Squads tab. Points come in after each IPL match.</p>
     ${isHost() && canReopen(st) ? '<button class="btn" data-act="reopen">Reopen re-auction</button>' : ''}</section>`;
   if (st.lastSold?.length) html += `<section class="card"><h3>Last sold</h3>${st.lastSold.map((pid) => `<div class="row"><span>${esc(BY_ID[pid]?.name || pid)}</span><span>${dot(st.sold[pid]?.t)}${teamName(st.sold[pid]?.t)} · <b>${fmt(st.sold[pid]?.p)}</b></span></div>`).join('')}</section>`;
   html += pursesCard();
@@ -600,7 +677,7 @@ function viewBoard() {
     <div class="seg"><button class="${top ? '' : 'on'}" data-act="lb" data-m="all">All players</button><button class="${top ? 'on' : ''}" data-act="lb" data-m="top">Top ${N} per match</button></div>
     ${top ? `<div class="inline topn"><label>Count each team's top<input class="keep" id="topn" type="number" min="1" max="40" inputmode="numeric" value="${N}"></label><span class="muted small">scorers in every match</span></div>` : ''}
     <p class="muted small">${n ? `${n} match${n === 1 ? '' : 'es'} scored · updated ${POINTS.updatedAt ? new Date(POINTS.updatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : '-'}` : 'Points start with the first IPL 2027 match and update after each match.'}</p>
-    ${rows.map((r) => `<details class="lb ${r.tid === myTid() ? 'me' : ''}"><summary><span class="rank">${r.rank}</span><span class="grow">${dot(r.tid)}${teamName(r.tid)} ${move(r)}</span><b>${r.total}</b></summary>
+    ${rows.map((r) => `<details class="lb ${r.tid === myTid() ? 'me' : ''}"><summary><span class="rank">${r.rank}</span><span class="grow">${dot(r.tid)}${teamName(r.tid)} ${move(r)}</span><b data-count="${r.total}">${r.total}</b></summary>
       ${bestOf(r)}
       ${r.bonus ? `<p class="muted small">Includes +${r.bonus} from match picks.</p>` : ''}
       ${r.perMatch.slice().reverse().map((m) => `<div class="row small"><span>${matchTitle(m.id)}</span><span>${m.pts} <span class="muted">· top ${esc(BY_ID[m.top.pid]?.name)} ${m.top.pts}</span></span></div>`).join('') || '<p class="muted small">No points yet.</p>'}
@@ -925,6 +1002,7 @@ async function act(a, d) {
       break;
     }
     case 'lb': ui.lb = d.m; render(); break;
+    case 'more': ui.more = !ui.more; render(); break;
     case 'pinfo': ui.openP = ui.openP === d.pid ? null : d.pid; render(); break;
     case 'kick': if (phase() === 'lobby' && confirm(`Remove ${room.teams[d.t]?.name} from the league?`)) await db.set(`rooms/${code}/teams/${d.t}`, null); break;
     case 'sharesquad': {
