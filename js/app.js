@@ -145,6 +145,7 @@ function bindCreate() {
   document.getElementById('create').onsubmit = async (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
+    if (!String(f.get('league')).trim() || !String(f.get('team')).trim()) return toast('Type a league name and a team name');
     let settings;
     try { settings = readSettings(e.target); } catch (err) { return toast(err.message); }
     let c = newCode();
@@ -197,6 +198,12 @@ function readSettings(form) {
     cX: n('cX', d.cX), vcX: n('vcX', d.vcX), showNext: f.get('showNext') === 'on', trades: f.get('trades') === 'on', injuries: f.get('injuries') === 'on', injTopOnly: f.get('injTopOnly') === 'on', predPts: n('predPts', d.predPts),
     minRole: Object.fromEntries(E.ROLES.map((r) => [r, n('min' + r, 0)])),
   };
+  const check = (v, lo, hi, label) => { if (!Number.isFinite(v) || v < lo || v > hi) throw new Error(`${label} must be between ${lo} and ${hi}`); };
+  check(s.purse / 100, 10, 500, 'Purse (₹ crore)'); check(s.squadSize, 5, 40, 'Squad size'); check(s.timer, 5, 60, 'Bid timer');
+  check(s.overseasMax, 0, 40, 'Max overseas'); check(s.topN, 1, 40, 'Top players view'); check(s.predPts, 0, 200, 'Match pick points');
+  check(s.cX, 1, 5, 'Captain points'); check(s.vcX, 1, 5, 'Vice-captain points');
+  for (const r of E.ROLES) check(s.minRole[r], 0, 15, `Fewest ${ROLE_NAME[r].toLowerCase()}s`);
+  s.squadSize = Math.round(s.squadSize); s.timer = Math.round(s.timer); s.overseasMax = Math.round(s.overseasMax); s.topN = Math.round(s.topN);
   const roleSum = Object.values(s.minRole).reduce((a, b) => a + b, 0);
   if (roleSum > s.squadSize) throw new Error(`Role minimums add up to ${roleSum}, more than the squad size of ${s.squadSize}`);
   if (s.purse < s.squadSize * E.MIN_SLOT_RESERVE) throw new Error(`Purse must be at least ${fmt(s.squadSize * E.MIN_SLOT_RESERVE)} for ${s.squadSize} players`);
@@ -208,6 +215,8 @@ function saveMine(c, tid, key, name, league) {
 }
 
 async function joinRoom(c, teamName) {
+  if (!teamName) return toast('Type a team name');
+  if (!/^[A-Z0-9]{5}$/.test(c)) return toast('League codes are 5 letters or numbers');
   const r = await db.get(`rooms/${c}`);
   if (!r?.meta) return toast('No league with that code');
   if (myRooms()[c] && r.teams?.[myRooms()[c].tid]) { location.hash = `#/r/${c}`; return; }
@@ -343,7 +352,7 @@ function viewAuction() {
   if (ph === 'live' || ph === 'nominate') html += `<section class="card"><h3>Chat</h3>${chatBox(4, 'chatlist')}</section>`;
   if (ph === 'nominate') html += viewNominate();
   if (ph === 'done') html += `<section class="card"><h2>Auction finished 🎉</h2><p>Set your captain and vice-captain in the Squads tab. Points come in after each IPL match.</p>
-    ${isHost() ? '<button class="btn" data-act="reopen">Reopen re-auction</button>' : ''}</section>`;
+    ${isHost() && canReopen(st) ? '<button class="btn" data-act="reopen">Reopen re-auction</button>' : ''}</section>`;
   if (st.lastSold?.length) html += `<section class="card"><h3>Last sold</h3>${st.lastSold.map((pid) => `<div class="row"><span>${esc(BY_ID[pid]?.name || pid)}</span><span>${dot(st.sold[pid]?.t)}${teamName(st.sold[pid]?.t)} · <b>${fmt(st.sold[pid]?.p)}</b></span></div>`).join('')}</section>`;
   html += pursesCard();
   html += salesLog();
@@ -872,12 +881,16 @@ function bindActions() {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return toast('Pick a date');
     if (a === b) return toast('Pick two different teams');
     const id = `${date}-${a}-${b}`.replace(/[^A-Za-z0-9-]/g, '');
-    if (allFixtures()[id]) return toast('That match is already in');
+    if (Object.values(allFixtures()).some((x) => x.date === date && [x.a, x.b].sort().join() === [a, b].sort().join())) return toast('That match is already in');
+    if (fixtureStart({ date, time }) <= db.now()) return toast('That match has already started');
     try { await db.set(`rooms/${code}/fixtures/${id}`, { date, time, a, b }); toast('Match added'); } catch (err) { toast(err.message); }
   };
   const pf = document.getElementById('pf');
   if (pf) pf.onchange = () => { ui.f = pf.value; render(); };
 }
+
+// A re-auction is only for before the season: not once points, trades or injury swaps exist.
+const canReopen = (st) => !!Object.keys(st?.unsold || {}).length && !st?.moves && !st?.injuries && !st?.trades && !(POINTS.matches || []).length;
 
 const tx = (fn) => db.transaction(`rooms/${code}/state`, fn);
 
@@ -949,7 +962,7 @@ async function act(a, d) {
       break;
     }
     case 'finish': if (confirm('Finish the auction? Unsold players stay unsold.')) await tx((st) => E.finish(st)); break;
-    case 'reopen': await tx((st) => (st?.phase === 'done' && Object.keys(st.unsold || {}).length ? { ...st, phase: 'nominate', noms: null } : undefined)); break;
+    case 'reopen': await tx((st) => (st?.phase === 'done' && canReopen(st) ? { ...st, phase: 'nominate', noms: null } : undefined)); break;
     case 'trpick': {
       const key = d.side === 'give' ? 'trGive' : 'trGet', l = ui[key] || [];
       ui[key] = l.includes(d.pid) ? l.filter((p) => p !== d.pid) : [...l, d.pid];
