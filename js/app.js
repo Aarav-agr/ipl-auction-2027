@@ -509,6 +509,7 @@ function viewLobby() {
     ${!myTid() ? `<form id="joinhere" class="inline"><input name="team" id="jt" placeholder="Your team name" maxlength="24" required><button class="btn primary">Join</button></form>` : ''}
     ${isHost() ? `<button class="btn primary wide" data-act="start" ${ids.length < 2 ? 'disabled' : ''}>Start auction</button>
       ${ids.length < 2 ? '<p class="muted small">At least 2 teams need to join first.</p>' : ''}
+      ${db.mode === 'local' && ids.length * s.squadSize + s.squadSize <= pool ? '<button class="btn wide" data-act="demoteam">Add a practice team (demo only)</button>' : ''}
       <p class="muted small">You can take players out of the pool in the Players tab before you start.</p>`
       : '<p class="muted">The host starts the auction when everyone is in.</p>'}
   </section>
@@ -1139,6 +1140,13 @@ async function act(a, d) {
       break;
     }
     case 'fxdel': if (isHost() && confirm('Remove this match and its picks?')) { await db.set(`rooms/${code}/fixtures/${d.f}`, null); await db.set(`rooms/${code}/preds/${d.f}`, null); } break;
+    case 'demoteam': {
+      if (db.mode !== 'local' || !isHost() || phase() !== 'lobby') break;
+      const n = teamIds().length, names = ['Rohan XI', 'Kabir Kings', 'Ishaan Strikers', 'Vihaan Warriors', 'Arjun Royals', 'Dev Chargers'];
+      const name = names.find((x) => !Object.values(room.teams).some((t) => t.name === x)) || `Practice ${n + 1}`;
+      await db.set(`rooms/${code}/teams/t${rid(5)}`, { name, key: rid(10), color: COLORS[n % COLORS.length], emoji: EMOJIS[n % EMOJIS.length], joined: db.now() });
+      break;
+    }
     case 'mylink': await copy(`${location.origin}${location.pathname}#/r/${code}?key=${me().key}`); break;
   }
 }

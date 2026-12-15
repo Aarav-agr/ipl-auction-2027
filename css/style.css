@@ -29,7 +29,7 @@ a { color:var(--accent); }
 .oval { position:absolute; left:50%; top:46%; width:min(150vw, 1100px); translate:-50% -50%; opacity:.07;
   transform:rotate(calc(var(--sy) * 0.02deg)) scale(calc(1 + var(--sy) * 0.00015)); }
 .oval ellipse, .oval rect { fill:none; stroke:#fff; stroke-width:1.2; } .oval rect { stroke-width:1.6; }
-.stripes { position:absolute; inset:-20% 0; opacity:.035; background:repeating-linear-gradient(90deg, #fff 0 64px, transparent 64px 128px);
+.stripes { position:absolute; inset:-20% 0; opacity:.022; background:repeating-linear-gradient(90deg, #fff 0 64px, transparent 64px 128px);
   transform:translate3d(0, calc(var(--sy) * -0.05px), 0) skewY(-8deg); }
 .grain { position:absolute; inset:0; opacity:.05; mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
