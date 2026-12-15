@@ -47,12 +47,46 @@ function normalize(v) {
   return v;
 }
 
+// Stable JSON for comparing values (key order doesn't matter).
+function stable(v) {
+  if (v === null || typeof v !== 'object') return JSON.stringify(v);
+  if (Array.isArray(v)) return '[' + v.map(stable).join(',') + ']';
+  return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}';
+}
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+// Which parts of the auction state are written one entry at a time (and how deep), so a
+// change only touches the entries it needs and the database rules can check each one.
+export const STATE_DEPTH = { sold: 1, unsold: 1, purse: 1, n: 1, on: 1, trades: 1, injuries: 1, moves: 1, noms: 2 };
+
+// The multi-path update that turns `before` into `after` at `base`.
+export function diffPaths(base, before, after, depth = STATE_DEPTH) {
+  const out = {};
+  const walk = (path, a, b, d) => {
+    const keys = new Set([...Object.keys(a || {}), ...Object.keys(b || {})]);
+    for (const k of keys) {
+      const va = normalize(a?.[k]), vb = normalize(b?.[k]);
+      if (stable(va) === stable(vb)) continue;
+      const dd = typeof d === 'number' ? d : d[k];
+      if (dd > 0 && (isObj(va) || va === null) && (isObj(vb) || vb === null)) walk(`${path}/${k}`, va, vb, dd - 1);
+      else out[`${path}/${k}`] = vb;
+    }
+  };
+  walk(base, normalize(before), normalize(after), depth);
+  return out;
+}
+
 export class LocalDB {
   constructor(storage = globalThis.localStorage, key = 'ipl-league-local-db') {
     this.storage = storage;
     this.key = key;
     this.subs = new Set();
     this.mode = 'local';
+    // Demo mode: each browser tab is its own device.
+    try {
+      this.uid = globalThis.sessionStorage?.getItem('ipl-demo-uid');
+      if (!this.uid) { this.uid = 'u' + Math.random().toString(36).slice(2, 12); globalThis.sessionStorage?.setItem('ipl-demo-uid', this.uid); }
+    } catch (e) { this.uid = 'u' + Math.random().toString(36).slice(2, 12); }
     try {
       this.channel = new BroadcastChannel(key);
       this.channel.onmessage = () => this._emit();
@@ -76,8 +110,14 @@ export class LocalDB {
     }
   }
   now() { return Date.now(); }
+  ts() { return Date.now(); }
   async get(path) { return clone(getIn(this._read(), path)); }
   async set(path, value) { this._write(setIn(this._read(), path, clone(value))); }
+  async apply(path, before, after) {
+    const ch = diffPaths(path, before, after);
+    if (Object.keys(ch).length) await this.update('', ch);
+    return ch;
+  }
   async update(path, values) {
     const tree = this._read();
     for (const [k, v] of Object.entries(values)) setIn(tree, `${path}/${k}`, clone(v));
@@ -92,12 +132,12 @@ export class LocalDB {
     this._write(setIn(tree, path, clone(next)));
     return { committed: true, value: normalize(clone(next)) };
   }
-  subscribe(path, cb) {
+  subscribe(path, cb, _onErr) {
     const s = { path, cb, last: undefined };
     this.subs.add(s);
-    const v = clone(getIn(this._read(), path));
-    s.last = JSON.stringify(v);
-    setTimeout(() => cb(v), 0);
+    // Read the value when the callback runs, so a write in between isn't undone by a stale copy.
+    s.last = JSON.stringify(clone(getIn(this._read(), path)));
+    setTimeout(() => { if (!this.subs.has(s)) return; const v = clone(getIn(this._read(), path)); s.last = JSON.stringify(v); cb(v); }, 0);
     return () => this.subs.delete(s);
   }
 }
@@ -105,25 +145,46 @@ export class LocalDB {
 const FB_VERSION = '10.12.2';
 
 export class FirebaseDB {
-  static async create(config) {
-    const appMod = await import(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-app.js`);
-    const dbMod = await import(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-database.js`);
-    const app = appMod.initializeApp(config);
-    const db = new FirebaseDB(dbMod, dbMod.getDatabase(app));
-    dbMod.onValue(dbMod.ref(db.db, '.info/serverTimeOffset'), (s) => { db.offset = s.val() || 0; });
+  // opts.mods / opts.emulator are for the tests, which run against Firebase's local emulator.
+  static async create(config, opts = {}) {
+    const load = (n) => import(`https://www.gstatic.com/firebasejs/${FB_VERSION}/firebase-${n}.js`);
+    const [appMod, dbMod, authMod] = opts.mods || await Promise.all([load('app'), load('database'), load('auth')]);
+    const app = appMod.initializeApp(config, opts.name);
+    const fdb = dbMod.getDatabase(app);
+    const auth = authMod.getAuth(app);
+    if (opts.emulator) {
+      dbMod.connectDatabaseEmulator(fdb, '127.0.0.1', opts.emulator.db);
+      authMod.connectAuthEmulator(auth, `http://127.0.0.1:${opts.emulator.auth}`, { disableWarnings: true });
+    }
+    // Every device signs in automatically and invisibly. The database rules use this id
+    // to know which team a device plays for. It stays on the phone until site data is cleared.
+    await new Promise((res) => { const off = authMod.onAuthStateChanged(auth, () => { off(); res(); }); });
+    if (!auth.currentUser) await authMod.signInAnonymously(auth);
+    const db = new FirebaseDB(dbMod, fdb);
+    db.uid = auth.currentUser.uid;
+    dbMod.onValue(dbMod.ref(fdb, '.info/serverTimeOffset'), (s) => { db.offset = s.val() || 0; });
     return db;
   }
   constructor(mod, db) { this.m = mod; this.db = db; this.offset = 0; this.mode = 'firebase'; }
   now() { return Date.now() + this.offset; }
-  r(path) { return this.m.ref(this.db, path); }
+  // The server's clock, filled in by the database when the write arrives.
+  ts() { return this.m.serverTimestamp(); }
+  r(path) { return path ? this.m.ref(this.db, path) : this.m.ref(this.db); }
   async get(path) { return (await this.m.get(this.r(path))).val(); }
   async set(path, value) { return this.m.set(this.r(path), value); }
   async update(path, values) { return this.m.update(this.r(path), values); }
+  // Writes only what changed between two copies of the data at `path`, in one go.
+  async apply(path, before, after) {
+    const ch = diffPaths(path, before, after);
+    if (Object.keys(ch).length) await this.update('', ch);
+    return ch;
+  }
   async transaction(path, fn) {
     const res = await this.m.runTransaction(this.r(path), (cur) => fn(cur));
     return { committed: res.committed, value: res.snapshot.val() };
   }
-  subscribe(path, cb) { return this.m.onValue(this.r(path), (s) => cb(s.val())); }
+  // onErr runs if the database refuses the read (for example picks before the reveal time).
+  subscribe(path, cb, onErr) { return this.m.onValue(this.r(path), (s) => cb(s.val()), (err) => onErr?.(err)); }
 }
 
 export async function openDB(config) {
@@ -131,4 +192,4 @@ export async function openDB(config) {
   return new LocalDB();
 }
 
-export const _internal = { getIn, setIn, normalize };
+export const _internal = { getIn, setIn, normalize, stable };

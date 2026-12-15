@@ -2,7 +2,7 @@ import { FIREBASE_CONFIG } from './config.js';
 import { marketPrices } from './market.js';
 import { openDB } from './db.js';
 import * as E from './engine.js';
-import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, revealed, resultFor, predictionBonus } from './league.js';
+import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, revealed, revealAt, resultFor, predictionBonus } from './league.js';
 
 const $app = document.getElementById('app');
 const COLORS = ['#f5a623', '#4a90e2', '#e94e77', '#50e3c2', '#b388ff', '#7ed321', '#ff7043', '#26c6da', '#ffd54f', '#90a4ae'];
@@ -20,6 +20,7 @@ const ORDERS = [['sets', 'IPL-style sets (Marquee first)'], ['random', 'Random']
 let db, PLAYERS = [], BY_ID = {}, IPL_TEAMS = {}, SETS = [], POINTS = { matches: [], history: {} }, FIXTURES = {};
 let prevChat = null;
 let room = null, code = null, unsub = null, tab = 'auction', ui = {};
+let parts = {}, loaded = new Set(), roomSubs = [], predSubs = {}, secretSub = null, secretFor = null;
 
 // ---------- small helpers ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -31,7 +32,9 @@ const store = {
 // In demo mode each browser tab is its own player, so identities live in sessionStorage there.
 const idStore = () => (db?.mode === 'local' ? sessionStorage : localStorage);
 const myRooms = () => { try { return JSON.parse(idStore().getItem('ipl-my-rooms')) || {}; } catch { return {}; } };
-const me = () => myRooms()[code] || null;
+const TID_RE = /^t[a-z0-9]{3,10}$/, COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const safeColor = (c) => (COLOR_RE.test(c || '') ? c : '#888888');
+const safeEmoji = (e) => String(e || '').replace(/[<>"'&;:=(){}\\/`]/g, '').slice(0, 8);
 const rid = (n = 6) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
 const newCode = () => rid(5).toUpperCase();
 const ICON = {
@@ -125,9 +128,9 @@ async function loadPoints() {
 
 function route() {
   const h = location.hash.replace(/^#\/?/, '');
-  const m = h.match(/^r\/([A-Z0-9]+)(?:\?key=([a-z0-9]+))?/i);
+  const m = h.match(/^r\/([A-Z0-9]+)(?:\?key=([a-z0-9.]+))?/i);
   if (m) return openRoom(m[1].toUpperCase(), m[2]);
-  if (unsub) { unsub(); unsub = null; }
+  closeRoom();
   room = null; code = null;
   renderHome();
 }
@@ -188,15 +191,19 @@ function bindCreate() {
     if (!String(f.get('league')).trim() || !String(f.get('team')).trim()) return toast('Type a league name and a team name');
     let settings;
     try { settings = readSettings(e.target); } catch (err) { return toast(err.message); }
-    let c = newCode();
-    while (await db.get(`rooms/${c}/meta`)) c = newCode();
-    const tid = 't' + rid(5), key = rid(10);
-    await db.set(`rooms/${c}`, {
-      meta: { name: String(f.get('league')).trim(), hostTid: tid, created: db.now(), settings },
-      teams: { [tid]: { name: String(f.get('team')).trim(), key, color: COLORS[0], emoji: EMOJIS[0], joined: db.now() } },
-    });
-    saveMine(c, tid, key, String(f.get('team')).trim(), String(f.get('league')).trim());
-    location.hash = `#/r/${c}`;
+    try {
+      let c = newCode();
+      while (await db.get(`rooms/${c}/meta`)) c = newCode();
+      const tid = 't' + rid(5), key = rid(10), team = String(f.get('team')).trim().slice(0, 24), league = String(f.get('league')).trim().slice(0, 30);
+      await db.update('', {
+        [`rooms/${c}/meta`]: { name: league, hostTid: tid, created: db.now(), settings },
+        [`rooms/${c}/teams/${tid}`]: { name: team, color: COLORS[0], emoji: EMOJIS[0], joined: db.now() },
+        [`rooms/${c}/secret/${tid}`]: key,
+        [`rooms/${c}/members/${db.uid}`]: { t: tid, k: key },
+      });
+      saveMine(c, tid, key, team, league);
+      location.hash = `#/r/${c}`;
+    } catch (err) { toast(writeError(err)); }
   };
 }
 
@@ -257,46 +264,137 @@ function saveMine(c, tid, key, name, league) {
 async function joinRoom(c, teamName) {
   if (!teamName) return toast('Type a team name');
   if (!/^[A-Z0-9]{5}$/.test(c)) return toast('League codes are 5 letters or numbers');
-  const r = await db.get(`rooms/${c}`);
-  if (!r?.meta) return toast('No league with that code');
-  if (myRooms()[c] && r.teams?.[myRooms()[c].tid]) { location.hash = `#/r/${c}`; return; }
-  if (r.state?.phase && r.state.phase !== 'lobby') return toast('This auction has already started');
+  const [meta, teamsNow, ph, mem] = await Promise.all([db.get(`rooms/${c}/meta`), db.get(`rooms/${c}/teams`), db.get(`rooms/${c}/state/phase`), db.get(`rooms/${c}/members/${db.uid}`)]).catch(() => []);
+  if (!meta) return toast('No league with that code');
+  const r = { meta, teams: teamsNow || {}, removed: await db.get(`rooms/${c}/removed`).catch(() => null) };
+  if (mem?.t && r.teams[mem.t]) { location.hash = `#/r/${c}`; return; }
+  if (ph && ph !== 'lobby') return toast('This auction has already started. Ask your team for its login link.');
   const teams = Object.values(r.teams || {});
   if (teams.some((t) => t.name.toLowerCase() === teamName.toLowerCase())) return toast('That team name is taken');
   const pool = poolIds(r).length;
   if ((teams.length + 1) * r.meta.settings.squadSize > pool)
     return toast(`League is full: ${pool} players fit ${Math.floor(pool / r.meta.settings.squadSize)} teams of ${r.meta.settings.squadSize}`);
   const tid = 't' + rid(5), key = rid(10);
-  await db.set(`rooms/${c}/teams/${tid}`, { name: teamName, key, color: COLORS[teams.length % COLORS.length], emoji: EMOJIS[teams.length % EMOJIS.length], joined: db.now() });
+  teamName = teamName.slice(0, 24);
+  try {
+    await db.update('', {
+      [`rooms/${c}/teams/${tid}`]: { name: teamName, color: COLORS[teams.length % COLORS.length], emoji: EMOJIS[teams.length % EMOJIS.length], joined: db.now() },
+      [`rooms/${c}/secret/${tid}`]: key,
+      [`rooms/${c}/members/${db.uid}`]: { t: tid, k: key },
+    });
+  } catch (err) { return toast(writeError(err)); }
   saveMine(c, tid, key, teamName, r.meta.name);
   location.hash = `#/r/${c}`;
 }
 
 // ---------- room ----------
+// Firebase's own message is technical; say what it means.
+function writeError(err) {
+  const m = String(err?.message || err || '');
+  if (/permission/i.test(m)) return 'That change was not allowed. The page may be out of date, so try again.';
+  return m || 'Something went wrong, try again';
+}
+
+function closeRoom() {
+  for (const off of roomSubs) try { off(); } catch { /* gone */ }
+  for (const off of Object.values(predSubs)) try { off(); } catch { /* gone */ }
+  if (secretSub) try { secretSub(); } catch { /* gone */ }
+  roomSubs = []; predSubs = {}; secretSub = null; secretFor = null; parts = {}; loaded = new Set();
+}
+
+const ROOM_PARTS = ['meta', 'teams', 'state', 'chat', 'caps', 'removed', 'fixtures'];
 function openRoom(c, key) {
-  if (code !== c) {
-    if (unsub) unsub();
-    code = c; room = null; tab = 'auction'; ui = {};
-    $app.innerHTML = '<p class="muted center">Opening league…</p>';
-    unsub = db.subscribe(`rooms/${c}`, (val) => {
-      const before = room?.state, had = !!room;
-      room = val;
-      if (before) events(before, room?.state);
-      if (had && room) chatEvents(prevChat, room.chat);
-      prevChat = room?.chat;
-      if (key && room?.teams) {
-        const hit = Object.entries(room.teams).find(([, t]) => t.key === key);
-        if (hit) { saveMine(c, hit[0], key, hit[1].name, room.meta?.name); toast(`Signed in as ${hit[1].name}`); }
-        key = null; history.replaceState(null, '', `#/r/${c}`);
-      }
-      render();
-    });
+  if (code === c) { if (key) claim(c, key); return; }
+  closeRoom();
+  code = c; room = null; tab = 'auction'; ui = {};
+  $app.innerHTML = '<p class="muted center">Opening league…</p>';
+  for (const k of ROOM_PARTS) {
+    roomSubs.push(db.subscribe(`rooms/${c}/${k}`, (v) => { if (code === c) gotPart(k, v); }, () => { if (code === c) gotPart(k, null); }));
   }
+  roomSubs.push(db.subscribe(`rooms/${c}/members/${db.uid}`, (v) => { if (code === c) gotPart('member', v); }, () => { if (code === c) gotPart('member', null); }));
+  if (key) claim(c, key);
+}
+
+// A team's login link: #/r/CODE?key=TEAMID.SECRET. The database checks the secret.
+async function claim(c, key) {
+  history.replaceState(null, '', `#/r/${c}`);
+  const [tid, k] = String(key).split('.');
+  if (!TID_RE.test(tid || '') || !/^[a-z0-9]{10}$/.test(k || '')) return toast('That login link is old or broken. Ask for a new one.');
+  try {
+    // On the real database the rules check the key; the demo has no rules, so check it here.
+    if (db.mode === 'local' && (await db.get(`rooms/${c}/secret/${tid}`)) !== k) throw new Error('bad key');
+    await db.set(`rooms/${c}/members/${db.uid}`, { t: tid, k });
+    const t = await db.get(`rooms/${c}/teams/${tid}`), meta = await db.get(`rooms/${c}/meta`);
+    saveMine(c, tid, k, t?.name || '', meta?.name || c);
+    toast(`Signed in as ${t?.name || 'your team'}`);
+  } catch { toast('That login link didn\'t work. Ask for a new one.'); }
+}
+
+function gotPart(k, v) {
+  const before = parts.state, chatBefore = parts.chat;
+  parts[k] = v; loaded.add(k);
+  if (k === 'member') {
+    const t = v?.t || null;
+    if (t !== secretFor) {
+      if (secretSub) try { secretSub(); } catch { /* gone */ }
+      secretSub = null; secretFor = t; parts.secret = null; parts.mine = null;
+      if (t) {
+        const c = code, subs = [
+          db.subscribe(`rooms/${c}/secret/${t}`, (x) => { if (code === c) { parts.secret = x; rebuild(); } }, () => {}),
+          db.subscribe(`rooms/${c}/predsMine/${t}`, (x) => { if (code === c) { parts.mine = x; rebuild(); } }, () => {}),
+        ];
+        secretSub = () => subs.forEach((off) => off());
+      }
+    }
+    // This device was in the league before but its sign-in was reset: use the saved key.
+    const saved = myRooms()[code];
+    if (!v && saved?.tid && saved?.key && !gotPart.tried?.[code]) { (gotPart.tried ||= {})[code] = 1; claim(code, `${saved.tid}.${saved.key}`); }
+  }
+  if (k === 'fixtures') watchPicks();
+  if (!ROOM_PARTS.every((p) => loaded.has(p)) || !loaded.has('member')) return;
+  const had = !!room;
+  rebuild();
+  if (had && k === 'state' && before) events(before, parts.state);
+  if (had && k === 'chat') chatEvents(chatBefore, parts.chat);
+  if (k === 'fixtures' || k === 'member') syncFixtures();
+}
+
+// Other teams' picks can only be read from the day after the match.
+function watchPicks() {
+  const now = db.now(), c = code;
+  for (const [fid, f] of Object.entries(parts.fixtures || {})) {
+    if (predSubs[fid] || !(now >= f?.rev)) continue;
+    predSubs[fid] = db.subscribe(`rooms/${c}/preds/${fid}`, (x) => { if (code === c) { (parts.preds ||= {})[fid] = x; rebuild(); } }, () => {});
+  }
+}
+
+// Teams and other values other people wrote: only allow what the app itself writes.
+function cleanTeams(teams) {
+  const out = {};
+  for (const [tid, t] of Object.entries(teams || {})) {
+    if (!TID_RE.test(tid) || !t || typeof t !== 'object') continue;
+    out[tid] = { name: String(t.name ?? '?').slice(0, 24), color: safeColor(t.color), emoji: safeEmoji(t.emoji), joined: Number(t.joined) || 0 };
+  }
+  return out;
+}
+
+function rebuild() {
+  if (!ROOM_PARTS.every((p) => loaded.has(p)) || !loaded.has('member')) return;
+  if (!parts.meta) { room = null; render(); return; }
+  const preds = {};
+  for (const [fid, x] of Object.entries(parts.preds || {})) if (x) preds[fid] = { ...x };
+  const t = parts.member?.t;
+  if (t) for (const [fid, x] of Object.entries(parts.mine || {})) (preds[fid] ||= {})[t] = x;
+  room = {
+    meta: parts.meta, teams: cleanTeams(parts.teams), state: parts.state, chat: parts.chat, caps: parts.caps,
+    removed: parts.removed, fixtures: parts.fixtures, preds, member: parts.member, secret: parts.secret,
+  };
+  render();
 }
 
 const S = () => E.withDefaults(room?.meta?.settings);
 const teamIds = () => Object.keys(room?.teams || {}).sort((a, b) => (room.teams[a].joined || 0) - (room.teams[b].joined || 0));
-const myTid = () => (me() && room?.teams?.[me().tid] ? me().tid : null);
+const myTid = () => { const t = room?.member?.t; return t && room?.teams?.[t] ? t : null; };
 const isHost = () => myTid() && room.meta.hostTid === myTid();
 const state = () => room?.state || null;
 const phase = () => state()?.phase || 'lobby';
@@ -304,7 +402,7 @@ function poolIds(r = room) { return PLAYERS.filter((p) => !r?.removed?.[p.id]).m
 const teamName = (tid) => esc(room?.teams?.[tid]?.name || '?');
 const dot = (tid) => {
   const t = room?.teams?.[tid];
-  return t?.emoji ? `<i class="badge" style="background:${t.color || '#888'}">${t.emoji}</i>` : `<i class="dot" style="background:${t?.color || '#888'}"></i>`;
+  return t?.emoji ? `<i class="badge" style="background:${safeColor(t.color)}">${esc(safeEmoji(t.emoji))}</i>` : `<i class="dot" style="background:${safeColor(t?.color)}"></i>`;
 };
 
 // Sounds, vibration and the SOLD banner when the shared state changes.
@@ -579,12 +677,20 @@ async function sendChat(text) {
   const m = String(text || '').trim().slice(0, 300);
   if (!m) return;
   if (!myTid()) return toast('Join the league to chat');
-  const k = db.now() + '-' + rid(4);
-  await db.set(`rooms/${code}/chat/${k}`, { t: myTid(), m, at: db.now() });
+  try { await post(m); } catch (err) { return toast(/permission/i.test(String(err?.message)) ? 'Slow down a little' : writeError(err)); }
   const el = document.getElementById('chatin'); if (el) el.value = '';
-  // Keep the chat small: drop the oldest messages past 300.
+  // Keep the chat small: the host's phone drops the oldest messages past 300.
   const all = chatMsgs();
-  if (all.length > 300) for (const old of all.slice(0, all.length - 250)) db.set(`rooms/${code}/chat/${old.k}`, null);
+  if (isHost() && all.length > 300) db.update('', Object.fromEntries(all.slice(0, all.length - 250).map((o) => [`rooms/${code}/chat/${o.k}`, null]))).catch(() => {});
+}
+// A chat line from this team, stamped with the server's clock.
+function post(m) {
+  const t = myTid();
+  if (!t) return Promise.resolve();
+  return db.update('', {
+    [`rooms/${code}/chat/${db.now()}-${rid(4)}`]: { t, m: String(m).slice(0, 300), at: db.ts() },
+    [`rooms/${code}/lastChat/${t}`]: db.ts(),
+  });
 }
 function chatBox(limit, id = 'chatlist') {
   const msgs = chatMsgs().slice(-limit), mine = myTid();
@@ -704,7 +810,7 @@ function matchTitle(id) {
 // Fixtures from data/fixtures.json plus matches the host added in this league.
 function allFixtures() {
   const out = { ...FIXTURES };
-  for (const [id, f] of Object.entries(room?.fixtures || {})) if (f?.date && f.a && f.b) out[id] = { ...f, id, mine: true };
+  for (const [id, f] of Object.entries(room?.fixtures || {})) if (f?.date && f.a && f.b) out[id] = { ...f, id, mine: !FIXTURES[id] };
   return out;
 }
 function openPicks() {
@@ -968,7 +1074,8 @@ function bindActions() {
     const id = `${date}-${a}-${b}`.replace(/[^A-Za-z0-9-]/g, '');
     if (Object.values(allFixtures()).some((x) => x.date === date && [x.a, x.b].sort().join() === [a, b].sort().join())) return toast('That match is already in');
     if (fixtureStart({ date, time }) <= db.now()) return toast('That match has already started');
-    try { await db.set(`rooms/${code}/fixtures/${id}`, { date, time, a, b }); toast('Match added'); } catch (err) { toast(err.message); }
+    const start = fixtureStart({ date, time });
+    try { await db.set(`rooms/${code}/fixtures/${id}`, { date, time, a, b, start, rev: revealAt({ date }) }); toast('Match added'); } catch (err) { toast(writeError(err)); }
   };
   const pf = document.getElementById('pf');
   if (pf) pf.onchange = () => { ui.f = pf.value; render(); };
@@ -978,24 +1085,55 @@ function bindActions() {
 const canReopen = (st) => !!Object.keys(st?.unsold || {}).length && !st?.moves && !st?.injuries && !st?.trades && !(POINTS.matches || []).length;
 
 const tx = (fn) => db.transaction(`rooms/${code}/state`, fn);
+// A change to the auction state. The host's phone may rewrite the whole state; anyone else
+// writes only the entries that change, and the database rules check each one.
+async function change(fn) {
+  if (isHost()) return tx(fn);
+  const before = state();
+  if (!before) return { committed: false };
+  const after = fn(structuredClone(before));
+  if (after === undefined) return { committed: false };
+  try { await db.apply(`rooms/${code}/state`, before, after); return { committed: true, value: after }; }
+  catch (err) { return { committed: false, error: err }; }
+}
+// A bid only touches the player on the block, and names that player, so a bid that arrives
+// after the lot closed can't land on the next one.
+async function placeBid(amt) {
+  const s = S(), pid = state()?.cur?.pid, me = myTid();
+  const why = E.bidBlocker(state(), s, me, amt, BY_ID, db.now());
+  if (why) { toast(why); return false; }
+  let r;
+  try { r = await db.transaction(`rooms/${code}/state/cur`, (c) => (c == null ? c : E.bidCur(c, s, me, amt, db.now(), pid))); }
+  catch { r = { committed: false }; }
+  if (!r.committed) toast((state()?.cur?.pid !== pid ? 'Too late, that player has gone' : E.bidBlocker(state(), s, me, amt, BY_ID, db.now())) || 'Someone bid first, try again');
+  return r.committed;
+}
+// The host's phone copies the official IPL fixtures into the league, so picks can be checked
+// against a start time the database knows.
+let syncing = false;
+async function syncFixtures() {
+  if (syncing || !isHost() || !room) return;
+  const now = db.now(), have = room.fixtures || {}, add = {};
+  for (const [id, f] of Object.entries(FIXTURES)) {
+    if (have[id] || !/^[A-Za-z0-9_-]{1,40}$/.test(id) || !/^[A-Z]{2,5}$/.test(f.a) || !/^[A-Z]{2,5}$/.test(f.b)) continue;
+    const start = fixtureStart(f);
+    if (!(start > now + 60000)) continue;
+    add[`rooms/${code}/fixtures/${id}`] = { date: f.date, time: f.time || '19:30', a: f.a, b: f.b, start, rev: revealAt(f) };
+  }
+  if (!Object.keys(add).length) return;
+  syncing = true;
+  try { await db.update('', add); } catch { /* try next time */ } finally { syncing = false; }
+}
 
 async function act(a, d) {
   const s = S(), ids = teamIds(), now = db.now(), cur = state()?.cur;
   switch (a) {
-    case 'bid': {
-      const amt = Number(d.amt);
-      const r = await tx((st) => E.applyBid(st, s, myTid(), amt, BY_ID, db.now()));
-      if (!r.committed) toast(E.bidBlocker(state(), s, myTid(), amt, BY_ID, db.now()) || 'Someone bid first, try again');
-      break;
-    }
+    case 'bid': await placeBid(Number(d.amt)); break;
     case 'cbid': {
       const el = document.getElementById('cbid'), cr = Number(el?.value);
       if (!cr) return toast('Type an amount in crore, like 2.5');
       const amt = Math.round((cr * 100) / 5) * 5;
-      const why = E.bidBlocker(state(), s, myTid(), amt, BY_ID, db.now());
-      if (why) return toast(why);
-      const r = await tx((st) => E.applyBid(st, s, myTid(), amt, BY_ID, db.now()));
-      if (r.committed) { el.value = ''; } else toast(E.bidBlocker(state(), s, myTid(), amt, BY_ID, db.now()) || 'Someone bid first, try again');
+      if (await placeBid(amt)) el.value = '';
       break;
     }
     case 'start': {
@@ -1012,7 +1150,7 @@ async function act(a, d) {
     case 'lb': ui.lb = d.m; render(); break;
     case 'more': ui.more = !ui.more; render(); break;
     case 'pinfo': ui.openP = ui.openP === d.pid ? null : d.pid; render(); break;
-    case 'kick': if (phase() === 'lobby' && confirm(`Remove ${room.teams[d.t]?.name} from the league?`)) await db.set(`rooms/${code}/teams/${d.t}`, null); break;
+    case 'kick': if (phase() === 'lobby' && confirm(`Remove ${room.teams[d.t]?.name} from the league?`)) await db.update('', { [`rooms/${code}/teams/${d.t}`]: null, [`rooms/${code}/secret/${d.t}`]: null }); break;
     case 'sharesquad': {
       const st = state(), t = d.t, pids = E.squadOf(st, t).sort((a, b) => ROLE_ORDER.indexOf(BY_ID[a]?.role) - ROLE_ORDER.indexOf(BY_ID[b]?.role) || st.sold[b].p - st.sold[a].p);
       const cap = capsFor(room.caps?.[t], '9999-12-31');
@@ -1024,8 +1162,8 @@ async function act(a, d) {
     case 'chat': await sendChat(document.getElementById('chatin')?.value); break;
     case 'react': await sendChat(d.e); break;
     case 'sound': store.set('ipl-sound', !soundOn()); if (soundOn()) sfx.bid(); render(); break;
-    case 'color': await db.set(`rooms/${code}/teams/${myTid()}/color`, d.c); break;
-    case 'emoji': await db.set(`rooms/${code}/teams/${myTid()}/emoji`, d.e); break;
+    case 'color': if (COLOR_RE.test(d.c || '')) await db.set(`rooms/${code}/teams/${myTid()}/color`, d.c); break;
+    case 'emoji': if (EMOJIS.includes(d.e)) await db.set(`rooms/${code}/teams/${myTid()}/emoji`, d.e); break;
     case 'pause': await tx((st) => E.togglePause(st, db.now())); break;
     case 'closenow': if (cur) await tx((st) => E.hostCloseNow(st, s, ids, db.now(), cur.pid)); break;
     case 'undo': if (confirm('Undo the last sale? That player goes back up for bidding.')) await tx((st) => E.undoLastSale(st, s, db.now())); break;
@@ -1038,7 +1176,7 @@ async function act(a, d) {
       break;
     }
     case 'vunsold': if (cur) await tx((st) => E.hostSell(st, s, ids, null, 0, BY_ID, db.now(), cur.pid)); break;
-    case 'nom': await tx((st) => E.toggleNomination(st, d.pid, myTid())); break;
+    case 'nom': await change((st) => E.toggleNomination(st, d.pid, myTid())); break;
     case 'reauction': {
       const st = state();
       const pids = Object.keys(st.noms || {});
@@ -1065,22 +1203,22 @@ async function act(a, d) {
     case 'tracc': {
       let why = null;
       const fromName = room.teams[state()?.trades?.[d.id]?.from]?.name || 'a team';
-      const r = await tx((st) => {
+      const r = await change((st) => {
         const tr = st?.trades?.[d.id];
         if (!tr || tr.status !== 'open' || tr.to !== myTid()) return undefined;
         const full = { ...tr, give: tr.give || [], get: tr.get || [] };
         why = E.tradeBlocker(st, s, full, BY_ID, teamNames());
         if (why) return undefined;
-        const next = E.applyTrade(st, full, db.now());
+        const next = E.applyTrade(st, full, db.now(), d.id);
         next.trades[d.id] = { ...tr, status: 'done', doneAt: db.now() };
         return next;
       });
       toast(r.committed ? 'Trade done. The players have moved.' : why || 'This offer is no longer open');
-      if (r.committed) await db.set(`rooms/${code}/chat/${now}-tr`, { t: myTid(), m: `Trade done with ${fromName} 🤝`, at: now });
+      if (r.committed) await post(`Trade done with ${fromName} 🤝`).catch(() => {});
       break;
     }
     case 'trdec': case 'trcan': {
-      await tx((st) => {
+      await change((st) => {
         const tr = st?.trades?.[d.id];
         if (!tr || tr.status !== 'open' || (a === 'trdec' ? tr.to : tr.from) !== myTid()) return undefined;
         st.trades[d.id] = { ...tr, status: a === 'trdec' ? 'declined' : 'cancelled', doneAt: db.now() };
@@ -1091,7 +1229,7 @@ async function act(a, d) {
     case 'savecap': {
       const c = document.getElementById('capc').value || null, vc = document.getElementById('capvc').value || null;
       if (c && c === vc) return toast('Captain and vice-captain must be different players');
-      await db.set(`rooms/${code}/caps/${myTid()}/${now}`, { c, vc });
+      await db.set(`rooms/${code}/caps/${myTid()}/${now}-${rid(3)}`, { ...(c ? { c } : {}), ...(vc ? { vc } : {}), at: db.ts() });
       toast('Saved. It counts from tomorrow\'s matches.');
       break;
     }
@@ -1107,7 +1245,7 @@ async function act(a, d) {
       const note = (document.getElementById('injnote')?.value || '').trim().slice(0, 80);
       await db.set(`rooms/${code}/state/injuries/${now}-${rid(4)}`, { tid, out, in: inn, note, at: now, status: 'open' });
       ui.injOut = ''; ui.injIn = ''; ui.injOpen = false;
-      await db.set(`rooms/${code}/chat/${now}-inj`, { t: tid, m: `Asked to swap injured ${BY_ID[out]?.name} for ${BY_ID[inn]?.name} 🩹`, at: now });
+      await post(`Asked to swap injured ${BY_ID[out]?.name} for ${BY_ID[inn]?.name} 🩹`).catch(() => {});
       toast('Sent to the host');
       break;
     }
@@ -1130,7 +1268,7 @@ async function act(a, d) {
         return next;
       });
       if (!res.committed) { toast(why || 'Could not approve'); break; }
-      await db.set(`rooms/${code}/chat/${now}-injok`, { t: myTid(), m: `Approved: ${room.teams[r0.tid]?.name} swap ${BY_ID[r0.out]?.name} for ${BY_ID[r0.in]?.name} at ${fmt(price)} ✅`, at: now });
+      await post(`Approved: ${room.teams[r0.tid]?.name} swap ${BY_ID[r0.out]?.name} for ${BY_ID[r0.in]?.name} at ${fmt(price)} ✅`).catch(() => {});
       break;
     }
     case 'injdec': case 'injcan': {
@@ -1143,18 +1281,26 @@ async function act(a, d) {
       const f = allFixtures()[d.f];
       if (!f || !myTid()) break;
       if (db.now() >= fixtureStart(f)) { toast('This match has started, picks are locked'); render(); break; }
-      await db.set(`rooms/${code}/preds/${d.f}/${myTid()}`, { w: d.w, at: db.now() });
+      if (!room.fixtures?.[d.f]) { toast('Picks for this match open once the host opens the app'); break; }
+      if (d.w !== f.a && d.w !== f.b) break;
+      const pick = { w: d.w, at: db.ts() };
+      try { await db.update('', { [`rooms/${code}/preds/${d.f}/${myTid()}`]: pick, [`rooms/${code}/predsMine/${myTid()}/${d.f}`]: pick }); }
+      catch { toast('This match has started, picks are locked'); }
       break;
     }
-    case 'fxdel': if (isHost() && confirm('Remove this match and its picks?')) { await db.set(`rooms/${code}/fixtures/${d.f}`, null); await db.set(`rooms/${code}/preds/${d.f}`, null); } break;
+    case 'fxdel': if (isHost() && confirm('Remove this match and its picks?')) {
+      await db.update('', { [`rooms/${code}/preds/${d.f}`]: null, ...Object.fromEntries(teamIds().map((t) => [`rooms/${code}/predsMine/${t}/${d.f}`, null])) }).catch(() => {});
+      await db.set(`rooms/${code}/fixtures/${d.f}`, null);
+    } break;
     case 'demoteam': {
       if (db.mode !== 'local' || !isHost() || phase() !== 'lobby') break;
       const n = teamIds().length, names = ['Rohan XI', 'Kabir Kings', 'Ishaan Strikers', 'Vihaan Warriors', 'Arjun Royals', 'Dev Chargers'];
       const name = names.find((x) => !Object.values(room.teams).some((t) => t.name === x)) || `Practice ${n + 1}`;
-      await db.set(`rooms/${code}/teams/t${rid(5)}`, { name, key: rid(10), color: COLORS[n % COLORS.length], emoji: EMOJIS[n % EMOJIS.length], joined: db.now() });
+      const t = `t${rid(5)}`;
+      await db.update('', { [`rooms/${code}/teams/${t}`]: { name, color: COLORS[n % COLORS.length], emoji: EMOJIS[n % EMOJIS.length], joined: db.now() }, [`rooms/${code}/secret/${t}`]: rid(10) });
       break;
     }
-    case 'mylink': await copy(`${location.origin}${location.pathname}#/r/${code}?key=${me().key}`); break;
+    case 'mylink': if (room.secret) await copy(`${location.origin}${location.pathname}#/r/${code}?key=${myTid()}.${room.secret}`); break;
   }
 }
 
@@ -1189,10 +1335,13 @@ function tick() {
   // Refresh bid buttons once the time runs out, so they turn off.
   if (!cur.paused && now > cur.endsAt && document.querySelector('.bid:not([disabled])')) render();
   // Any open phone closes the lot shortly after time is up; the transaction makes sure it happens once.
-  if (S().mode === 'app' && !cur.paused && now > cur.endsAt + 400 && resolving !== cur.pid + cur.endsAt) {
+  // Only league members' phones close lots, and the database only accepts it after the end time.
+  if (S().mode === 'app' && myTid() && !cur.paused && now > cur.endsAt + 400 && resolving !== cur.pid + cur.endsAt && now > (tick.retryAt || 0)) {
     resolving = cur.pid + cur.endsAt;
     const ids = teamIds(), s = S();
-    tx((x) => E.resolveCurrent(x, s, ids, db.now(), cur.pid)).catch(() => { resolving = null; });
+    change((x) => E.resolveCurrent(x, s, ids, db.now(), cur.pid))
+      .then((r) => { if (!r.committed) { resolving = null; tick.retryAt = db.now() + 1500; } })
+      .catch(() => { resolving = null; tick.retryAt = db.now() + 1500; });
   }
 }
 

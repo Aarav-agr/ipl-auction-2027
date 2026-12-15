@@ -11,11 +11,13 @@ export function istDate(ms) {
 
 // Captain and vice-captain in force for a match on `matchDate`.
 // A change made on day D counts from matches after day D, so nobody can switch
-// captain after seeing how a match went.
+// captain after seeing how a match went. The day comes from `at`, which the database
+// stamps with the server's clock (the entry's key is only a fallback for old entries).
 export function capsFor(capHistory, matchDate) {
   let best = null;
   for (const [ts, cap] of Object.entries(capHistory || {})) {
-    const t = Number(ts);
+    const t = Number(cap?.at ?? ts);
+    if (!Number.isFinite(t)) continue;
     if (istDate(t) < matchDate && (!best || t > best.t)) best = { t, c: cap.c || null, vc: cap.vc || null };
   }
   return best ? { c: best.c, vc: best.vc } : { c: null, vc: null };
@@ -83,15 +85,25 @@ export function leaderboard({ teams, sold, caps, points, bestN = 0, cX = CAPTAIN
 // ---------- match predictions ----------
 // Start time of a fixture { date: 'YYYY-MM-DD', time: 'HH:MM' } in IST, as ms.
 export function fixtureStart(f) {
+  if (Number.isFinite(f.start)) return f.start;
   return Date.parse(`${f.date}T${f.time || '19:30'}:00+05:30`);
+}
+// IST date of the match (from its start time when the league stored one).
+export function fixtureDate(f) {
+  return Number.isFinite(f.start) ? istDate(f.start) : f.date;
+}
+// When picks and results show: midnight IST after the match day.
+export function revealAt(f) {
+  return Date.parse(`${fixtureDate(f)}T00:00:00+05:30`) + 86400000;
 }
 // Picks and results stay hidden until the IST day after the match.
 export function revealed(f, now) {
-  return istDate(now) > f.date;
+  return now >= (Number.isFinite(f.rev) ? f.rev : revealAt(f));
 }
 // The scored match for a fixture: same date, same two teams.
 export function resultFor(f, points) {
-  return (points?.matches || []).find((m) => m.date === f.date && m.teams?.length === 2 && m.teams.includes(f.a) && m.teams.includes(f.b)) || null;
+  const d = fixtureDate(f);
+  return (points?.matches || []).find((m) => m.date === d && m.teams?.length === 2 && m.teams.includes(f.a) && m.teams.includes(f.b)) || null;
 }
 // Bonus per team from right picks, counting only fixtures already revealed.
 export function predictionBonus({ fixtures, preds, points, pts, now }) {

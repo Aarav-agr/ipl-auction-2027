@@ -6,8 +6,13 @@
 //   round, queue: [playerId], idx,
 //   cur: { pid, base, bid, bidder, endsAt, paused, left },   // player on the block
 //   sold: { pid: { t: teamId, p: priceLakh, at: ms, r: round } },
-//   unsold: { pid: 1 }, noms: { pid: { teamId: 1 } }, purse: { teamId: lakh }, seq
+//   unsold: { pid: 1 }, noms: { pid: { teamId: 1 } }, purse: { teamId: lakh }, seq,
+//   n: { teamId: squad size }, on: { teamId: overseas count }, full: teams with a full squad,
+//   nt: number of teams, os: { pid: 1 } overseas players in the pool
 // }
+// n, on, full, nt and os are kept so the database rules can check a bid or a closed lot
+// without counting (database rules can't count).
+export const TRADE_MAX = 5; // players per side in one trade (the database rules check up to 5)
 
 export const MIN_SLOT_RESERVE = 20; // lakh a team must keep for every empty squad slot
 export const REAUCTION_FLOOR = 20;
@@ -147,14 +152,21 @@ export function purseBlocker(state, settings, teamId, amount, pid, playersById) 
 }
 
 // Transaction body: place a bid. Returns the new state or undefined to cancel.
-export function applyBid(state, settings, teamId, amount, playersById, now) {
+// expectPid ties the bid to the player it was made for, so a bid that arrives late can't
+// land on the next player.
+export function applyBid(state, settings, teamId, amount, playersById, now, expectPid) {
   if (state === null) return null;
+  if (expectPid && state.cur?.pid !== expectPid) return undefined;
   if (bidBlocker(state, settings, teamId, amount, playersById, now)) return undefined;
-  const cur = state.cur;
-  return {
-    ...state,
-    cur: { ...cur, bid: amount, bidder: teamId, endsAt: Math.max(cur.endsAt, now + settings.timer * 1000) },
-  };
+  return { ...state, cur: bidCur(state.cur, settings, teamId, amount, now, state.cur.pid) };
+}
+
+// Transaction body on the player on the block only (what the app sends to the database).
+// The purse and squad checks were done before sending; the database rules check them again.
+export function bidCur(cur, settings, teamId, amount, now, expectPid) {
+  if (!cur || cur.pid !== expectPid || cur.paused || now > cur.endsAt || cur.bidder === teamId) return undefined;
+  if (amount < nextBid(cur, settings)) return undefined;
+  return { ...cur, bid: amount, bidder: teamId, endsAt: Math.max(cur.endsAt, now + settings.timer * 1000) };
 }
 
 function putUp(state, settings, now) {
@@ -182,10 +194,16 @@ export function allFull(state, settings, teamIds) {
 export function startRound(state, settings, pids, bases, teamIds, now, rand, playersById) {
   if (state === null) state = {};
   const purse = state.purse || Object.fromEntries(teamIds.map((t) => [t, settings.purse]));
+  const zero = () => Object.fromEntries(teamIds.map((t) => [t, 0]));
+  const n = { ...zero(), ...(state.n || {}) }, on = { ...zero(), ...(state.on || {}) };
+  if (!state.n) for (const s of Object.values(state.sold || {})) if (s.t in n) n[s.t]++;
+  const os = { ...(state.os || {}) };
+  for (const p of pids) if (playersById?.[p]?.overseas) os[p] = 1;
   const next = {
     ...state, phase: 'live', round: (state.round || 0) + 1, queue: orderQueue(pids, settings, bases, playersById, rand), idx: 0,
     bases, purse, unsold: state.phase === 'nominate' ? removeKeys(state.unsold, pids) : state.unsold || null,
-    noms: null, cur: null,
+    noms: null, cur: null, n, on, os: Object.keys(os).length ? os : null, nt: teamIds.length, seq: state.seq || 0,
+    full: teamIds.filter((t) => n[t] >= settings.squadSize).length,
   };
   return putUp(next, settings, now);
 }
@@ -213,6 +231,10 @@ function closeAndAdvance(state, settings, teamIds, now, teamId, price) {
     next.sold = { ...(state.sold || {}), [cur.pid]: { t: teamId, p: price, at: now, r: state.round || 1 } };
     next.purse = { ...state.purse, [teamId]: (state.purse?.[teamId] ?? settings.purse) - price };
     next.lastSold = [cur.pid, ...(state.lastSold || [])].slice(0, 4);
+    const n = (state.n?.[teamId] || 0) + 1;
+    next.n = { ...(state.n || {}), [teamId]: n };
+    if (state.os?.[cur.pid]) next.on = { ...(state.on || {}), [teamId]: (state.on?.[teamId] || 0) + 1 };
+    if (n === settings.squadSize) next.full = (state.full || 0) + 1;
   } else {
     next.unsold = { ...(state.unsold || {}), [cur.pid]: 1 };
   }
@@ -266,11 +288,15 @@ export function undoLastSale(state, settings, now) {
   if (at !== -1) queue.splice(at, 1);
   const insertAt = Math.min(at !== -1 && at < curIdx ? curIdx - 1 : curIdx, queue.length);
   queue.splice(insertAt, 0, last);
+  const n = Math.max(0, (state.n?.[sale.t] || 1) - 1);
   const next = {
     ...state, sold, queue, idx: insertAt, phase: 'live', cur: null,
     purse: { ...state.purse, [sale.t]: state.purse[sale.t] + sale.p },
     lastSold: (state.lastSold || []).slice(1),
+    n: { ...(state.n || {}), [sale.t]: n },
   };
+  if (state.os?.[last]) next.on = { ...(state.on || {}), [sale.t]: Math.max(0, (state.on?.[sale.t] || 1) - 1) };
+  if (n === settings.squadSize - 1 && state.full) next.full = state.full - 1;
   return putUp(next, settings, now);
 }
 
@@ -305,6 +331,7 @@ export function tradeBlocker(state, settings, trade, playersById, teamNames = {}
   if (!from || !to || from === to) return 'Pick another team to trade with';
   if (!give.length && !get.length) return 'Pick at least one player';
   if (!give.length || !get.length) return 'Each side has to give at least one player';
+  if (give.length > TRADE_MAX || get.length > TRADE_MAX) return `A trade can move at most ${TRADE_MAX} players each way`;
   for (const p of give) if (state.sold?.[p]?.t !== from) return `${playersById[p]?.name || p} is no longer in that squad`;
   for (const p of get) if (state.sold?.[p]?.t !== to) return `${playersById[p]?.name || p} is no longer in that squad`;
   for (const [t, out, inn] of [[from, give, get], [to, get, give]]) {
@@ -322,13 +349,15 @@ export function tradeBlocker(state, settings, trade, playersById, teamNames = {}
 }
 
 // Moves the players and logs each move, so points before the trade stay with the old team.
-export function applyTrade(state, trade, now) {
+// tradeId is stored on each moved player and log line, so the database rules can check the
+// move belongs to a trade the other team is accepting.
+export function applyTrade(state, trade, now, tradeId) {
   const next = structuredClone(state);
   next.moves ||= {};
   for (const [list, a, b] of [[trade.give, trade.from, trade.to], [trade.get, trade.to, trade.from]]) {
     for (const pid of list) {
-      next.sold[pid] = { ...next.sold[pid], t: b };
-      next.moves[`${now}-${pid}`] = { pid, from: a, to: b, at: now };
+      next.sold[pid] = { ...next.sold[pid], t: b, ...(tradeId ? { tr: tradeId } : {}) };
+      next.moves[`${now}-${pid}`] = { pid, from: a, to: b, at: now, ...(tradeId ? { tr: tradeId } : {}) };
     }
   }
   return next;

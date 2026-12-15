@@ -1,13 +1,490 @@
 {
-  "rules": {
-    ".read": false,
-    ".write": false,
-    "rooms": {
-      "$code": {
-        ".read": true,
-        ".write": true,
-        ".validate": "$code.matches(/^[A-Z0-9]{5}$/)"
+ "rules": {
+  ".read": false,
+  ".write": false,
+  "rooms": {
+   "$c": {
+    ".validate": "$c.matches(/^[A-Z0-9]{5}$/)",
+    "meta": {
+     ".read": "auth != null",
+     ".write": "(auth != null && !data.exists() && newData.child('hostTid').val() == newData.parent().child('members/'+auth.uid+'/t').val()) || ((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val())",
+     ".validate": "newData.hasChildren(['name', 'hostTid', 'settings'])",
+     "name": {
+      ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+     },
+     "hostTid": {
+      ".validate": "newData.val().matches(/^t[a-z0-9]{3,10}$/)"
+     },
+     "created": {
+      ".validate": "newData.isNumber()"
+     },
+     "settings": {
+      ".validate": "newData.hasChildren(['purse', 'squadSize', 'timer', 'overseasMax', 'mode', 'step'])",
+      "purse": {
+       ".validate": "newData.isNumber() && newData.val() >= 1000 && newData.val() <= 50000"
+      },
+      "squadSize": {
+       ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 40"
+      },
+      "timer": {
+       ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 60"
+      },
+      "overseasMax": {
+       ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 40"
+      },
+      "mode": {
+       ".validate": "newData.val() == 'app' || newData.val() == 'verbal'"
+      },
+      "step": {
+       ".validate": "newData.val() == 0 || newData.val() == 5 || newData.val() == 10 || newData.val() == 25 || newData.val() == 50"
+      },
+      "bestN": {
+       ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 40"
+      },
+      "topN": {
+       ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 40"
+      },
+      "order": {
+       ".validate": "newData.val().matches(/^(sets|random|marquee|role|team)$/)"
+      },
+      "cX": {
+       ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+      },
+      "vcX": {
+       ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+      },
+      "predPts": {
+       ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+      },
+      "minRole": {
+       "$r": {
+        ".validate": "$r.matches(/^(WK|BAT|AR|BOWL)$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 15"
+       }
+      },
+      "showNext": {
+       ".validate": "newData.isBoolean()"
+      },
+      "trades": {
+       ".validate": "newData.isBoolean()"
+      },
+      "injuries": {
+       ".validate": "newData.isBoolean()"
+      },
+      "injTopOnly": {
+       ".validate": "newData.isBoolean()"
+      },
+      "$other": {
+       ".validate": "false"
       }
+     },
+     "$other": {
+      ".validate": "false"
+     }
+    },
+    "teams": {
+     ".read": "auth != null",
+     "$tid": {
+      ".write": "((!root.child('rooms/'+$c).child('state').child('phase').exists() || root.child('rooms/'+$c).child('state').child('phase').val() == 'lobby') && !data.exists() && auth != null && (newData.parent().parent().child('members/'+auth.uid+'/t').val() == $tid || ((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val()))) || ((!root.child('rooms/'+$c).child('state').child('phase').exists() || root.child('rooms/'+$c).child('state').child('phase').val() == 'lobby') && data.exists() && !newData.exists() && ((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val()))",
+      ".validate": "$tid.matches(/^t[a-z0-9]{3,10}$/) && newData.hasChildren(['name', 'color', 'emoji', 'joined'])",
+      "name": {
+       ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+      },
+      "color": {
+       ".write": "root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == $tid",
+       ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"
+      },
+      "emoji": {
+       ".write": "root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == $tid",
+       ".validate": "newData.isString() && newData.val().length <= 8 && newData.val().matches(/^[^<>\"'&;:=(){}\\\\/`]+$/)"
+      },
+      "joined": {
+       ".validate": "newData.isNumber()"
+      },
+      "$other": {
+       ".validate": "false"
+      }
+     }
+    },
+    "secret": {
+     "$tid": {
+      ".read": "root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == $tid || ((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val())",
+      ".write": "(!data.exists() && newData.parent().parent().child('teams').child($tid).exists() && !root.child('rooms/'+$c).child('teams').child($tid).exists() && (newData.parent().parent().child('members/'+auth.uid+'/t').val() == $tid || ((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val()))) || (((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val()) && !newData.exists())",
+      ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{10}$/)"
+     }
+    },
+    "members": {
+     "$uid": {
+      ".read": "auth != null && auth.uid == $uid",
+      ".write": "auth != null && auth.uid == $uid",
+      ".validate": "newData.hasChildren(['t', 'k']) && newData.parent().parent().child('teams').child(newData.child('t').val()).exists() && newData.parent().parent().child('secret').child(newData.child('t').val()).val() == newData.child('k').val()",
+      "t": {
+       ".validate": "newData.val().matches(/^t[a-z0-9]{3,10}$/)"
+      },
+      "k": {
+       ".validate": "newData.isString()"
+      },
+      "$other": {
+       ".validate": "false"
+      }
+     }
+    },
+    "state": {
+     ".read": "auth != null",
+     ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val())",
+     "phase": {
+      ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('state').child('phase').val() == 'live' && root.child('rooms/'+$c).child('state').child('cur').child('pid').exists() && root.child('rooms/'+$c).child('state').child('cur').child('paused').val() != true && now > root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() && root.child('rooms/'+$c).child('meta/settings').child('mode').val() == 'app' && newData.parent().child('cur/pid').val() != root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().child('idx').val() == root.child('rooms/'+$c).child('state').child('idx').val() + 1 && newData.parent().child('seq').val() == root.child('rooms/'+$c).child('state').child('seq').val() + 1 && ((root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('t').val() == root.child('rooms/'+$c).child('state').child('cur').child('bidder').val() && newData.parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('p').val() == root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() - root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1 && ((root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1)     || (!root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val())) && ((newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() + 1)     || (newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() != root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val())) && newData.parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && !newData.parent().child('lastSold/4').exists()) || (!root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().child('unsold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).val() == 1 && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() && newData.parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && newData.parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/3').val()))) && ((newData.val() == 'nominate' && !root.child('rooms/'+$c).child('state').child('queue').child((root.child('rooms/'+$c).child('state').child('idx').val() + 1) + '').exists()) || (newData.val() == 'done' && (!root.child('rooms/'+$c).child('state').child('queue').child((root.child('rooms/'+$c).child('state').child('idx').val() + 1) + '').exists() || newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('nt').val())))",
+      ".validate": "newData.val().matches(/^(lobby|live|nominate|done)$/)"
+     },
+     "cur": {
+      ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('state').child('phase').val() == 'live' && root.child('rooms/'+$c).child('meta/settings').child('mode').val() == 'app' && root.child('rooms/'+$c).child('state').child('cur').child('pid').exists() && newData.child('pid').val() == root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.child('base').val() == root.child('rooms/'+$c).child('state').child('cur').child('base').val() && root.child('rooms/'+$c).child('state').child('cur').child('paused').val() != true && newData.child('paused').val() != true && newData.child('left').val() == root.child('rooms/'+$c).child('state').child('cur').child('left').val() && now <= root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() && newData.child('bidder').val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() && root.child('rooms/'+$c).child('state').child('cur').child('bidder').val() != root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() && ((!root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.child('bid').val() >= root.child('rooms/'+$c).child('state').child('cur').child('base').val()) || (root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && ((root.child('rooms/'+$c).child('meta/settings').child('step').val() > 0 && newData.child('bid').val() >= root.child('rooms/'+$c).child('state').child('cur').child('bid').val() + root.child('rooms/'+$c).child('meta/settings').child('step').val())   || (root.child('rooms/'+$c).child('meta/settings').child('step').val() == 0 && ((root.child('rooms/'+$c).child('state').child('cur').child('bid').val() < 100 && newData.child('bid').val() >= root.child('rooms/'+$c).child('state').child('cur').child('bid').val() + 5) || (root.child('rooms/'+$c).child('state').child('cur').child('bid').val() >= 100 && root.child('rooms/'+$c).child('state').child('cur').child('bid').val() < 200 && newData.child('bid').val() >= root.child('rooms/'+$c).child('state').child('cur').child('bid').val() + 10)   || (root.child('rooms/'+$c).child('state').child('cur').child('bid').val() >= 200 && root.child('rooms/'+$c).child('state').child('cur').child('bid').val() < 500 && newData.child('bid').val() >= root.child('rooms/'+$c).child('state').child('cur').child('bid').val() + 20) || (root.child('rooms/'+$c).child('state').child('cur').child('bid').val() >= 500 && newData.child('bid').val() >= root.child('rooms/'+$c).child('state').child('cur').child('bid').val() + 25)))))) && (root.child('rooms/'+$c).child('state').child('n').child(root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val()).val() < root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && (root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() - root.child('rooms/'+$c).child('state').child('n').child(root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val()).val() - 1) * 20 + newData.child('bid').val() <= root.child('rooms/'+$c).child('state').child('purse').child(root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val()).val()) && (!root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() || root.child('rooms/'+$c).child('meta/settings').child('overseasMax').val() == 0 || root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val()).val() < root.child('rooms/'+$c).child('meta/settings').child('overseasMax').val()) && (newData.child('endsAt').val() >= root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() && newData.child('endsAt').val() >= now + root.child('rooms/'+$c).child('meta/settings').child('timer').val() * 1000 - 2000 && (newData.child('endsAt').val() == root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() || newData.child('endsAt').val() <= now + root.child('rooms/'+$c).child('meta/settings').child('timer').val() * 1000 + 2000))) || (((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('state').child('phase').val() == 'live' && root.child('rooms/'+$c).child('state').child('cur').child('pid').exists() && root.child('rooms/'+$c).child('state').child('cur').child('paused').val() != true && now > root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() && root.child('rooms/'+$c).child('meta/settings').child('mode').val() == 'app' && newData.parent().child('cur/pid').val() != root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().child('idx').val() == root.child('rooms/'+$c).child('state').child('idx').val() + 1 && newData.parent().child('seq').val() == root.child('rooms/'+$c).child('state').child('seq').val() + 1 && ((root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('t').val() == root.child('rooms/'+$c).child('state').child('cur').child('bidder').val() && newData.parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('p').val() == root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() - root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1 && ((root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1)     || (!root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val())) && ((newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() + 1)     || (newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() != root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val())) && newData.parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && !newData.parent().child('lastSold/4').exists()) || (!root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().child('unsold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).val() == 1 && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() && newData.parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && newData.parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/3').val()))) && ((!newData.exists() && (newData.parent().child('phase').val() == 'nominate' || newData.parent().child('phase').val() == 'done')) || (newData.parent().child('phase').val() == 'live' && newData.child('pid').val() == newData.parent().child('queue').child(newData.parent().child('idx').val() + '').val()   && newData.child('bid').val() == 0 && !newData.child('bidder').exists() && !newData.child('left').exists()   && newData.child('base').val() == newData.parent().child('bases').child(newData.child('pid').val() + '').val()   && newData.child('paused').val() != true   && newData.child('endsAt').val() >= now + root.child('rooms/'+$c).child('meta/settings').child('timer').val() * 1000 && newData.child('endsAt').val() <= now + root.child('rooms/'+$c).child('meta/settings').child('timer').val() * 1000 + 6000)))",
+      ".validate": "newData.hasChildren(['pid', 'endsAt']) && newData.child('pid').val().matches(/^[a-z0-9_-]{1,40}$/)",
+      "pid": {
+       ".validate": "newData.isString()"
+      },
+      "base": {
+       ".validate": "newData.isNumber()"
+      },
+      "bid": {
+       ".validate": "newData.isNumber()"
+      },
+      "bidder": {
+       ".validate": "newData.val().matches(/^t[a-z0-9]{3,10}$/)"
+      },
+      "endsAt": {
+       ".validate": "newData.isNumber()"
+      },
+      "paused": {
+       ".validate": "newData.isBoolean()"
+      },
+      "left": {
+       ".validate": "newData.isNumber()"
+      },
+      "$other": {
+       ".validate": "false"
+      }
+     },
+     "idx": {
+      ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('state').child('phase').val() == 'live' && root.child('rooms/'+$c).child('state').child('cur').child('pid').exists() && root.child('rooms/'+$c).child('state').child('cur').child('paused').val() != true && now > root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() && root.child('rooms/'+$c).child('meta/settings').child('mode').val() == 'app' && newData.parent().child('cur/pid').val() != root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().child('idx').val() == root.child('rooms/'+$c).child('state').child('idx').val() + 1 && newData.parent().child('seq').val() == root.child('rooms/'+$c).child('state').child('seq').val() + 1 && ((root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('t').val() == root.child('rooms/'+$c).child('state').child('cur').child('bidder').val() && newData.parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('p').val() == root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() - root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1 && ((root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1)     || (!root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val())) && ((newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() + 1)     || (newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() != root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val())) && newData.parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && !newData.parent().child('lastSold/4').exists()) || (!root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().child('unsold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).val() == 1 && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() && newData.parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && newData.parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/3').val())))",
+      ".validate": "newData.isNumber()"
+     },
+     "seq": {
+      ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('state').child('phase').val() == 'live' && root.child('rooms/'+$c).child('state').child('cur').child('pid').exists() && root.child('rooms/'+$c).child('state').child('cur').child('paused').val() != true && now > root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() && root.child('rooms/'+$c).child('meta/settings').child('mode').val() == 'app' && newData.parent().child('cur/pid').val() != root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().child('idx').val() == root.child('rooms/'+$c).child('state').child('idx').val() + 1 && newData.parent().child('seq').val() == root.child('rooms/'+$c).child('state').child('seq').val() + 1 && ((root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('t').val() == root.child('rooms/'+$c).child('state').child('cur').child('bidder').val() && newData.parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('p').val() == root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() - root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1 && ((root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1)     || (!root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val())) && ((newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() + 1)     || (newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() != root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val())) && newData.parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && !newData.parent().child('lastSold/4').exists()) || (!root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().child('unsold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).val() == 1 && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() && newData.parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && newData.parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/3').val())))",
+      ".validate": "newData.isNumber()"
+     },
+     "full": {
+      ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('state').child('phase').val() == 'live' && root.child('rooms/'+$c).child('state').child('cur').child('pid').exists() && root.child('rooms/'+$c).child('state').child('cur').child('paused').val() != true && now > root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() && root.child('rooms/'+$c).child('meta/settings').child('mode').val() == 'app' && newData.parent().child('cur/pid').val() != root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().child('idx').val() == root.child('rooms/'+$c).child('state').child('idx').val() + 1 && newData.parent().child('seq').val() == root.child('rooms/'+$c).child('state').child('seq').val() + 1 && ((root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('t').val() == root.child('rooms/'+$c).child('state').child('cur').child('bidder').val() && newData.parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('p').val() == root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() - root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1 && ((root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1)     || (!root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val())) && ((newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() + 1)     || (newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() != root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val())) && newData.parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && !newData.parent().child('lastSold/4').exists()) || (!root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().child('unsold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).val() == 1 && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() && newData.parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && newData.parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/3').val())))",
+      ".validate": "newData.isNumber()"
+     },
+     "nt": {
+      ".validate": "newData.isNumber()"
+     },
+     "round": {
+      ".validate": "newData.isNumber()"
+     },
+     "lastSold": {
+      ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('state').child('phase').val() == 'live' && root.child('rooms/'+$c).child('state').child('cur').child('pid').exists() && root.child('rooms/'+$c).child('state').child('cur').child('paused').val() != true && now > root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() && root.child('rooms/'+$c).child('meta/settings').child('mode').val() == 'app' && newData.parent().child('cur/pid').val() != root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().child('idx').val() == root.child('rooms/'+$c).child('state').child('idx').val() + 1 && newData.parent().child('seq').val() == root.child('rooms/'+$c).child('state').child('seq').val() + 1 && ((root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('t').val() == root.child('rooms/'+$c).child('state').child('cur').child('bidder').val() && newData.parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('p').val() == root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() - root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1 && ((root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1)     || (!root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val())) && ((newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() + 1)     || (newData.parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() != root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val())) && newData.parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && !newData.parent().child('lastSold/4').exists()) || (!root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().child('unsold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).val() == 1 && newData.parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() && newData.parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && newData.parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/3').val())))",
+      "$i": {
+       ".validate": "$i.matches(/^[0-3]$/) && newData.val().matches(/^[a-z0-9_-]{1,40}$/)"
+      }
+     },
+     "queue": {
+      "$i": {
+       ".validate": "newData.val().matches(/^[a-z0-9_-]{1,40}$/)"
+      }
+     },
+     "bases": {
+      "$pid": {
+       ".validate": "$pid.matches(/^[a-z0-9_-]{1,40}$/) && newData.isNumber()"
+      }
+     },
+     "os": {
+      "$pid": {
+       ".validate": "$pid.matches(/^[a-z0-9_-]{1,40}$/) && newData.val() == 1"
+      }
+     },
+     "sold": {
+      "$pid": {
+       ".write": "(((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('state').child('phase').val() == 'live' && root.child('rooms/'+$c).child('state').child('cur').child('pid').exists() && root.child('rooms/'+$c).child('state').child('cur').child('paused').val() != true && now > root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() && root.child('rooms/'+$c).child('meta/settings').child('mode').val() == 'app' && newData.parent().parent().child('cur/pid').val() != root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().parent().child('idx').val() == root.child('rooms/'+$c).child('state').child('idx').val() + 1 && newData.parent().parent().child('seq').val() == root.child('rooms/'+$c).child('state').child('seq').val() + 1 && ((root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('t').val() == root.child('rooms/'+$c).child('state').child('cur').child('bidder').val() && newData.parent().parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('p').val() == root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().parent().child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() - root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1 && ((root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1)     || (!root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val())) && ((newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() + 1)     || (newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() != root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val())) && newData.parent().parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && !newData.parent().parent().child('lastSold/4').exists()) || (!root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().parent().child('unsold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).val() == 1 && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() && newData.parent().parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && newData.parent().parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/3').val()))) && $pid == root.child('rooms/'+$c).child('state').child('cur/pid').val() && !data.exists() && (newData.child('at').val() <= now + 5000 && newData.child('at').val() >= now - 60000) && newData.child('r').val() == root.child('rooms/'+$c).child('state').child('round').val()) || ((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && data.exists() && newData.child('tr').isString() && newData.child('p').val() == data.child('p').val() && newData.child('at').val() == data.child('at').val() && newData.child('r').val() == data.child('r').val() && newData.child('repl').val() == data.child('repl').val() && newData.child('outOf').val() == data.child('outOf').val() && newData.child('outAt').val() == data.child('outAt').val() && root.child('rooms/'+$c).child('state').child('trades').child(newData.child('tr').val()).child('status').val() == 'open' && newData.parent().parent().child('trades').child(newData.child('tr').val()).child('status').val() == 'done' && newData.parent().parent().child('trades').child(newData.child('tr').val()).child('to').val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() && ((data.child('t').val() == newData.parent().parent().child('trades').child(newData.child('tr').val()).child('from').val() && newData.child('t').val() == newData.parent().parent().child('trades').child(newData.child('tr').val()).child('to').val() && (newData.parent().parent().child('trades').child(newData.child('tr').val()).child('give').child('0').val() == $pid || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('give').child('1').val() == $pid || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('give').child('2').val() == $pid || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('give').child('3').val() == $pid || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('give').child('4').val() == $pid))  || (data.child('t').val() == newData.parent().parent().child('trades').child(newData.child('tr').val()).child('to').val() && newData.child('t').val() == newData.parent().parent().child('trades').child(newData.child('tr').val()).child('from').val() && (newData.parent().parent().child('trades').child(newData.child('tr').val()).child('get').child('0').val() == $pid || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('get').child('1').val() == $pid || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('get').child('2').val() == $pid || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('get').child('3').val() == $pid || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('get').child('4').val() == $pid))))",
+       ".validate": "$pid.matches(/^[a-z0-9_-]{1,40}$/) && newData.hasChildren(['t', 'p'])",
+       "t": {
+        ".validate": "newData.val().matches(/^(t[a-z0-9]{3,10}|_out)$/)"
+       },
+       "p": {
+        ".validate": "newData.isNumber()"
+       },
+       "at": {
+        ".validate": "newData.isNumber()"
+       },
+       "r": {
+        ".validate": "newData.isNumber()"
+       },
+       "repl": {
+        ".validate": "newData.isNumber()"
+       },
+       "outOf": {
+        ".validate": "newData.val().matches(/^t[a-z0-9]{3,10}$/)"
+       },
+       "outAt": {
+        ".validate": "newData.isNumber()"
+       },
+       "tr": {
+        ".validate": "newData.val().matches(/^[A-Za-z0-9_-]{1,40}$/)"
+       },
+       "$other": {
+        ".validate": "false"
+       }
+      }
+     },
+     "unsold": {
+      "$pid": {
+       ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('state').child('phase').val() == 'live' && root.child('rooms/'+$c).child('state').child('cur').child('pid').exists() && root.child('rooms/'+$c).child('state').child('cur').child('paused').val() != true && now > root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() && root.child('rooms/'+$c).child('meta/settings').child('mode').val() == 'app' && newData.parent().parent().child('cur/pid').val() != root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().parent().child('idx').val() == root.child('rooms/'+$c).child('state').child('idx').val() + 1 && newData.parent().parent().child('seq').val() == root.child('rooms/'+$c).child('state').child('seq').val() + 1 && ((root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('t').val() == root.child('rooms/'+$c).child('state').child('cur').child('bidder').val() && newData.parent().parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('p').val() == root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().parent().child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() - root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1 && ((root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1)     || (!root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val())) && ((newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() + 1)     || (newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() != root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val())) && newData.parent().parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && !newData.parent().parent().child('lastSold/4').exists()) || (!root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().parent().child('unsold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).val() == 1 && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() && newData.parent().parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && newData.parent().parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/3').val()))) && $pid == root.child('rooms/'+$c).child('state').child('cur/pid').val() && !data.exists()",
+       ".validate": "$pid.matches(/^[a-z0-9_-]{1,40}$/) && newData.val() == 1"
+      }
+     },
+     "purse": {
+      "$tid": {
+       ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('state').child('phase').val() == 'live' && root.child('rooms/'+$c).child('state').child('cur').child('pid').exists() && root.child('rooms/'+$c).child('state').child('cur').child('paused').val() != true && now > root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() && root.child('rooms/'+$c).child('meta/settings').child('mode').val() == 'app' && newData.parent().parent().child('cur/pid').val() != root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().parent().child('idx').val() == root.child('rooms/'+$c).child('state').child('idx').val() + 1 && newData.parent().parent().child('seq').val() == root.child('rooms/'+$c).child('state').child('seq').val() + 1 && ((root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('t').val() == root.child('rooms/'+$c).child('state').child('cur').child('bidder').val() && newData.parent().parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('p').val() == root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().parent().child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() - root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1 && ((root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1)     || (!root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val())) && ((newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() + 1)     || (newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() != root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val())) && newData.parent().parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && !newData.parent().parent().child('lastSold/4').exists()) || (!root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().parent().child('unsold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).val() == 1 && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() && newData.parent().parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && newData.parent().parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/3').val()))) && $tid == root.child('rooms/'+$c).child('state').child('cur/bidder').val()",
+       ".validate": "$tid.matches(/^t[a-z0-9]{3,10}$/) && newData.isNumber()"
+      }
+     },
+     "n": {
+      "$tid": {
+       ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('state').child('phase').val() == 'live' && root.child('rooms/'+$c).child('state').child('cur').child('pid').exists() && root.child('rooms/'+$c).child('state').child('cur').child('paused').val() != true && now > root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() && root.child('rooms/'+$c).child('meta/settings').child('mode').val() == 'app' && newData.parent().parent().child('cur/pid').val() != root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().parent().child('idx').val() == root.child('rooms/'+$c).child('state').child('idx').val() + 1 && newData.parent().parent().child('seq').val() == root.child('rooms/'+$c).child('state').child('seq').val() + 1 && ((root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('t').val() == root.child('rooms/'+$c).child('state').child('cur').child('bidder').val() && newData.parent().parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('p').val() == root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().parent().child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() - root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1 && ((root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1)     || (!root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val())) && ((newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() + 1)     || (newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() != root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val())) && newData.parent().parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && !newData.parent().parent().child('lastSold/4').exists()) || (!root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().parent().child('unsold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).val() == 1 && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() && newData.parent().parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && newData.parent().parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/3').val()))) && $tid == root.child('rooms/'+$c).child('state').child('cur/bidder').val()",
+       ".validate": "$tid.matches(/^t[a-z0-9]{3,10}$/) && newData.isNumber()"
+      }
+     },
+     "on": {
+      "$tid": {
+       ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('state').child('phase').val() == 'live' && root.child('rooms/'+$c).child('state').child('cur').child('pid').exists() && root.child('rooms/'+$c).child('state').child('cur').child('paused').val() != true && now > root.child('rooms/'+$c).child('state').child('cur').child('endsAt').val() && root.child('rooms/'+$c).child('meta/settings').child('mode').val() == 'app' && newData.parent().parent().child('cur/pid').val() != root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().parent().child('idx').val() == root.child('rooms/'+$c).child('state').child('idx').val() + 1 && newData.parent().parent().child('seq').val() == root.child('rooms/'+$c).child('state').child('seq').val() + 1 && ((root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('t').val() == root.child('rooms/'+$c).child('state').child('cur').child('bidder').val() && newData.parent().parent().child('sold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).child('p').val() == root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().parent().child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('purse').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() - root.child('rooms/'+$c).child('state').child('cur').child('bid').val() && newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1 && ((root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() + 1)     || (!root.child('rooms/'+$c).child('state').child('os').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).exists() && newData.parent().parent().child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('state').child('on').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val())) && ((newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() == root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() + 1)     || (newData.parent().parent().child('n').child(root.child('rooms/'+$c).child('state').child('cur').child('bidder').val()).val() != root.child('rooms/'+$c).child('meta/settings').child('squadSize').val() && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val())) && newData.parent().parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('cur').child('pid').val() && newData.parent().parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && !newData.parent().parent().child('lastSold/4').exists()) || (!root.child('rooms/'+$c).child('state').child('cur').child('bidder').exists() && newData.parent().parent().child('unsold').child(root.child('rooms/'+$c).child('state').child('cur').child('pid').val()).val() == 1 && newData.parent().parent().child('full').val() == root.child('rooms/'+$c).child('state').child('full').val() && newData.parent().parent().child('lastSold/0').val() == root.child('rooms/'+$c).child('state').child('lastSold/0').val() && newData.parent().parent().child('lastSold/1').val() == root.child('rooms/'+$c).child('state').child('lastSold/1').val() && newData.parent().parent().child('lastSold/2').val() == root.child('rooms/'+$c).child('state').child('lastSold/2').val() && newData.parent().parent().child('lastSold/3').val() == root.child('rooms/'+$c).child('state').child('lastSold/3').val()))) && $tid == root.child('rooms/'+$c).child('state').child('cur/bidder').val()",
+       ".validate": "$tid.matches(/^t[a-z0-9]{3,10}$/) && newData.isNumber()"
+      }
+     },
+     "noms": {
+      "$pid": {
+       ".validate": "$pid.matches(/^[a-z0-9_-]{1,40}$/)",
+       "$tid": {
+        ".write": "(auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && $tid == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() && root.child('rooms/'+$c).child('state').child('phase').val() == 'nominate' && root.child('rooms/'+$c).child('state').child('unsold').child($pid).exists()",
+        ".validate": "$tid.matches(/^t[a-z0-9]{3,10}$/) && newData.val() == 1"
+       }
+      }
+     },
+     "trades": {
+      "$id": {
+       ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && ((!data.exists() && root.child('rooms/'+$c).child('state').child('phase').val() == 'done' && root.child('rooms/'+$c).child('meta/settings').child('trades').val() != false && newData.child('from').val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() && newData.child('to').val() != root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() && root.child('rooms/'+$c).child('teams').child(newData.child('to').val()).exists() && newData.child('status').val() == 'open' && (newData.child('at').val() <= now + 5000 && newData.child('at').val() >= now - 60000) && newData.child('give/0').exists() && newData.child('get/0').exists() && !newData.child('give/5').exists() && !newData.child('get/5').exists()) || (data.exists() && newData.exists() && data.child('status').val() == 'open' && newData.child('from').val() == data.child('from').val() && newData.child('to').val() == data.child('to').val() && newData.child('at').val() == data.child('at').val() && newData.child('give/0').val() == data.child('give/0').val() && newData.child('give/1').val() == data.child('give/1').val() && newData.child('give/2').val() == data.child('give/2').val() && newData.child('give/3').val() == data.child('give/3').val() && newData.child('give/4').val() == data.child('give/4').val() && newData.child('give/5').val() == data.child('give/5').val() && newData.child('get/0').val() == data.child('get/0').val() && newData.child('get/1').val() == data.child('get/1').val() && newData.child('get/2').val() == data.child('get/2').val() && newData.child('get/3').val() == data.child('get/3').val() && newData.child('get/4').val() == data.child('get/4').val() && newData.child('get/5').val() == data.child('get/5').val() && ((newData.child('status').val() == 'cancelled' && data.child('from').val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val())  || (newData.child('status').val() == 'declined' && data.child('to').val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val())  || (newData.child('status').val() == 'done' && data.child('to').val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() && (!data.child('give/0').exists() || newData.parent().parent().child('sold').child(data.child('give/0').val()).child('t').val() == data.child('to').val()) && (!data.child('give/1').exists() || newData.parent().parent().child('sold').child(data.child('give/1').val()).child('t').val() == data.child('to').val()) && (!data.child('give/2').exists() || newData.parent().parent().child('sold').child(data.child('give/2').val()).child('t').val() == data.child('to').val()) && (!data.child('give/3').exists() || newData.parent().parent().child('sold').child(data.child('give/3').val()).child('t').val() == data.child('to').val()) && (!data.child('give/4').exists() || newData.parent().parent().child('sold').child(data.child('give/4').val()).child('t').val() == data.child('to').val()) && (!data.child('get/0').exists() || newData.parent().parent().child('sold').child(data.child('get/0').val()).child('t').val() == data.child('from').val()) && (!data.child('get/1').exists() || newData.parent().parent().child('sold').child(data.child('get/1').val()).child('t').val() == data.child('from').val()) && (!data.child('get/2').exists() || newData.parent().parent().child('sold').child(data.child('get/2').val()).child('t').val() == data.child('from').val()) && (!data.child('get/3').exists() || newData.parent().parent().child('sold').child(data.child('get/3').val()).child('t').val() == data.child('from').val()) && (!data.child('get/4').exists() || newData.parent().parent().child('sold').child(data.child('get/4').val()).child('t').val() == data.child('from').val()))))))",
+       ".validate": "$id.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['from', 'to', 'give', 'get', 'status', 'at'])",
+       "from": {
+        ".validate": "newData.val().matches(/^t[a-z0-9]{3,10}$/)"
+       },
+       "to": {
+        ".validate": "newData.val().matches(/^t[a-z0-9]{3,10}$/)"
+       },
+       "give": {
+        "$i": {
+         ".validate": "$i.matches(/^[0-4]$/) && newData.val().matches(/^[a-z0-9_-]{1,40}$/)"
+        }
+       },
+       "get": {
+        "$i": {
+         ".validate": "$i.matches(/^[0-4]$/) && newData.val().matches(/^[a-z0-9_-]{1,40}$/)"
+        }
+       },
+       "status": {
+        ".validate": "newData.val().matches(/^(open|done|declined|cancelled)$/)"
+       },
+       "at": {
+        ".validate": "newData.isNumber()"
+       },
+       "doneAt": {
+        ".validate": "newData.isNumber()"
+       },
+       "$other": {
+        ".validate": "false"
+       }
+      }
+     },
+     "moves": {
+      "$id": {
+       ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && !data.exists() && newData.child('tr').isString() && (newData.child('at').val() <= now + 5000 && newData.child('at').val() >= now - 60000) && root.child('rooms/'+$c).child('state').child('trades').child(newData.child('tr').val()).child('status').val() == 'open' && newData.parent().parent().child('trades').child(newData.child('tr').val()).child('status').val() == 'done' && newData.parent().parent().child('trades').child(newData.child('tr').val()).child('to').val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() && ((newData.child('from').val() == newData.parent().parent().child('trades').child(newData.child('tr').val()).child('from').val() && newData.child('to').val() == newData.parent().parent().child('trades').child(newData.child('tr').val()).child('to').val() && (newData.parent().parent().child('trades').child(newData.child('tr').val()).child('give').child('0').val() == newData.child('pid').val() || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('give').child('1').val() == newData.child('pid').val() || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('give').child('2').val() == newData.child('pid').val() || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('give').child('3').val() == newData.child('pid').val() || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('give').child('4').val() == newData.child('pid').val()))  || (newData.child('from').val() == newData.parent().parent().child('trades').child(newData.child('tr').val()).child('to').val() && newData.child('to').val() == newData.parent().parent().child('trades').child(newData.child('tr').val()).child('from').val() && (newData.parent().parent().child('trades').child(newData.child('tr').val()).child('get').child('0').val() == newData.child('pid').val() || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('get').child('1').val() == newData.child('pid').val() || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('get').child('2').val() == newData.child('pid').val() || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('get').child('3').val() == newData.child('pid').val() || newData.parent().parent().child('trades').child(newData.child('tr').val()).child('get').child('4').val() == newData.child('pid').val()))))",
+       ".validate": "$id.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['pid', 'to', 'at'])",
+       "pid": {
+        ".validate": "newData.val().matches(/^[a-z0-9_-]{1,40}$/)"
+       },
+       "from": {
+        ".validate": "newData.val().matches(/^t[a-z0-9]{3,10}$/)"
+       },
+       "to": {
+        ".validate": "newData.val().matches(/^(t[a-z0-9]{3,10}|_out)$/)"
+       },
+       "at": {
+        ".validate": "newData.isNumber()"
+       },
+       "tr": {
+        ".validate": "newData.val().matches(/^[A-Za-z0-9_-]{1,40}$/)"
+       },
+       "$other": {
+        ".validate": "false"
+       }
+      }
+     },
+     "injuries": {
+      "$id": {
+       ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && ((!data.exists() && root.child('rooms/'+$c).child('state').child('phase').val() == 'done' && root.child('rooms/'+$c).child('meta/settings').child('injuries').val() != false && newData.child('tid').val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() && newData.child('status').val() == 'open' && (newData.child('at').val() <= now + 5000 && newData.child('at').val() >= now - 60000)) || (data.exists() && data.child('tid').val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() && data.child('status').val() == 'open' && newData.child('status').val() == 'cancelled' && newData.child('tid').val() == data.child('tid').val() && newData.child('out').val() == data.child('out').val() && newData.child('in').val() == data.child('in').val() && newData.child('note').val() == data.child('note').val() && newData.child('at').val() == data.child('at').val())))",
+       ".validate": "$id.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['tid', 'out', 'in', 'status', 'at'])",
+       "tid": {
+        ".validate": "newData.val().matches(/^t[a-z0-9]{3,10}$/)"
+       },
+       "out": {
+        ".validate": "newData.val().matches(/^[a-z0-9_-]{1,40}$/)"
+       },
+       "in": {
+        ".validate": "newData.val().matches(/^[a-z0-9_-]{1,40}$/)"
+       },
+       "note": {
+        ".validate": "newData.isString() && newData.val().length >= 0 && newData.val().length <= 80"
+       },
+       "at": {
+        ".validate": "newData.isNumber()"
+       },
+       "doneAt": {
+        ".validate": "newData.isNumber()"
+       },
+       "price": {
+        ".validate": "newData.isNumber()"
+       },
+       "status": {
+        ".validate": "newData.val().matches(/^(open|done|declined|cancelled)$/)"
+       },
+       "$other": {
+        ".validate": "false"
+       }
+      }
+     },
+     "$other": {
+      ".validate": "false"
+     }
+    },
+    "chat": {
+     ".read": "auth != null",
+     "$k": {
+      ".write": "(!data.exists() && (auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && newData.child('t').val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() && newData.child('at').val() == now && newData.parent().parent().child('lastChat').child(root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val()).val() == now && (!root.child('rooms/'+$c).child('lastChat').child(root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val()).exists() || root.child('rooms/'+$c).child('lastChat').child(root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val()).val() < now - 700)) || (data.exists() && !newData.exists() && (((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val()) || data.child('t').val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val()))",
+      ".validate": "$k.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['t', 'm', 'at'])",
+      "t": {
+       ".validate": "newData.val().matches(/^t[a-z0-9]{3,10}$/)"
+      },
+      "m": {
+       ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 300"
+      },
+      "at": {
+       ".validate": "newData.isNumber()"
+      },
+      "$other": {
+       ".validate": "false"
+      }
+     }
+    },
+    "lastChat": {
+     "$tid": {
+      ".write": "root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == $tid",
+      ".validate": "newData.val() == now"
+     }
+    },
+    "caps": {
+     ".read": "auth != null",
+     "$tid": {
+      "$k": {
+       ".write": "root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == $tid && !data.exists()",
+       ".validate": "$k.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChild('at') && newData.child('at').val() == now",
+       "c": {
+        ".validate": "newData.val().matches(/^[a-z0-9_-]{1,40}$/)"
+       },
+       "vc": {
+        ".validate": "newData.val().matches(/^[a-z0-9_-]{1,40}$/)"
+       },
+       "at": {
+        ".validate": "newData.isNumber()"
+       },
+       "$other": {
+        ".validate": "false"
+       }
+      }
+     }
+    },
+    "removed": {
+     ".read": "auth != null",
+     "$pid": {
+      ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val()) && (!root.child('rooms/'+$c).child('state').child('phase').exists() || root.child('rooms/'+$c).child('state').child('phase').val() == 'lobby')",
+      ".validate": "$pid.matches(/^[a-z0-9_-]{1,40}$/) && newData.val() == true"
+     }
+    },
+    "fixtures": {
+     ".read": "auth != null",
+     "$fid": {
+      ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val()) && ((!data.exists() && newData.child('start').val() > now) || !newData.exists())",
+      ".validate": "$fid.matches(/^[A-Za-z0-9_-]{1,40}$/) && newData.hasChildren(['date', 'a', 'b', 'start', 'rev']) && newData.child('rev').val() > newData.child('start').val() && newData.child('rev').val() <= newData.child('start').val() + 172800000",
+      "date": {
+       ".validate": "newData.val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
+      },
+      "time": {
+       ".validate": "newData.val().matches(/^\\d{2}:\\d{2}$/)"
+      },
+      "a": {
+       ".validate": "newData.val().matches(/^[A-Z]{2,5}$/)"
+      },
+      "b": {
+       ".validate": "newData.val().matches(/^[A-Z]{2,5}$/)"
+      },
+      "start": {
+       ".validate": "newData.isNumber()"
+      },
+      "rev": {
+       ".validate": "newData.isNumber()"
+      },
+      "$other": {
+       ".validate": "false"
+      }
+     }
+    },
+    "preds": {
+     "$fid": {
+      ".read": "auth != null && now >= root.child('rooms/'+$c).child('fixtures').child($fid).child('rev').val()",
+      ".write": "((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val()) && !newData.exists()",
+      "$tid": {
+       ".write": "(root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == $tid && now < root.child('rooms/'+$c).child('fixtures').child($fid).child('start').val() && newData.child('at').val() == now && (newData.child('w').val() == root.child('rooms/'+$c).child('fixtures').child($fid).child('a').val() || newData.child('w').val() == root.child('rooms/'+$c).child('fixtures').child($fid).child('b').val())) || (((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val()) && !newData.exists())",
+       ".validate": "newData.hasChildren(['w', 'at'])",
+       "w": {
+        ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 5"
+       },
+       "at": {
+        ".validate": "newData.isNumber()"
+       },
+       "$other": {
+        ".validate": "false"
+       }
+      }
+     }
+    },
+    "predsMine": {
+     "$tid": {
+      ".read": "root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == $tid",
+      "$fid": {
+       ".write": "(root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == $tid && now < root.child('rooms/'+$c).child('fixtures').child($fid).child('start').val() && newData.child('at').val() == now && (newData.child('w').val() == root.child('rooms/'+$c).child('fixtures').child($fid).child('a').val() || newData.child('w').val() == root.child('rooms/'+$c).child('fixtures').child($fid).child('b').val())) || (((auth != null && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').exists()) && root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val() == root.child('rooms/'+$c).child('meta/hostTid').val()) && !newData.exists())",
+       ".validate": "newData.hasChildren(['w', 'at'])",
+       "w": {
+        ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 5"
+       },
+       "at": {
+        ".validate": "newData.isNumber()"
+       },
+       "$other": {
+        ".validate": "false"
+       }
+      }
+     }
+    },
+    "$other": {
+     ".validate": "false"
     }
+   }
   }
+ }
 }
