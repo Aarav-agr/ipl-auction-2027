@@ -267,9 +267,9 @@ body:has(#banner.show) #app { animation:jolt .3s .28s; }
 .lede { color:var(--ink2); font-size:16px; max-width:34em; margin:0; animation:fadeUp .7s var(--ease) .16s both; }
 .ticker { margin:22px -16px 0; overflow:hidden; background:var(--board); border-block:2px solid var(--ink); animation:fadeUp .7s var(--ease) .22s both; }
 .ticker .track { display:flex; width:max-content; animation:marquee 50s linear infinite; }
-.ticker span { display:inline-flex; align-items:center; gap:4px; padding:10px 18px; white-space:nowrap; color:var(--led); font:900 15px/1 var(--dots); letter-spacing:.5px; }
-.ticker span::after { content:"◆"; color:var(--ledr); font-size:9px; margin-left:18px; }
-.ticker .rp { color:#f4ead2; border-color:rgba(244,234,210,.5); font-family:var(--sans); }
+.ticker .track > span { display:inline-flex; align-items:center; gap:4px; padding:10px 18px; white-space:nowrap; color:var(--led); font:900 15px/1 var(--dots); letter-spacing:.5px; }
+.ticker .track > span::after { content:"◆"; color:var(--ledr); font-size:9px; margin-left:18px; }
+.ticker .rp { padding:2px 4px; font-size:10px; color:#f4ead2; border-color:rgba(244,234,210,.5); font-family:var(--sans); }
 .ticker b { color:#f4ead2; margin-left:6px; font-weight:900; }
 @keyframes marquee { to { transform:translateX(-50%); } }
 .facts { display:flex; margin:18px 0 4px; border:1.5px solid var(--ink); border-radius:3px; background:var(--sheet); animation:fadeUp .7s var(--ease) .28s both; }
@@ -283,7 +283,7 @@ body:has(#banner.show) #app { animation:jolt .3s .28s; }
 .league b { display:block; font:700 18px/1.2 var(--slab); } .league span { font-size:13px; color:var(--ink2); }
 .league code { font:900 18px/1 var(--dots); letter-spacing:2px; color:var(--led); background:var(--board); padding:6px 8px 5px; border-radius:3px; }
 .card.start { margin-top:26px; padding-top:18px; animation:fadeUp .7s var(--ease) .34s both; }
-.card.start::before, .card.start::after { content:""; position:absolute; top:66px; width:18px; height:18px; border-radius:50%; background:var(--paper); border:1.5px solid var(--ink); }
+.card.start::before, .card.start::after { content:""; position:absolute; top:76px; width:18px; height:18px; border-radius:50%; background:var(--paper); border:1.5px solid var(--ink); }
 .card.start::before { left:-10px; clip-path:inset(0 0 0 50%); } .card.start::after { right:-10px; clip-path:inset(0 50% 0 0); }
 .card.start .seg { margin-bottom:22px; }
 .card.start form { border-top:2px dashed var(--rule2); padding-top:16px; }
