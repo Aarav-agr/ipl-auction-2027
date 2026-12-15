@@ -1,0 +1,3 @@
+# Players bought at the real IPL 2027 auction (16 Dec 2026). Same format as retained_2027.txt:
+# team|name|role|overseas(1/0)|price_paid_lakh
+# Fill this in after the auction, then run: python3 scripts/build_players.py

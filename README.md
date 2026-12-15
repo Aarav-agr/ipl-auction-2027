@@ -1,0 +1,58 @@
+# IPL 2027 League
+
+A private auction and fantasy league site for a group of friends, in the style of auctionroom.in.
+
+- **Auction room:** the host creates a league and shares a 5-letter code. Friends join from their phones and bid live with a timer. The site checks purses, squad size, the overseas limit and keeps ₹20 L back for every empty slot. Unsold players can be nominated for a re-auction at half their base price. The host can pause, sell now, undo the last sale, or record bids called out loud.
+- **Fantasy league:** after the auction each team picks a captain (2×) and vice-captain (1.5×). Points use the Dream11 T20 system and come from free Cricsheet scorecards. A scheduled job updates them a few times a day in the IPL season. Leaderboard, match-by-match points and every player's season total are shown to everyone.
+
+Everything runs on free services, with no card needed:
+
+| Part | Service | Free limit |
+|---|---|---|
+| Website | GitHub Pages (public repo) | Unlimited for a small site |
+| Live auction data | Firebase Realtime Database, Spark plan | 1 GB stored, 10 GB a month, 100 phones at once |
+| Scorecards | Cricsheet (cricsheet.org) | Free ball-by-ball data |
+| Points update | GitHub Actions (public repo) | Free on public repos |
+
+## Try it without any setup
+
+Serve the folder and open it in a browser:
+
+```
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. With no Firebase config the site runs in demo mode on one device. Open the league in a second tab to play as a friend.
+
+## Put it online (about 15 minutes)
+
+1. **Firebase:** go to console.firebase.google.com, add a project (Analytics off), then Build → Realtime Database → Create database (any location, start in locked mode). In the Rules tab paste the contents of `database.rules.json` and publish. Then Project settings → Your apps → Web app (`</>`), register it, and copy the `firebaseConfig` it shows. The Spark plan is free and asks for no card.
+2. **Config:** paste that config into `js/config.js` in place of `null`. Make sure it includes `databaseURL`. This config is not a secret; it only points the site at your database.
+3. **GitHub:** create a public repository and upload this folder. In Settings → Pages choose "Deploy from a branch", branch `main`, folder `/ (root)`. The site appears at `https://<your-username>.github.io/<repo>/` after a minute.
+4. **Points job:** in Settings → Actions → General, set Workflow permissions to "Read and write". The job in `.github/workflows/update-points.yml` then runs on its own from March to June. You can also run it by hand from the Actions tab.
+
+Anyone with a league code can open that league, so share codes only with your group.
+
+## After the real IPL auction (16 Dec 2026)
+
+`data/players.json` holds the 184 players the IPL teams retained. Add the players each team buys at the real auction to `scripts/auction_buys_2027.txt` (same format as `retained_2027.txt`, with the price paid in lakh), then run:
+
+```
+python3 scripts/build_players.py
+```
+
+Run the friends' auction after this, so the pool matches the real IPL squads. With about 250 players in the final pool, 30-player squads fit at most 8 teams.
+
+## Points
+
+`scripts/update_points.py` downloads `ipl_json.zip` from Cricsheet, scores every IPL 2027 match and writes `data/points.json`. It also scores IPL 2026 so the auction screen can show last season's points. Players are matched by name and IPL team. Any name it can't match is listed under `unmatched` in `data/points.json`; add it to `data/name_overrides.json` as `{"Name|TEAM": "player-id"}` and the next run picks it up.
+
+Cricsheet usually publishes a scorecard within a day or two of the match, so points lag by about that much.
+
+## Tests
+
+```
+npm test
+```
+
+Runs the auction and leaderboard tests (Node) and the scoring tests (Python).

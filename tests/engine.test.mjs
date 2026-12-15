@@ -1,0 +1,174 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as E from '../js/engine.js';
+import { leaderboard, capsFor, istDate } from '../js/league.js';
+import { LocalDB } from '../js/db.js';
+
+const P = {
+  a: { id: 'a', base: 200, overseas: false }, b: { id: 'b', base: 50, overseas: true },
+  c: { id: 'c', base: 30, overseas: true }, d: { id: 'd', base: 100, overseas: false },
+};
+const S = { ...E.DEFAULT_SETTINGS, purse: 1000, squadSize: 3, timer: 10, overseasMax: 1 };
+const T = ['t1', 't2'];
+const bases = Object.fromEntries(Object.values(P).map((p) => [p.id, p.base]));
+const fixedOrder = () => 0.999; // shuffle keeps order with this rand
+
+function started(now = 0) {
+  return E.startRound(null, S, ['a', 'b', 'c', 'd'], bases, T, now, fixedOrder);
+}
+
+test('increments and formatting', () => {
+  assert.equal(E.nextBid({ base: 200, bid: 0, bidder: null }), 200);
+  assert.equal(E.nextBid({ base: 50, bid: 95, bidder: 't1' }), 100);
+  assert.equal(E.nextBid({ base: 50, bid: 150, bidder: 't1' }), 160);
+  assert.equal(E.nextBid({ base: 50, bid: 480, bidder: 't1' }), 500);
+  assert.equal(E.nextBid({ base: 50, bid: 500, bidder: 't1' }), 525);
+  assert.equal(E.fmt(1325), '₹13.25 Cr');
+  assert.equal(E.fmt(1300), '₹13 Cr');
+  assert.equal(E.fmt(1350), '₹13.5 Cr');
+  assert.equal(E.fmt(75), '₹75 L');
+  assert.equal(E.reauctionBase(30), 20);
+  assert.equal(E.reauctionBase(200), 100);
+});
+
+test('bidding, timer reset, sale and purse', () => {
+  let st = started(0);
+  assert.equal(st.phase, 'live');
+  assert.equal(st.cur.pid, 'a');
+  assert.equal(st.purse.t1, 1000);
+  assert.equal(E.applyBid(st, S, 't1', 150, P, 1000), undefined, 'below base');
+  st = E.applyBid(st, S, 't1', 200, P, 1000);
+  assert.equal(st.cur.bidder, 't1');
+  assert.equal(E.applyBid(st, S, 't1', 220, P, 1500), undefined, 'cannot outbid yourself');
+  assert.equal(E.applyBid(st, S, 't2', 210, P, 1500), undefined, 'step above 2 Cr is 20 L');
+  st = E.applyBid(st, S, 't2', 220, P, 12000);
+  assert.equal(st.cur.endsAt, 22000, 'timer reset by bid');
+  assert.equal(E.resolveCurrent(st, S, T, 21000, 'a'), undefined, 'not over yet');
+  assert.equal(E.resolveCurrent(st, S, T, 23000, 'zzz'), undefined, 'guard on player id');
+  st = E.resolveCurrent(st, S, T, 23000, 'a');
+  assert.deepEqual(st.sold.a, { t: 't2', p: 220, at: 23000, r: 1 });
+  assert.equal(st.purse.t2, 780);
+  assert.equal(st.cur.pid, 'b');
+  assert.deepEqual(st.lastSold, ['a']);
+});
+
+test('reserve rule and overseas cap', () => {
+  let st = started(0);
+  // t1 has 1000, squad 3: buying first player must keep 2*20 = 40 back.
+  assert.match(E.bidBlocker(st, S, 't1', 970, P, 1), /Max you can bid is ₹9.6 Cr/);
+  st = E.applyBid(st, S, 't1', 200, P, 1);
+  st = E.resolveCurrent(st, S, T, 99999, 'a'); // t1 buys a
+  st = E.applyBid(st, S, 't1', 50, P, 100000);
+  st = E.resolveCurrent(st, S, T, 200000, 'b'); // t1 buys overseas b
+  assert.equal(st.cur.pid, 'c');
+  assert.match(E.bidBlocker(st, S, 't1', 30, P, 200001), /overseas/);
+  assert.equal(E.bidBlocker(st, S, 't2', 30, P, 200001), null);
+});
+
+test('unsold, nominations, re-auction at half base, then done', () => {
+  let st = started(0);
+  for (const pid of ['a', 'b', 'c', 'd']) st = E.resolveCurrent(st, S, T, 1e9 + st.cur.endsAt, pid);
+  assert.equal(st.phase, 'nominate');
+  assert.deepEqual(Object.keys(st.unsold).sort(), ['a', 'b', 'c', 'd']);
+  st = E.toggleNomination(st, 'd', 't1');
+  st = E.toggleNomination(st, 'c', 't2');
+  st = E.toggleNomination(st, 'c', 't2'); // un-nominate
+  assert.deepEqual(Object.keys(st.noms), ['d']);
+  const nb = { ...st.bases, d: E.reauctionBase(st.bases.d) };
+  st = E.startRound(st, S, Object.keys(st.noms), nb, T, 5e9, fixedOrder);
+  assert.equal(st.round, 2);
+  assert.equal(st.cur.pid, 'd');
+  assert.equal(st.cur.base, 50);
+  assert.ok(!st.unsold.d && st.unsold.a);
+  st = E.applyBid(st, S, 't1', 50, P, 5e9 + 1);
+  st = E.resolveCurrent(st, S, T, 6e9, 'd');
+  assert.equal(st.sold.d.r, 2);
+  assert.equal(st.phase, 'nominate', 'others still unsold');
+  st = E.finish(st);
+  assert.equal(st.phase, 'done');
+});
+
+test('undo last sale puts the player back up and refunds', () => {
+  let st = started(0);
+  st = E.applyBid(st, S, 't1', 200, P, 1);
+  st = E.resolveCurrent(st, S, T, 99999, 'a');
+  assert.equal(st.cur.pid, 'b');
+  st = E.undoLastSale(st, S, 100000);
+  assert.equal(st.cur.pid, 'a');
+  assert.equal(st.purse.t1, 1000);
+  assert.ok(!st.sold.a);
+  st = E.resolveCurrent(st, S, T, 1e9, 'a'); // nobody bids this time
+  assert.equal(st.cur.pid, 'b', 'b comes next after the undone player');
+  assert.ok(st.unsold.a);
+});
+
+test('pause stops the clock; verbal sale checks purse', () => {
+  let st = started(0);
+  st = E.togglePause(st, 5000);
+  assert.ok(st.cur.paused);
+  assert.equal(E.resolveCurrent(st, S, T, 1e9, 'a'), undefined);
+  assert.equal(E.applyBid(st, S, 't1', 200, P, 6000), undefined);
+  st = E.togglePause(st, 100000);
+  assert.ok(!st.cur.paused && st.cur.endsAt === 100000 + st.cur.left);
+  assert.equal(E.hostSell(st, S, T, 't1', 990, P, 1, 'a'), undefined, 'over reserve');
+  st = E.hostSell(st, S, T, 't1', 300, P, 1, 'a');
+  assert.equal(st.sold.a.p, 300);
+  st = E.hostSell(st, S, T, null, 0, P, 2, 'b');
+  assert.ok(st.unsold.b);
+});
+
+test('auction ends when every squad is full', () => {
+  const S2 = { ...S, squadSize: 1, overseasMax: 0 };
+  let st = E.startRound(null, S2, ['a', 'b', 'c', 'd'], bases, T, 0, fixedOrder);
+  st = E.applyBid(st, S2, 't1', 200, P, 1); st = E.resolveCurrent(st, S2, T, 1e9, 'a');
+  st = E.applyBid(st, S2, 't2', 50, P, 1e9 + 1); st = E.resolveCurrent(st, S2, T, 2e9, 'b');
+  assert.equal(st.phase, 'done');
+  assert.match(E.bidBlocker({ ...st, phase: 'live', cur: { pid: 'c', base: 30, bid: 0, endsAt: 9e9 } }, S2, 't1', 30, P, 2e9), /squad is full/);
+});
+
+test('captain choice applies from the next day (IST)', () => {
+  const day1 = Date.parse('2027-03-25T20:00:00+05:30');
+  const day2 = Date.parse('2027-03-26T10:00:00+05:30');
+  assert.equal(istDate(Date.parse('2027-03-25T23:00:00Z')), '2027-03-26');
+  const hist = { [day1]: { c: 'a', vc: 'b' }, [day2]: { c: 'b', vc: 'a' } };
+  assert.deepEqual(capsFor(hist, '2027-03-25'), { c: null, vc: null });
+  assert.deepEqual(capsFor(hist, '2027-03-26'), { c: 'a', vc: 'b' });
+  assert.deepEqual(capsFor(hist, '2027-03-27'), { c: 'b', vc: 'a' });
+});
+
+test('leaderboard totals, multipliers, best N', () => {
+  const teams = { t1: {}, t2: {} };
+  const sold = { a: { t: 't1', p: 1 }, b: { t: 't1', p: 1 }, c: { t: 't2', p: 1 } };
+  const caps = { t1: { [Date.parse('2027-03-20T12:00:00+05:30')]: { c: 'a', vc: 'b' } } };
+  const points = { matches: [
+    { id: 'm1', date: '2027-03-26', players: { a: { pts: 50 }, b: { pts: 10 }, c: { pts: 100 }, d: { pts: 999 } } },
+    { id: 'm2', date: '2027-03-27', players: { b: { pts: 20 }, c: { pts: -2 } } },
+  ] };
+  const rows = leaderboard({ teams, sold, caps, points });
+  const t1 = rows.find((r) => r.tid === 't1'), t2 = rows.find((r) => r.tid === 't2');
+  assert.equal(t1.total, 50 * 2 + 10 * 1.5 + 20 * 1.5);
+  assert.equal(t2.total, 98);
+  assert.equal(rows[0].tid, 't1');
+  assert.equal(rows[0].rank, 1);
+  const best1 = leaderboard({ teams, sold, caps, points, bestN: 1 });
+  assert.equal(best1.find((r) => r.tid === 't1').total, 100 + 30);
+});
+
+test('LocalDB transactions and subscriptions', async () => {
+  const mem = new Map();
+  const storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+  const db = new LocalDB(storage, 'test-db');
+  const seen = [];
+  const off = db.subscribe('rooms/ABCDE', (v) => seen.push(v));
+  await db.set('rooms/ABCDE/meta', { name: 'x', empty: {} });
+  const r1 = await db.transaction('rooms/ABCDE/state', (st) => E.startRound(st, S, ['a', 'b'], bases, T, 0, fixedOrder));
+  assert.ok(r1.committed);
+  const r2 = await db.transaction('rooms/ABCDE/state', () => undefined);
+  assert.ok(!r2.committed);
+  const room = await db.get('rooms/ABCDE');
+  assert.equal(room.meta.empty, undefined, 'empty objects dropped like Firebase');
+  assert.equal(room.state.cur.pid, 'a');
+  assert.ok(seen.length >= 2);
+  off();
+  db.channel?.close?.();
+});

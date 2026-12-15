@@ -1,0 +1,37 @@
+name: Update fantasy points
+
+# Runs a few times a day in the IPL season (times in UTC; 18:30 UTC = midnight IST).
+# Also runs when you press "Run workflow" on the Actions tab.
+on:
+  schedule:
+    - cron: "30 1,7,13,19 * 3-6 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-points
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download scorecards and score them
+        run: python3 scripts/update_points.py
+      - name: Save new points
+        run: |
+          if git diff --quiet -- data/points.json; then
+            echo "No new matches."
+            exit 0
+          fi
+          git config user.name "points-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/points.json
+          git commit -m "Update fantasy points"
+          git push
