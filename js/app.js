@@ -101,8 +101,15 @@ async function boot() {
 function parallax() {
   if (reduceMotion()) return;
   let queued = false;
-  const set = () => { queued = false; document.documentElement.style.setProperty('--sy', String(Math.round(window.scrollY))); };
-  window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(set); } }, { passive: true });
+  const set = () => {
+    queued = false;
+    const y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+    document.documentElement.style.setProperty('--sy', String(Math.round(y)));
+    document.documentElement.style.setProperty('--sp', max > 40 ? (Math.min(1, y / max)).toFixed(3) : '0');
+  };
+  parallax.update = () => { if (!queued) { queued = true; requestAnimationFrame(set); } };
+  window.addEventListener('scroll', parallax.update, { passive: true });
+  window.addEventListener('resize', parallax.update, { passive: true });
   set();
 }
 
@@ -145,7 +152,7 @@ function renderHome() {
       ${tickerHtml()}
       <div class="facts"><div><b>${PLAYERS.length}</b><span>players</span></div><div><b>${teams}</b><span>IPL teams</span></div><div><b>${fmt(E.DEFAULT_SETTINGS.purse)}</b><span>purse each</span></div></div>
     </header>
-    ${db.mode === 'local' ? `<div class="note">Demo mode: everything stays on this device. Open a league in a second tab to play as a friend.</div>` : ''}
+    ${db.mode === 'local' ? `<div class="note">Demo mode: nothing is saved online. Start a league, then add practice teams in the waiting room to try the auction on your own.</div>` : ''}
     ${rooms.length ? `<section class="mine"><h2 class="label">Your leagues</h2>${rooms.map(([c, r]) => `<a class="league" href="#/r/${c}"><div><b>${esc(r.league || c)}</b><span>${esc(r.name)}</span></div><code>${c}</code></a>`).join('')}</section>` : ''}
     <section class="card start">
       <div class="seg"><button class="${mode === 'join' ? 'on' : ''}" data-home="join">Join a league</button><button class="${mode === 'create' ? 'on' : ''}" data-home="create">Start a league</button></div>
@@ -320,9 +327,7 @@ function events(a, b) {
 function banner(title, line, price, color) {
   let el = document.getElementById('banner');
   if (!el) { el = document.createElement('div'); el.id = 'banner'; document.body.appendChild(el); }
-  const burst = title === 'SOLD' && !reduceMotion()
-    ? `<div class="burst">${Array.from({ length: 14 }, (_, i) => `<i style="--a:${i * (360 / 14)}deg;--d:${70 + (i % 3) * 30}px;background:${i % 2 ? color || 'var(--accent)' : 'var(--accent)'}"></i>`).join('')}</div>` : '';
-  el.innerHTML = `<div class="bn" style="--bc:${color || 'var(--accent)'}">${burst}<div class="bt">${title}</div><div>${line}</div>${price ? `<div class="bp">${price}</div>` : ''}</div>`;
+  el.innerHTML = `<div class="bn ${title === 'SOLD' ? 'sold' : 'unsold'}"><div class="bt">${title}</div><div>${line}</div>${price ? `<div class="bp">${price}</div>` : ''}</div>`;
   el.className = '';
   void el.offsetWidth;
   el.className = 'show';
@@ -357,6 +362,7 @@ function render() {
     <header class="top room"><a href="#/" class="back" aria-label="All leagues">${icon('back')}</a><div class="grow">
       <h1>${esc(room.meta.name)}${live ? ' <span class="livedot">Live</span>' : ''}</h1>
       <p class="muted small">${myTid() ? `${dot(myTid())}${teamName(myTid())}` : 'Watching'} · <button class="codechip" data-act="copylink" data-link="${esc(`${location.origin}${location.pathname}#/r/${code}`)}" title="Copy invite link">${esc(code)}</button></p></div>
+      <span class="over" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map((i) => `<i style="--i:${i}"></i>`).join('')}</span>
       <button class="sound" data-act="sound" title="Sound and vibration" aria-label="Sound ${soundOn() ? 'on' : 'off'}">${icon(soundOn() ? 'soundOn' : 'soundOff')}</button></header>
     <main class="${entering && !reduceMotion() ? 'enter' : ''}">${views[tab]()}</main>
     <nav class="dock" aria-label="Sections">
@@ -367,6 +373,7 @@ function render() {
       ${extra.map((k) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${LABEL[k]}${b(k)}</button>`).join('')}</div></div>`;
   $app.querySelectorAll('[data-tab]').forEach((el) => (el.onclick = () => { tab = el.dataset.tab; ui.more = false; render(); window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' }); }));
   if (entering && !reduceMotion()) countUp();
+  parallax.update?.();
   for (const [id, v] of Object.entries(kept)) { const el = document.getElementById(id); if (el) { if (el.type === 'checkbox') el.checked = v; else el.value = v; } }
   if (openAdv) { const d = $app.querySelector('details.adv'); if (d) d.open = true; }
   bindActions();
