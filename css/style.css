@@ -195,7 +195,7 @@ details.lb.me > summary .rank { border-color:var(--red); }
 .stats { margin-top:14px; border-top:1px dashed var(--rule2); padding-top:12px; }
 .stats.none { color:var(--ink2); font-size:13px; }
 .sy { font:600 11px/1 var(--sans); text-transform:uppercase; letter-spacing:1.4px; color:var(--ink2); margin-bottom:8px; }
-.cells { display:grid; grid-template-columns:repeat(6, 1fr); border:1.5px solid var(--ink); border-radius:3px; overflow:hidden; }
+.cells { display:grid; grid-template-columns:repeat(auto-fit, minmax(64px, 1fr)); border:1.5px solid var(--ink); border-radius:3px; overflow:hidden; }
 .cells div { padding:7px 2px 6px; text-align:center; border-right:1px solid var(--rule2); }
 .cells div:last-child { border-right:0; }
 .cells b { display:block; font:700 21px/1 var(--slab); }
@@ -326,7 +326,6 @@ main.enter details.lb:nth-of-type(4) { animation-delay:.15s; } main.enter detail
 @media (max-width:520px) {
   .capform { grid-template-columns:1fr; } .filters { grid-template-columns:1fr 1fr; }
   .grid4 { grid-template-columns:repeat(2,1fr); }
-  .cells { grid-template-columns:repeat(3, 1fr); } .cells div:nth-child(3) { border-right:0; } .cells div:nth-child(-n+3) { border-bottom:1px solid var(--rule2); }
   .hero h1 { font-size:40px; }
   .how { grid-template-columns:1fr; gap:0; } .how div { display:flex; gap:14px; align-items:flex-start; padding:12px 0; }
   .how p { margin:0; }
