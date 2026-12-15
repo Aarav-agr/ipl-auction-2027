@@ -48,6 +48,8 @@ The script also sorts players into IPL-style auction sets: two Marquee sets with
 
 **Trades:** after the auction, any team can offer a swap to another team in the Squads tab (any number of players each way). The other team accepts or declines. Squad size, overseas and role limits still apply. Points a player scored before the trade stay with the old team; the new team gets their points from the day after. The host can turn trades off in the league settings.
 
+**Match predictions:** in the Predict tab every team picks the winner of each IPL match before it starts (picks lock at the start time). Nobody sees other picks, or who was right, until the next day (IST). Then each right pick adds bonus points to the team's leaderboard total (25 by default, set in league settings; 0 turns predictions off). Matches come from `data/fixtures.json` (fill it once the IPL 2027 schedule is out: `id`, `date`, `time` in IST, `a`, `b` team codes), and the host can also add matches in the Predict tab. Results come from the same Cricsheet scorecards as the points.
+
 Run the friends' auction after this, so the pool matches the real IPL squads. With about 250 players in the final pool, 30-player squads fit at most 8 teams.
 
 ## Points

@@ -43,7 +43,7 @@ export function movesByPlayer(moves) {
 }
 
 // Returns rows sorted by total: { tid, total, played: matches with points, perMatch: [{id, pts, top}], best }
-export function leaderboard({ teams, sold, caps, points, bestN = 0, cX = CAPTAIN_X, vcX = VICE_X, moves = null }) {
+export function leaderboard({ teams, sold, caps, points, bestN = 0, cX = CAPTAIN_X, vcX = VICE_X, moves = null, bonus = null }) {
   const byPid = movesByPlayer(moves);
   const squadsOn = (date) => {
     const sq = {};
@@ -74,9 +74,36 @@ export function leaderboard({ teams, sold, caps, points, bestN = 0, cX = CAPTAIN
       if (scores.length) row.perMatch.push({ id: m.id, date: m.date, pts, top: scores[0], scores: counted, cap });
     }
   }
+  for (const row of rows) { row.bonus = bonus?.[row.tid] || 0; row.total = round1(row.total + row.bonus); }
   rows.sort((a, b) => b.total - a.total || a.tid.localeCompare(b.tid));
   rows.forEach((r, i) => { r.rank = i > 0 && rows[i - 1].total === r.total ? rows[i - 1].rank : i + 1; });
   return rows;
+}
+
+// ---------- match predictions ----------
+// Start time of a fixture { date: 'YYYY-MM-DD', time: 'HH:MM' } in IST, as ms.
+export function fixtureStart(f) {
+  return Date.parse(`${f.date}T${f.time || '19:30'}:00+05:30`);
+}
+// Picks and results stay hidden until the IST day after the match.
+export function revealed(f, now) {
+  return istDate(now) > f.date;
+}
+// The scored match for a fixture: same date, same two teams.
+export function resultFor(f, points) {
+  return (points?.matches || []).find((m) => m.date === f.date && m.teams?.length === 2 && m.teams.includes(f.a) && m.teams.includes(f.b)) || null;
+}
+// Bonus per team from right picks, counting only fixtures already revealed.
+export function predictionBonus({ fixtures, preds, points, pts, now }) {
+  const bonus = {};
+  if (!pts) return bonus;
+  for (const [fid, f] of Object.entries(fixtures || {})) {
+    if (!revealed(f, now)) continue;
+    const m = resultFor(f, points);
+    if (!m || (m.winner !== f.a && m.winner !== f.b)) continue;
+    for (const [tid, p] of Object.entries(preds?.[fid] || {})) if (p?.w === m.winner) bonus[tid] = (bonus[tid] || 0) + pts;
+  }
+  return bonus;
 }
 
 // Season totals for every player in the pool (for the Players tab).

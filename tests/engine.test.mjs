@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../js/engine.js';
-import { leaderboard, capsFor, istDate } from '../js/league.js';
+import { leaderboard, capsFor, istDate, predictionBonus, revealed, fixtureStart } from '../js/league.js';
 import { LocalDB } from '../js/db.js';
 
 const P = {
@@ -247,4 +247,25 @@ test('trades check squads and move points by date', () => {
   const rows = leaderboard({ teams: { t1: {}, t2: {} }, sold: after.sold, caps: {}, points, moves: after.moves });
   const tot = Object.fromEntries(rows.map((r) => [r.tid, r.total]));
   assert.deepEqual(tot, { t1: 22, t2: 20 });
+});
+
+test('match picks stay hidden until the next IST day and add bonus', () => {
+  const fixtures = { f1: { id: 'f1', date: '2027-04-01', time: '19:30', a: 'CSK', b: 'MI' }, f2: { id: 'f2', date: '2027-04-02', time: '15:30', a: 'RCB', b: 'KKR' } };
+  const preds = { f1: { t1: { w: 'CSK' }, t2: { w: 'MI' } }, f2: { t1: { w: 'RCB' }, t2: { w: 'RCB' } } };
+  const points = { matches: [
+    { id: 'm1', date: '2027-04-01', teams: ['MI', 'CSK'], winner: 'CSK', players: {} },
+    { id: 'm2', date: '2027-04-02', teams: ['RCB', 'KKR'], winner: 'RCB', players: {} },
+  ] };
+  assert.equal(fixtureStart(fixtures.f1), Date.parse('2027-04-01T14:00:00Z'));
+  const lateSameDay = Date.parse('2027-04-01T18:00:00Z'); // 11:30 PM IST, still Apr 1
+  assert.equal(revealed(fixtures.f1, lateSameDay), false);
+  assert.deepEqual(predictionBonus({ fixtures, preds, points, pts: 25, now: lateSameDay }), {});
+  const nextMorning = Date.parse('2027-04-01T19:00:00Z'); // 12:30 AM IST Apr 2
+  assert.deepEqual(predictionBonus({ fixtures, preds, points, pts: 25, now: nextMorning }), { t1: 25 });
+  const later = Date.parse('2027-04-03T02:00:00Z');
+  assert.deepEqual(predictionBonus({ fixtures, preds, points, pts: 25, now: later }), { t1: 50, t2: 25 });
+  assert.deepEqual(predictionBonus({ fixtures, preds, points, pts: 0, now: later }), {});
+  const rows = leaderboard({ teams: { t1: {}, t2: {} }, sold: {}, caps: {}, points, bonus: { t2: 25 } });
+  assert.equal(rows[0].tid, 't2');
+  assert.equal(rows[0].total, 25);
 });

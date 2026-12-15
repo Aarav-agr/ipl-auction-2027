@@ -195,3 +195,9 @@ details.prev { margin-top:8px; } details.prev summary { color:var(--muted); padd
 .pick { background:transparent; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:6px 9px; font:inherit; font-size:13px; cursor:pointer; }
 .pick.on { border-color:var(--accent); background:#3a2c0c; }
 .pick .rp { min-width:30px; padding:3px 4px; }
+
+/* match predictions */
+.fx { padding: 10px 0; border-top: 1px solid var(--line); }
+.fx:first-of-type { border-top: 0; }
+.fx .inline { margin: 8px 0 4px; }
+.fx .pick { min-width: 72px; }

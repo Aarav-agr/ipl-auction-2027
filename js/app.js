@@ -1,7 +1,7 @@
 import { FIREBASE_CONFIG } from './config.js';
 import { openDB } from './db.js';
 import * as E from './engine.js';
-import { leaderboard, playerTotals, capsFor, istDate } from './league.js';
+import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, revealed, resultFor, predictionBonus } from './league.js';
 
 const $app = document.getElementById('app');
 const COLORS = ['#f5a623', '#4a90e2', '#e94e77', '#50e3c2', '#b388ff', '#7ed321', '#ff7043', '#26c6da', '#ffd54f', '#90a4ae'];
@@ -16,7 +16,7 @@ const EMOJIS = ['🦁', '🐯', '🦅', '🐺', '🦈', '🐉', '🔥', '⚡', '
 const STEPS = [[0, 'IPL style (₹5 L to ₹25 L)'], [5, '₹5 L every time'], [10, '₹10 L every time'], [25, '₹25 L every time'], [50, '₹50 L every time']];
 const ORDERS = [['sets', 'IPL-style sets (Marquee first)'], ['random', 'Random'], ['marquee', 'Big names first'], ['role', 'By role (WK, BAT, AR, BOWL)'], ['team', 'By IPL team']];
 
-let db, PLAYERS = [], BY_ID = {}, IPL_TEAMS = {}, SETS = [], POINTS = { matches: [], history: {} };
+let db, PLAYERS = [], BY_ID = {}, IPL_TEAMS = {}, SETS = [], POINTS = { matches: [], history: {} }, FIXTURES = {};
 let prevChat = null;
 let room = null, code = null, unsub = null, tab = 'auction', ui = {};
 
@@ -82,6 +82,10 @@ async function loadPoints() {
   try {
     const r = await fetch('data/points.json?v=' + Date.now());
     if (r.ok) { POINTS = await r.json(); if (room) render(); }
+  } catch { /* keep last copy */ }
+  try {
+    const r = await fetch('data/fixtures.json?v=' + Date.now());
+    if (r.ok) { const fx = (await r.json()).fixtures || []; FIXTURES = Object.fromEntries(fx.filter((f) => f.id && f.date && f.a && f.b).map((f) => [f.id, f])); if (room) render(); }
   } catch { /* keep last copy */ }
 }
 
@@ -164,6 +168,7 @@ function settingsFields(s) {
       ${num('overseasMax', 'Max overseas (0 = no limit)', s.overseasMax, 0, 40)}
       ${sel('mode', 'Bidding', [['app', 'Everyone bids on phone'], ['verbal', 'Host records bids']], s.mode)}
       ${num('topN', 'Leaderboard "top players" view', s.topN, 1, 40)}
+      ${num('predPts', 'Points for a right match pick (0 = off)', s.predPts ?? 0, 0, 200)}
     </div>
     <details class="adv"><summary>More options</summary>
       <div class="grid2">
@@ -186,7 +191,7 @@ function readSettings(form) {
     purse: Math.round(n('purse', d.purse / 100) * 100), squadSize: n('squadSize', d.squadSize),
     timer: n('timer', d.timer), overseasMax: n('overseasMax', d.overseasMax), mode: f.get('mode') || d.mode,
     bestN: 0, topN: n('topN', d.topN), order: f.get('order') || d.order, step: n('step', 0),
-    cX: n('cX', d.cX), vcX: n('vcX', d.vcX), showNext: f.get('showNext') === 'on', trades: f.get('trades') === 'on',
+    cX: n('cX', d.cX), vcX: n('vcX', d.vcX), showNext: f.get('showNext') === 'on', trades: f.get('trades') === 'on', predPts: n('predPts', d.predPts),
     minRole: Object.fromEntries(E.ROLES.map((r) => [r, n('min' + r, 0)])),
   };
   const roleSum = Object.values(s.minRole).reduce((a, b) => a + b, 0);
@@ -282,8 +287,9 @@ function render() {
   const openAdv = $app.querySelector('details.adv')?.open;
   if (tab === 'chat') markRead();
   const unread = unreadCount();
-  const tabs = [['auction', 'Auction'], ['chat', `Chat${unread ? ` <b class="unread">${unread}</b>` : ''}`], ['squads', `Squads${openTradesForMe() ? ` <b class="unread">${openTradesForMe()}</b>` : ''}`], ['board', 'Leaderboard'], ['matches', 'Matches'], ['players', 'Players'], ['rules', 'Rules']];
-  const views = { auction: viewAuction, chat: viewChat, squads: viewSquads, board: viewBoard, matches: viewMatches, players: viewPlayers, rules: viewRules };
+  const tabs = [['auction', 'Auction'], ['chat', `Chat${unread ? ` <b class="unread">${unread}</b>` : ''}`], ['squads', `Squads${openTradesForMe() ? ` <b class="unread">${openTradesForMe()}</b>` : ''}`], ['board', 'Leaderboard'], ...(S().predPts > 0 ? [['predict', `Predict${openPicks() ? ` <b class="unread">${openPicks()}</b>` : ''}`]] : []), ['matches', 'Matches'], ['players', 'Players'], ['rules', 'Rules']];
+  const views = { auction: viewAuction, chat: viewChat, squads: viewSquads, board: viewBoard, predict: viewPredict, matches: viewMatches, players: viewPlayers, rules: viewRules };
+  if (!views[tab] || (tab === 'predict' && !(S().predPts > 0))) tab = 'auction';
   $app.innerHTML = `
     <header class="top room"><a href="#/" class="back">‹</a><div><h1>${esc(room.meta.name)}</h1>
       <p class="muted">Code <b>${esc(code)}</b>${myTid() ? ` · You are ${dot(myTid())}${teamName(myTid())}` : ' · Watching'}</p></div>
@@ -563,7 +569,8 @@ function viewTrades() {
 const topN = () => ui.topN || S().topN;
 function board(top = false, points = POINTS) {
   const s = S();
-  return leaderboard({ teams: room.teams, sold: state()?.sold, moves: state()?.moves, caps: room.caps, points, bestN: top ? topN() : 0, cX: s.cX, vcX: s.vcX });
+  const bonus = predictionBonus({ fixtures: allFixtures(), preds: room.preds, points, pts: s.predPts, now: db.now() });
+  return leaderboard({ teams: room.teams, sold: state()?.sold, moves: state()?.moves, caps: room.caps, points, bestN: top ? topN() : 0, cX: s.cX, vcX: s.vcX, bonus });
 }
 // Rank change since the latest match day.
 function rankMoves(top) {
@@ -583,6 +590,7 @@ function viewBoard() {
     <p class="muted small">${n ? `${n} match${n === 1 ? '' : 'es'} scored · updated ${POINTS.updatedAt ? new Date(POINTS.updatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : '-'}` : 'Points start with the first IPL 2027 match and update after each match.'}</p>
     ${rows.map((r) => `<details class="lb ${r.tid === myTid() ? 'me' : ''}"><summary><span class="rank">${r.rank}</span><span class="grow">${dot(r.tid)}${teamName(r.tid)} ${move(r)}</span><b>${r.total}</b></summary>
       ${bestOf(r)}
+      ${r.bonus ? `<p class="muted small">Includes +${r.bonus} from match picks.</p>` : ''}
       ${r.perMatch.slice().reverse().map((m) => `<div class="row small"><span>${matchTitle(m.id)}</span><span>${m.pts} <span class="muted">· top ${esc(BY_ID[m.top.pid]?.name)} ${m.top.pts}</span></span></div>`).join('') || '<p class="muted small">No points yet.</p>'}
     </details>`).join('')}</section>`;
 }
@@ -593,6 +601,62 @@ function bestOf(r) {
 function matchTitle(id) {
   const m = POINTS.matches.find((x) => x.id === id);
   return m ? `${m.no ? `${/^\d+$/.test(String(m.no)) ? 'M' + m.no : esc(m.no)} · ` : ''}${m.teams.join(' v ')} · ${m.date.slice(5)}` : id;
+}
+
+// ---------- predict tab ----------
+// Fixtures from data/fixtures.json plus matches the host added in this league.
+function allFixtures() {
+  const out = { ...FIXTURES };
+  for (const [id, f] of Object.entries(room?.fixtures || {})) if (f?.date && f.a && f.b) out[id] = { ...f, id, mine: true };
+  return out;
+}
+function openPicks() {
+  const t = myTid(), now = db.now();
+  if (!t || !(S().predPts > 0)) return 0;
+  return Object.values(allFixtures()).filter((f) => now < fixtureStart(f) && fixtureStart(f) - now < 36 * 3600 * 1000 && !room.preds?.[f.id]?.[t]).length;
+}
+const fxWhen = (f) => new Date(fixtureStart(f)).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+function viewPredict() {
+  const s = S(), now = db.now(), me = myTid(), ids = teamIds();
+  const fx = Object.values(allFixtures()).sort((a, b) => fixtureStart(a) - fixtureStart(b) || a.id.localeCompare(b.id));
+  const open = fx.filter((f) => now < fixtureStart(f));
+  const locked = fx.filter((f) => now >= fixtureStart(f) && !revealed(f, now));
+  const done = fx.filter((f) => revealed(f, now)).reverse();
+  const bonus = predictionBonus({ fixtures: allFixtures(), preds: room.preds, points: POINTS, pts: s.predPts, now });
+  const picks = (f) => room.preds?.[f.id] || {};
+  const count = (f) => `${Object.keys(picks(f)).filter((t) => ids.includes(t)).length} of ${ids.length} picked`;
+  const del = (f) => (isHost() && f.mine ? `<button class="chip" data-act="fxdel" data-f="${esc(f.id)}">Remove</button>` : '');
+  const head = (f) => `<div class="row"><span><b>${esc(f.a)} v ${esc(f.b)}</b> <span class="muted small">${fxWhen(f)}</span></span>${del(f)}</div>`;
+  const openCard = (f) => {
+    const mine = picks(f)[me]?.w;
+    return `<div class="fx">${head(f)}
+      ${me ? `<div class="inline">${[f.a, f.b].map((w) => `<button class="pick ${mine === w ? 'on' : ''}" data-act="pred" data-f="${esc(f.id)}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : ''}
+      <p class="muted small">${count(f)}${mine ? ` · your pick: ${esc(mine)}, you can change it until the start` : me ? ' · you haven\'t picked yet' : ''}</p></div>`;
+  };
+  const lockedCard = (f) => `<div class="fx">${head(f)}<p class="muted small">Locked. ${me ? `Your pick: <b>${esc(picks(f)[me]?.w || 'none')}</b>. ` : ''}${count(f)}. Everyone's picks and the result show tomorrow.</p></div>`;
+  const doneCard = (f) => {
+    const m = resultFor(f, POINTS), w = m && (m.winner === f.a || m.winner === f.b) ? m.winner : null;
+    const res = w ? `${esc(w)} won` : m ? 'No result' : 'Waiting for the scorecard';
+    return `<div class="fx">${head(f)}<p class="small">${res}</p>
+      ${ids.map((t) => { const p = picks(f)[t]?.w; return `<div class="row small"><span>${dot(t)}${teamName(t)}</span><span>${p ? esc(p) : '<span class="muted">no pick</span>'}${w && p === w ? ` <b class="up">+${s.predPts}</b>` : ''}</span></div>`; }).join('')}</div>`;
+  };
+  const teams = Object.keys(IPL_TEAMS);
+  const addForm = isHost() ? `<details class="adv"><summary>Add a match</summary>
+      <form id="fxform" class="grid2">
+        <label>Date<input class="keep" id="fxdate" name="date" type="date" required></label>
+        <label>Start (IST)<input class="keep" id="fxtime" name="time" type="time" value="19:30" required></label>
+        <label>Team<select class="keep" id="fxa" name="a">${teams.map((t) => `<option>${t}</option>`).join('')}</select></label>
+        <label>Against<select class="keep" id="fxb" name="b">${teams.map((t, i) => `<option ${i === 1 ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <button class="btn primary">Add match</button></form>
+      <p class="muted small">Once IPL 2027's schedule is out, every match can be loaded for you here.</p></details>` : '';
+  const sec = (title, list, card, empty) => `<section class="card"><h2>${title}</h2>${list.length ? list.map(card).join('') : `<p class="muted">${empty}</p>`}</section>`;
+  const table = done.length ? `<section class="card"><h2>Pick points so far</h2>${ids.slice().sort((a, b) => (bonus[b] || 0) - (bonus[a] || 0)).map((t) => `<div class="row"><span>${dot(t)}${teamName(t)}</span><b>${bonus[t] || 0}</b></div>`).join('')}</section>` : '';
+  return `<section class="card"><h2>Match predictions</h2>
+      <p class="muted small">Pick who wins each IPL match before it starts. Nobody sees anyone else's pick, or who got it right, until the next day. Then each right pick adds ${s.predPts} points to your team on the leaderboard.</p>${addForm}</section>
+    ${sec('Coming up', open.slice(0, 12), openCard, fx.length ? 'No matches left to pick.' : 'No matches yet. They show up here once the IPL 2027 schedule is out' + (isHost() ? ', or you can add one above.' : '.'))}
+    ${locked.length ? sec('Waiting for tomorrow', locked, lockedCard, '') : ''}
+    ${table}
+    ${done.length ? sec('Revealed', done.slice(0, 20), doneCard, '') : ''}`;
 }
 
 // ---------- matches tab ----------
@@ -660,6 +724,7 @@ function rulesList(s) {
     <li>You must keep ${fmt(E.MIN_SLOT_RESERVE)} for every empty slot in your squad, so the app stops a bid that would leave you short.</li>
     <li>Unsold players can be nominated for a re-auction at half their base price (min ${fmt(E.REAUCTION_FLOOR)}).</li>
     ${s.trades !== false ? '<li>After the auction, teams can swap players in the Squads tab if both agree. Squad size and overseas limits still apply. Points before the trade stay with the old team; the new team scores from the next day.</li>' : ''}
+    ${s.predPts > 0 ? `<li>Pick the winner of each IPL match in the Predict tab before it starts. Picks and results stay hidden until the next day, then each right pick adds ${s.predPts} points to your team.</li>` : ''}
     <li>Captain scores ${s.cX}×, vice-captain ${s.vcX}×. A change counts from the next day's matches.</li>
     <li>Every player in your squad scores in every match they play. The leaderboard also has a second view where only each team's top ${s.topN} scorers in a match count.</li></ul>`;
 }
@@ -707,6 +772,16 @@ function bindActions() {
   if (trto) trto.onchange = () => { ui.trTo = trto.value; ui.trGet = []; render(); };
   const pss = document.getElementById('pset');
   if (pss) pss.onchange = () => { ui.pset = pss.value; render(); };
+  const fxf = document.getElementById('fxform');
+  if (fxf) fxf.onsubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(fxf), date = f.get('date'), time = f.get('time') || '19:30', a = f.get('a'), b = f.get('b');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return toast('Pick a date');
+    if (a === b) return toast('Pick two different teams');
+    const id = `${date}-${a}-${b}`.replace(/[^A-Za-z0-9-]/g, '');
+    if (allFixtures()[id]) return toast('That match is already in');
+    try { await db.set(`rooms/${code}/fixtures/${id}`, { date, time, a, b }); toast('Match added'); } catch (err) { toast(err.message); }
+  };
   const pf = document.getElementById('pf');
   if (pf) pf.onchange = () => { ui.f = pf.value; render(); };
 }
@@ -831,6 +906,14 @@ async function act(a, d) {
     case 'star': { const st = myStars(); if (st[d.pid]) delete st[d.pid]; else st[d.pid] = 1; store.set(`ipl-stars-${code}`, st); render(); break; }
     case 'remove': await db.set(`rooms/${code}/removed/${d.pid}`, room.removed?.[d.pid] ? null : true); break;
     case 'copylink': await copy(d.link); break;
+    case 'pred': {
+      const f = allFixtures()[d.f];
+      if (!f || !myTid()) break;
+      if (db.now() >= fixtureStart(f)) { toast('This match has started, picks are locked'); render(); break; }
+      await db.set(`rooms/${code}/preds/${d.f}/${myTid()}`, { w: d.w, at: db.now() });
+      break;
+    }
+    case 'fxdel': if (isHost() && confirm('Remove this match and its picks?')) { await db.set(`rooms/${code}/fixtures/${d.f}`, null); await db.set(`rooms/${code}/preds/${d.f}`, null); } break;
     case 'mylink': await copy(`${location.origin}${location.pathname}#/r/${code}?key=${me().key}`); break;
   }
 }

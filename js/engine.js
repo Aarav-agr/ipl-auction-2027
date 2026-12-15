@@ -27,6 +27,7 @@ export const DEFAULT_SETTINGS = {
   vcX: 1.5,         // vice-captain multiplier
   showNext: true,   // show the next few players coming up
   trades: true,     // teams can swap players after the auction
+  predPts: 25,      // bonus points for picking a match winner right (0 = predictions off)
 };
 
 export const ROLES = ['WK', 'BAT', 'AR', 'BOWL'];
