@@ -99,7 +99,6 @@ async function boot() {
 
 // Background layers drift with the scroll (cheap: one CSS variable, set once per frame).
 function parallax() {
-  if (reduceMotion()) return;
   let queued = false;
   const set = () => {
     queued = false;
@@ -362,6 +361,7 @@ function render() {
     <header class="top room"><a href="#/" class="back" aria-label="All leagues">${icon('back')}</a><div class="grow">
       <h1>${esc(room.meta.name)}${live ? ' <span class="livedot">Live</span>' : ''}</h1>
       <p class="muted small">${myTid() ? `${dot(myTid())}${teamName(myTid())}` : 'Watching'} · <button class="codechip" data-act="copylink" data-link="${esc(`${location.origin}${location.pathname}#/r/${code}`)}" title="Copy invite link">${esc(code)}</button></p></div>
+      <span class="roll" aria-hidden="true"><i></i></span>
       <span class="over" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map((i) => `<i style="--i:${i}"></i>`).join('')}</span>
       <button class="sound" data-act="sound" title="Sound and vibration" aria-label="Sound ${soundOn() ? 'on' : 'off'}">${icon(soundOn() ? 'soundOn' : 'soundOff')}</button></header>
     <main class="${entering && !reduceMotion() ? 'enter' : ''}">${views[tab]()}</main>

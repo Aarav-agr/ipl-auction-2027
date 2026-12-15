@@ -36,10 +36,11 @@ b, strong { font-weight:600; }
   linear-gradient(90deg, transparent 22px, rgba(179,35,43,.18) 22px 23.5px, transparent 23.5px),
   repeating-linear-gradient(180deg, transparent 0 31px, rgba(31,79,138,.09) 31px 32px);
   background-position:0 calc(var(--sy) * -0.15px); }
-.seam { position:absolute; width:min(120vw, 820px); right:-38%; top:8%; opacity:.09; color:var(--red);
-  transform:rotate(calc(-18deg + var(--sy) * 0.06deg)); transform-origin:50% 50%; }
-.seam circle { fill:none; stroke:currentColor; stroke-width:3; }
-.seam path { fill:none; stroke:currentColor; stroke-width:2.2; stroke-dasharray:6 7; }
+.seam { position:absolute; width:min(130vw, 860px); right:-42%; top:3%; opacity:.17; color:var(--red);
+  transform:translate3d(0, calc(var(--sy) * -0.3px), 0) rotate(calc(-18deg + var(--sy) * 0.25deg)); transform-origin:50% 50%; animation:idle 90s linear infinite; }
+@keyframes idle { to { rotate:360deg; } }
+.seam circle { fill:none; stroke:currentColor; stroke-width:4; }
+.seam path { fill:none; stroke:currentColor; stroke-width:3; stroke-dasharray:7 7; }
 .grain { position:absolute; inset:0; opacity:.35; mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
@@ -63,6 +64,11 @@ b, strong { font-weight:600; }
   border:1.5px solid var(--red); border-radius:3px; padding:3px 5px; }
 .livedot::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--red); animation:blink 1.2s steps(2, jump-none) infinite; }
 @keyframes blink { 50% { opacity:.15; } }
+
+.roll { position:absolute; left:16px; right:98px; bottom:-8px; height:14px; pointer-events:none; }
+.roll i { position:absolute; top:0; left:calc(var(--sp) * (100% - 14px)); width:14px; height:14px; border-radius:50%; background:var(--red); border:1.5px solid var(--ink);
+  transform:rotate(calc(var(--sy) * 1.5deg)); transition:left .15s linear; }
+.roll i::after { content:""; position:absolute; inset:-1px 4px; border-left:1.5px dotted #fff7ea; border-right:1.5px dotted #fff7ea; }
 
 /* ---------- surfaces: scorecard sheets ---------- */
 .card { position:relative; background:var(--sheet); border:1.5px solid var(--ink); border-radius:4px; padding:16px; margin:16px 0; box-shadow:4px 4px 0 var(--ink); }
@@ -336,6 +342,7 @@ main.enter details.lb:nth-of-type(4) { animation-delay:.15s; } main.enter detail
 @media (max-width:360px) { .grid2 { grid-template-columns:1fr; } .dock button span { font-size:10px; } }
 
 @media (prefers-reduced-motion: reduce) {
+  /* No looping or entrance animation; the background still follows your own scrolling, gently. */
   *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
-  .paper, .seam { transform:none !important; background-position:0 0 !important; }
+  .seam { transform:rotate(calc(-18deg + var(--sy) * 0.12deg)); }
 }
