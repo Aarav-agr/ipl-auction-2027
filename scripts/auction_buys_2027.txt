@@ -1,3 +1,69 @@
-# Players bought at the real IPL 2027 auction (16 Dec 2026). Same format as retained_2027.txt:
-# team|name|role|overseas(1/0)|price_paid_lakh
-# Fill this in after the auction, then run: python3 scripts/build_players.py
+# Players bought at the real IPL 2027 auction (16 Dec 2026), from iplt20.com. team|name|role|overseas(1/0)|price_paid_lakh
+CSK|Samant Jakhar|AR|0|520
+CSK|Tushar Deshpande|BOWL|0|320
+CSK|Avesh Khan|BOWL|0|320
+CSK|Nathan Smith|AR|1|200
+CSK|Nitish Rana|BAT|0|50
+CSK|Daksh Kamra|BAT|0|30
+CSK|Prashant Veer|BAT|0|30
+DC|Sonny Baker|BOWL|1|2400
+DC|Paul Walter|BAT|1|520
+DC|Mahli Beardman|BOWL|1|440
+DC|Sukhdeep Singh Bajwa|AR|0|100
+DC|Jaydev Unadkat|BOWL|0|100
+DC|Ashwin Hebbar|BAT|0|30
+DC|Sahil Parakh|BAT|0|30
+DC|Vivek Shelar|BOWL|0|30
+DC|Aryaman Singh Dhaliwal|AR|0|30
+GT|Anrich Nortje|BOWL|1|320
+GT|Md Kounain Quraishi|AR|0|30
+GT|Yash Rathod|AR|0|30
+KKR|Ben Stokes|AR|1|1400
+KKR|Dan Lawrence|AR|1|900
+KKR|Nehal Wadhera|BAT|0|600
+KKR|Shamar Joseph|BOWL|1|75
+KKR|Rahul Tripathi|BAT|0|75
+KKR|Sairaj Patil|AR|0|30
+KKR|Yudhvir Singh Charak|BOWL|0|30
+KKR|Onkar Tarmale|BOWL|0|30
+LSG|Siddharth Joon|WK|0|1975
+LSG|Uday Saharan|BAT|0|640
+LSG|Deepak Chahar|BOWL|0|400
+LSG|Spencer Johnson|BOWL|1|200
+LSG|Dushmantha Chameera|BOWL|1|100
+LSG|Raj Limbani|BOWL|0|30
+LSG|Rohan Rana|AR|0|30
+LSG|Emanjot Singh Chahal|AR|0|30
+MI|Matheesha Pathirana|BOWL|1|2800
+MI|Krish Bhagat|BAT|0|30
+MI|Divyansh Joshi|AR|0|30
+MI|Rahul Kumar|BAT|0|30
+MI|SDNV Prasad|WK|0|30
+MI|Navpreet Singh|BOWL|0|30
+MI|Jhathavedh Subramanyan|BOWL|0|30
+MI|Kartik Yadav|AR|0|30
+PBKS|Trent Boult|BOWL|1|520
+PBKS|Akash Deep|BOWL|0|320
+PBKS|Richard Gleeson|BOWL|1|150
+PBKS|Nikhil Chaudhary|AR|1|100
+PBKS|Tejasvi Dahiya|WK|0|80
+PBKS|Kartik Chadha|BOWL|0|65
+PBKS|Aman Khan|BAT|0|30
+RCB|Tom Curran|AR|1|200
+RCB|Shahrukh Khan|BAT|0|160
+RCB|Manvanth Kumar|AR|0|30
+RCB|Pratyush Kumar|BOWL|0|30
+RCB|Badal Rawat|BOWL|0|30
+RR|Nahid Rana|BOWL|1|1500
+RR|James Coles|AR|1|720
+RR|Vikalp Tiwari|AR|0|260
+RR|JJ Basson|BOWL|1|30
+RR|Kodimela Himateja|BAT|0|30
+RR|Pukhraj Mann|BAT|0|30
+SRH|Bailapudi Yeswanth|BOWL|0|1525
+SRH|Shai Hope|WK|1|380
+SRH|Ravi Singh|BAT|0|320
+SRH|Abishek Porel|WK|0|300
+SRH|Shimron Hetmyer|BAT|1|200
+SRH|Rachin Ravindra|BAT|1|200
+SRH|Abhilash Shetty|BOWL|0|30

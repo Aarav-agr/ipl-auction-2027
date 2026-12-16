@@ -15,8 +15,9 @@ TEAMS = {
     "PBKS": "Punjab Kings", "RR": "Rajasthan Royals", "RCB": "Royal Challengers Bengaluru",
     "SRH": "Sunrisers Hyderabad",
 }
-# LSG's salaries did not come through in the IPL's PDF, so their base prices are set by hand.
-BASE_OVERRIDES = {
+# Base prices set by hand for any player whose salary is missing (none since the 16 Dec 2026 squads).
+BASE_OVERRIDES = {}
+_UNUSED = {
     "Nicholas Pooran": 200, "Mitchell Marsh": 150, "Kuldeep Yadav": 150, "Aiden Markram": 100,
     "Mayank Yadav": 100, "Josh Inglis": 100, "Sam Curran": 100, "Ayush Badoni": 50,
     "Abdul Samad": 50, "Digvesh Rathi": 50, "Mohsin Khan": 50, "Shahbaz Ahmed": 50, "Prince Yadav": 50,
@@ -70,7 +71,8 @@ def make_sets(players, tags):
 
     def add(label, group, size):
         group = sorted(group, key=worth, reverse=True)
-        chunks = [group[i:i + size] for i in range(0, len(group), size)]
+        n = -(-len(group) // size)   # as few sets as fit, then spread players evenly across them
+        chunks = [group[i * len(group) // n:(i + 1) * len(group) // n] for i in range(n)]
         for n, chunk in enumerate(chunks, 1):
             names.append(label + (f" {n}" if len(chunks) > 1 else ""))
             for p in chunk:

@@ -36,88 +36,125 @@ Vicky Ostwal
 Kanishk Chouhan
 Manimaran Siddharth
 Ravi Bishnoi
-Ravindra Jadeja
 Riyan Parag
 Harsh Dubey
 Shivang Kumar
-Liam Livingstone
 Cooper Connolly
+Bailapudi Yeswanth
+Jhathavedh Subramanyan
 
 [uncapped]
-Ayush Mhatre
-Gurjapneet Singh
-Kartik Sharma
-Mukesh Choudhary
-Ramakrishna Ghosh
-Shreyas Gopal
-Urvil Patel
-Jack Edwards
-Ashutosh Sharma
-Auqib Nabi Dar
-Madhav Tiwari
-Sameer Rizvi
-Tripurana Vijay
-Vipraj Nigam
-Zeeshan Ansari
-Anuj Rawat
-Arshad Khan
-Ashok Sharma
-Gurnoor Singh Brar
-Kumar Kushagra
-Manav Suthar
-Nishant Sindhu
-Angkrish Raghuvanshi
-Anukul Roy
-Kartik Tyagi
-Prashant Solanki
-Sarthak Ranjan
-Saurabh Dubey
-Vaibhav Arora
+# From iplt20.com squad pages (16 Dec 2026).
 Abdul Samad
+Abhilash Shetty
+Abhinandan Singh
+Abishek Porel
 Akash Singh
 Akshat Raghuwanshi
+Aman Khan
+Aman Rao Perala
+Angkrish Raghuvanshi
+Aniket Verma
+Anuj Rawat
+Anukul Roy
 Arjun Tendulkar
+Arshad Khan
 Arshin Kulkarni
-Ayush Badoni
-Digvesh Rathi
-Mohsin Khan
-Mukul Choudhary
-Prince Yadav
+Aryaman Singh Dhaliwal
+Ashutosh Sharma
 Ashwani Kumar
-Naman Dhir
-Raghu Sharma
-Raj Angad Bawa
+Ashwin Hebbar
+Ayush Badoni
+Ayush Mhatre
+Badal Rawat
+Bailapudi Yeswanth
+Brijesh Sharma
+Daksh Kamra
+Digvesh Rathi
+Divyansh Joshi
+Emanjot Singh Chahal
+Eshan Malinga
+Gurjapneet Singh
 Harnoor Pannu
 Harpreet Brar
-Musheer Khan
-Prabhsimran Singh
-Priyansh Arya
-Shashank Singh
-Suryansh Shedge
-Vishnu Vinod
-Vyshak Vijaykumar
-Yash Thakur
-Abhinandan Singh
+JJ Basson
+Jhathavedh Subramanyan
 Kanishk Chouhan
-Rasikh Dar
-Suyash Sharma
-Vicky Ostwal
-Yash Dayal
-Aman Rao Perala
-Brijesh Sharma
-Manimaran Siddharth
-Shubham Dubey
-Sushant Mishra
-Vaibhav Sooryavanshi
-Yash Raj Punja
-Aniket Verma
-Harsh Dubey
+Kartik Chadha
+Kartik Sharma
+Kartik Tyagi
+Kartik Yadav
+Kodimela Himateja
 Krains Fuletra
+Krish Bhagat
+Kumar Kushagra
+Madhav Tiwari
+Manimaran Siddharth
+Manvanth Kumar
+Md Kounain Quraishi
+Mohsin Khan
+Mukesh Choudhary
+Mukul Choudhary
+Musheer Khan
+Navpreet Singh
+Nehal Wadhera
+Nishant Sindhu
+Nitish Rana
+Onkar Tarmale
+Paul Walter
+Prabhsimran Singh
 Praful Hinge
+Prashant Solanki
+Prashant Veer
+Pratyush Kumar
+Priyansh Arya
+Pukhraj Mann
+Raghu Sharma
+Rahul Kumar
+Rahul Tewatia
+Raj Angad Bawa
+Raj Limbani
+Ramakrishna Ghosh
+Rasikh Dar
+Ravi Singh
+Rohan Rana
+SDNV Prasad
+Sahil Parakh
+Sai Kishore
+Sairaj Patil
 Sakib Hussain
 Salil Arora
+Samant Jakhar
+Sameer Rizvi
+Sarthak Ranjan
+Saurabh Dubey
+Shahbaz Ahmed
+Shahrukh Khan
+Shashank Singh
 Shivang Kumar
+Shreyas Gopal
+Shubham Dubey
+Siddharth Joon
 Smaran Ravichandran
+Sukhdeep Singh Bajwa
+Sushant Mishra
+Suyash Sharma
+Tejasvi Dahiya
+Tripurana Vijay
+Uday Saharan
+Urvil Patel
+Vaibhav Arora
+Vicky Ostwal
+Vikalp Tiwari
+Vipraj Nigam
+Vishnu Vinod
+Vivek Shelar
+Vyshak Vijaykumar
+Yash Dayal
+Yash Raj Punja
+Yash Rathod
+Yudhvir Singh Charak
+Zeeshan Ansari
 
 [marquee]
 # Players named here always go in the Marquee sets, on top of the biggest salaries.
