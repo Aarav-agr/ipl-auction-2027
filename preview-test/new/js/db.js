@@ -134,6 +134,13 @@ export class LocalDB {
     this._write(setIn(tree, path, clone(next)));
     return { committed: true, value: normalize(clone(next)) };
   }
+  // Marks this page as open until it closes.
+  presence(path, value) {
+    this.set(path, value);
+    const off = () => { globalThis.removeEventListener?.('pagehide', off); this.set(path, null); };
+    globalThis.addEventListener?.('pagehide', off);
+    return off;
+  }
   subscribe(path, cb, _onErr, _opts) {
     const s = { path, cb, last: undefined };
     this.subs.add(s);
@@ -168,11 +175,11 @@ export class FirebaseDB {
     dbMod.onValue(dbMod.ref(fdb, '.info/connected'), (s) => {
       const on = !!s.val();
       if (on) db.wasOnline = true;
-      if (on !== db.online) { db.online = on; db.onOnline?.(on); }
+      if (on !== db.online) { db.online = on; db.onOnline?.(on); if (on) for (const f of db.back) f(); }
     });
     return db;
   }
-  constructor(mod, db) { this.m = mod; this.db = db; this.offset = 0; this.mode = 'firebase'; this.online = false; this.wasOnline = false; }
+  constructor(mod, db) { this.m = mod; this.db = db; this.offset = 0; this.mode = 'firebase'; this.online = false; this.wasOnline = false; this.back = new Set(); }
   now() { return Date.now() + this.offset; }
   // The server's clock, filled in by the database when the write arrives.
   ts() { return this.m.serverTimestamp(); }
@@ -191,6 +198,16 @@ export class FirebaseDB {
   async transaction(path, fn) {
     const res = await this.m.runTransaction(this.r(path), (cur) => fn(cur), { applyLocally: false });
     return { committed: res.committed, value: res.snapshot.val() };
+  }
+  // Marks this page as open. The database itself clears the mark when the connection goes, and it
+  // is set again after every reconnect.
+  presence(path, value) {
+    const ref = this.r(path), leave = this.m.onDisconnect(ref);
+    const mark = () => leave.remove().then(() => (gone ? null : this.m.set(ref, value))).catch(() => {});
+    let gone = false;
+    this.back.add(mark);
+    if (this.online) mark();
+    return () => { gone = true; this.back.delete(mark); leave.cancel().catch(() => {}); this.m.set(ref, null).catch(() => {}); };
   }
   // onErr runs if the database refuses the read (for example picks before the reveal time).
   // opts.last: only the newest N entries. opts.retry: ask again this many times if refused.

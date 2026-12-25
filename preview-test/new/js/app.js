@@ -1,5 +1,6 @@
 import { FIREBASE_CONFIG } from './config.js';
 import { morph } from './morph.js?v=9';
+import { analyse, fairPrices, FORM } from './analysis.js?v=9';
 import { marketPrices } from './market.js?v=9';
 import { openDB } from './db.js?v=9';
 import * as E from './engine.js?v=9';
@@ -26,7 +27,7 @@ let parts = {}, loaded = new Set(), roomSubs = [], predSubs = {}, secretSub = nu
 
 // ---------- small helpers ----------
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmt = E.fmt;
+const fmt = (x) => E.fmt(x).replace(' ', '\u00a0'); // never split a price over two lines
 const store = {
   get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
@@ -103,8 +104,19 @@ async function boot() {
   $app.addEventListener('click', onClick);
   window.addEventListener('hashchange', route);
   setInterval(tick, 250);
+  setInterval(() => { if (room && Date.now() - (stayAwake.no || 0) > 60000) stayAwake(); }, 3000);
   parallax();
   route();
+}
+
+// Keeps the screen on while the auction is live, so nobody misses a player.
+let wake = null;
+async function stayAwake() {
+  const want = phase() === 'live' && document.visibilityState === 'visible' && myTid();
+  if (want && !wake && navigator.wakeLock) {
+    wake = 'asking';
+    try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } catch { wake = null; stayAwake.no = Date.now(); }
+  } else if (!want && wake?.release) { wake.release().catch(() => {}); wake = null; }
 }
 
 // Background layers drift with the scroll (cheap: one CSS variable, set once per frame).
@@ -157,11 +169,10 @@ function renderHome() {
     <header class="hero">
       <div class="brand"><i class="ball"></i><b>Friends League</b><span>IPL 2027</span></div>
       <h1>Run your own IPL auction.<br><em>Then play it out all season.</em></h1>
-      <p class="lede">Bid against your friends live from your phones, build a ${E.DEFAULT_SETTINGS.squadSize}-player squad, and watch the table move after every IPL match.</p>
       ${tickerHtml()}
       <div class="facts"><div><b>${PLAYERS.length}</b><span>players</span></div><div><b>${teams}</b><span>IPL teams</span></div><div><b>${fmt(E.DEFAULT_SETTINGS.purse)}</b><span>purse each</span></div></div>
     </header>
-    ${db.mode === 'local' ? `<div class="note">Demo mode: nothing is saved online. Start a league, then add practice teams in the waiting room to try the auction on your own.</div>` : ''}
+    ${db.mode === 'local' ? `<div class="note">Demo: nothing is saved online. Add practice teams in the waiting room.</div>` : ''}
     ${rooms.length ? `<section class="mine"><h2 class="label">Your leagues</h2>${rooms.map(([c, r]) => `<a class="league" href="#/r/${c}"><div><b>${esc(r.league || c)}</b><span>${esc(r.name)}</span></div><code>${c}</code></a>`).join('')}</section>` : ''}
     <section class="card start">
       <div class="seg"><button class="${mode === 'join' ? 'on' : ''}" data-home="join">Join a league</button><button class="${mode === 'create' ? 'on' : ''}" data-home="create">Start a league</button></div>
@@ -173,15 +184,9 @@ function renderHome() {
         <div class="grid2"><label>League name<input name="league" placeholder="e.g. Sunday Gang" maxlength="30" required></label>
         <label>Your team name<input name="team" placeholder="e.g. Bandra Blasters" maxlength="24" required></label></div>
         <details class="setup"><summary>Rules and purse <span class="muted small">${fmt(E.DEFAULT_SETTINGS.purse)} · ${E.DEFAULT_SETTINGS.squadSize} players · ${E.DEFAULT_SETTINGS.timer}s timer</span></summary>${settingsFields(E.withDefaults({}))}</details>
-        <button class="btn primary wide">Create league</button>
-        <p class="muted small">Everything can be changed in the waiting room until the auction starts.</p></form>`}
+        <button class="btn primary wide">Create league</button></form>`}
     </section>
-    <section class="how">
-      <div><b>1</b><p><strong>Make a league.</strong> Share the 5-letter code on WhatsApp.</p></div>
-      <div><b>2</b><p><strong>Auction night.</strong> ${E.DEFAULT_SETTINGS.timer}-second lots, live on every phone, with chat.</p></div>
-      <div><b>3</b><p><strong>The season.</strong> Fantasy points land after each match. Pick your captain.</p></div>
-    </section>
-    <footer class="foot muted tiny">Free and private. Scorecards from Cricsheet, points on the Dream11 T20 system.</footer>`;
+    <footer class="foot muted tiny">Scorecards from Cricsheet</footer>`;
   $app.querySelectorAll('[data-home]').forEach((b) => (b.onclick = () => { ui.home = b.dataset.home; renderHome(); }));
   if (!document.getElementById('join')) { bindCreate(); return; }
   document.getElementById('join').onsubmit = once(async (e) => {
@@ -231,10 +236,10 @@ function settingsFields(s) {
       ${num('purse', 'Purse (₹ crore)', s.purse / 100, 10, 500, 0.5)}
       ${num('squadSize', 'Squad size', s.squadSize, 5, 40)}
       ${num('timer', 'Bid timer (sec)', s.timer, 5, 60)}
-      ${num('overseasMax', 'Max overseas (0 = no limit)', s.overseasMax, 0, 40)}
+      ${num('overseasMax', 'Max overseas', s.overseasMax, 0, 40)}
       ${sel('mode', 'Bidding', [['app', 'Everyone bids on phone'], ['verbal', 'Host records bids']], s.mode)}
-      ${num('topN', 'Leaderboard "top players" view', s.topN, 1, 40)}
-      ${num('predPts', 'Points for a right match pick (0 = off)', s.predPts ?? 0, 0, 200)}
+      ${num('topN', 'Top players view', s.topN, 1, 40)}
+      ${num('predPts', 'Points per right pick', s.predPts ?? 0, 0, 200)}
     </div>
     <details class="adv"><summary>More options</summary>
       <div class="grid2">
@@ -243,12 +248,12 @@ function settingsFields(s) {
         ${num('cX', 'Captain points ×', s.cX, 1, 5, 0.5)}
         ${num('vcX', 'Vice-captain points ×', s.vcX, 1, 5, 0.5)}
       </div>
-      <p class="muted small">Fewest players of each role a squad must have</p>
+      <p class="label">Fewest per squad</p>
       <div class="grid4">${E.ROLES.map((r) => num('min' + r, ROLE_NAME[r], s.minRole[r] || 0, 0, 15)).join('')}</div>
-      <label class="check"><input type="checkbox" class="keep" id="set-showNext" name="showNext" ${s.showNext ? 'checked' : ''}> Show the next 3 players coming up</label>
-      <label class="check"><input type="checkbox" class="keep" id="set-trades" name="trades" ${s.trades !== false ? 'checked' : ''}> Allow trades between teams after the auction</label>
-      <label class="check"><input type="checkbox" class="keep" id="set-injuries" name="injuries" ${s.injuries !== false ? 'checked' : ''}> Allow injury replacements from the market mid-season (host approves)</label>
-      <label class="check"><input type="checkbox" class="keep" id="set-injTopOnly" name="injTopOnly" ${s.injTopOnly !== false ? 'checked' : ''}> Only for players in a team's top ${s.topN}</label>
+      <label class="check"><input type="checkbox" class="keep" id="set-showNext" name="showNext" ${s.showNext ? 'checked' : ''}> Show the next 3 players</label>
+      <label class="check"><input type="checkbox" class="keep" id="set-trades" name="trades" ${s.trades !== false ? 'checked' : ''}> Trades after the auction</label>
+      <label class="check"><input type="checkbox" class="keep" id="set-injuries" name="injuries" ${s.injuries !== false ? 'checked' : ''}> Injury replacements (host approves)</label>
+      <label class="check"><input type="checkbox" class="keep" id="set-injTopOnly" name="injTopOnly" ${s.injTopOnly !== false ? 'checked' : ''}> Only a team's top ${s.topN} can be replaced</label>
     </details>`;
 }
 
@@ -352,6 +357,7 @@ function closeRoom() {
 }
 
 const CHAT_KEEP = 150; // newest messages each phone loads
+const CONN = rid(4); // this open page, so two pages of one team count once
 const ROOM_PARTS = ['meta', 'teams', 'state', 'chat', 'caps', 'removed', 'fixtures'];
 function openRoom(c, key) {
   if (code === c) { if (key) claim(c, key); return; }
@@ -361,6 +367,7 @@ function openRoom(c, key) {
   for (const k of ROOM_PARTS) {
     roomSubs.push(db.subscribe(`rooms/${c}/${k}`, (v) => { if (code === c) gotPart(k, v); }, () => { if (code === c) gotPart(k, null); }, { retry: 5, last: k === 'chat' ? CHAT_KEEP : 0 }));
   }
+  roomSubs.push(db.subscribe(`rooms/${c}/online`, (v) => { if (code === c) { parts.online = v || {}; if (room) schedule(); } }, () => { if (code === c) parts.online = null; }));
   roomSubs.push(db.subscribe(`rooms/${c}/members/${db.uid}`, (v) => { if (code === c) gotPart('member', v); }, () => { if (code === c) gotPart('member', null); }, { retry: 5 }));
   if (key) claim(c, key);
 }
@@ -399,6 +406,7 @@ function gotPart(k, v) {
       secretSub = null; secretFor = t; parts.secret = null; parts.mine = null;
       if (t) {
         const c = code, subs = [
+          db.presence(`rooms/${c}/online/${db.uid}-${CONN}`, t),
           db.subscribe(`rooms/${c}/secret/${t}`, (x) => { if (code === c) { parts.secret = x; rebuild(); } }, () => {}),
           db.subscribe(`rooms/${c}/predsMine/${t}`, (x) => { if (code === c) { parts.mine = x; rebuild(); } }, () => {}),
         ];
@@ -462,6 +470,9 @@ const state = () => room?.state || null;
 const phase = () => state()?.phase || 'lobby';
 function poolIds(r = room) { return PLAYERS.filter((p) => !r?.removed?.[p.id]).map((p) => p.id); }
 const teamName = (tid) => esc(room?.teams?.[tid]?.name || '?');
+// Teams with the site open right now. null when the database doesn't share it.
+const onlineTeams = () => (parts.online ? new Set(Object.values(parts.online).filter((t) => room?.teams?.[t])) : null);
+const here = (tid) => { const o = onlineTeams(); return o ? `<i class="here ${o.has(tid) ? 'on' : ''}" title="${o.has(tid) ? 'Online' : 'Away'}"></i>` : ''; };
 const dot = (tid) => {
   const t = room?.teams?.[tid];
   return t?.emoji ? `<i class="badge" style="background:${safeColor(t.color)}">${esc(safeEmoji(t.emoji))}</i>` : `<i class="dot" style="background:${safeColor(t?.color)}"></i>`;
@@ -470,6 +481,11 @@ const dot = (tid) => {
 // Sounds, vibration and the SOLD banner when the shared state changes.
 function events(a, b) {
   if (!a || !b) return;
+  if (b.phase === 'live' && b.cur && b.cur.pid !== a.cur?.pid) {
+    const stars = myStars(), next = (b.queue || []).slice((b.idx || 0) + 1).find((p) => !b.sold?.[p]);
+    const hit = stars[b.cur.pid] ? `⭐ ${BY_ID[b.cur.pid]?.name} is up now` : stars[next] ? `⭐ ${BY_ID[next]?.name} is next` : '';
+    if (hit) { toast(hit); beep(1175, 160); buzz([80, 60, 80]); }
+  }
   const mine = myTid(), ca = a.cur, cb = b.cur;
   if (ca && (!cb || cb.pid !== ca.pid) && a.phase === 'live') {
     const sale = b.sold?.[ca.pid], p = BY_ID[ca.pid];
@@ -540,8 +556,9 @@ function render() {
   if (!$app.querySelector('header.room')) $app.innerHTML = '';
   morph($app, `
     <header class="top room"><a href="#/" class="back" aria-label="All leagues">${icon('back')}</a><div class="grow">
-      <h1>${esc(room.meta.name)}${live ? ' <span class="livedot">Live</span>' : ''}</h1>
-      <p class="muted small">${myTid() ? `${dot(myTid())}${teamName(myTid())}` : 'Watching'} · <button class="codechip" data-act="copylink" data-link="${esc(`${location.origin}${location.pathname}#/r/${code}`)}" title="Copy invite link">${esc(code)}</button></p></div>
+      <h1><span class="ttl">${esc(room.meta.name)}</span>${live ? ' <span class="livedot">Live</span>' : ''}</h1>
+      <p class="muted small"><span class="tn">${myTid() ? `${dot(myTid())}${teamName(myTid())}` : 'Watching'}</span><button class="codechip" data-act="copylink" data-link="${esc(`${location.origin}${location.pathname}#/r/${code}`)}" title="Copy invite link">${esc(code)}</button></p></div>
+      ${onlineTeams()?.size ? `<button class="online" data-act="online" aria-label="${onlineTeams().size} of ${teamIds().length} teams online"><i class="here on"></i>${onlineTeams().size}/${teamIds().length}</button>` : ''}
       <span class="roll" aria-hidden="true"><i></i></span>
       <span class="over" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map((i) => `<i style="--i:${i}"></i>`).join('')}</span>
       <button class="sound" data-act="sound" title="Sound and vibration" aria-label="Sound ${soundOn() ? 'on' : 'off'}">${icon(soundOn() ? 'soundOn' : 'soundOff')}</button></header>
@@ -594,35 +611,45 @@ function viewAuction() {
     const tc = IPL_COLORS[p.team] || '#444';
     const lead = cur.bidder && cur.bidder === mine;
     html += `<section class="card block" data-key="b-${cur.pid}" style="--tc:${tc}">
-      <div class="muted small">Round ${st.round}${s.order === 'sets' && setName(cur.pid) ? ` · <b>${esc(setName(cur.pid))}</b>` : ''} · Player ${st.idx + 1} of ${st.queue.length}${myStars()[cur.pid] ? ' · ⭐ on your list' : ''}</div>
+      <div class="lotline small"><span>${myStars()[cur.pid] ? '⭐ ' : ''}${st.round > 1 ? 'Re-auction' : s.order === 'sets' && setName(cur.pid) ? esc(setName(cur.pid)) : 'Lot'} · ${st.idx + 1}/${st.queue.length}</span><span class="muted">${timeLeft(st)}</span></div>
       <div class="phead"><div class="avatar">${initials(p.name)}</div><div><h2 class="pname">${esc(p.name)}</h2>
-        <div class="tags"><span class="ipl">${esc(p.team)}</span><span>${ROLE_NAME[p.role] || p.role}</span>${p.overseas ? '<span class="os">Overseas</span>' : ''}<span>Base ${fmt(cur.base)}</span></div></div></div>
+        <div class="tags"><span class="ipl">${esc(p.team)}</span><span>${ROLE_NAME[p.role] || p.role}</span>${p.overseas ? '<span class="os">Overseas</span>' : ''}</div></div></div>
       ${statsPanel(cur.pid)}
       <div class="bidline"><div><div class="muted small">${cur.bidder ? 'Highest bid' : 'Opening bid'}</div>
         <div class="big ${lead ? 'lead' : ''} ${bidPop(cur)}" data-rk="${cur.pid}${cur.bid}">${fmt(cur.bidder ? cur.bid : cur.base)}</div><div>${cur.bidder ? `${dot(cur.bidder)}${teamName(cur.bidder)}${lead ? ' <b class="you">You lead</b>' : ''}` : '<span class="muted">No bids yet</span>'}</div></div>
         ${s.mode === 'app' ? `<div class="ringwrap"><svg viewBox="0 0 100 100" class="ring"><circle cx="50" cy="50" r="44" class="trk"/><circle cx="50" cy="50" r="44" class="fg" id="ringfg"/></svg><div class="clock" id="clock">${cur.paused ? 'II' : ''}</div></div>` : '<div class="clock" id="clock"></div>'}</div>
       ${s.mode === 'app' && mine ? bidButtons(cur) : ''}
       ${s.mode === 'verbal' && isHost() ? verbalControls(cur) : ''}
-      ${s.mode === 'verbal' && !isHost() ? '<p class="muted">Call your bids out loud. The host records the sale.</p>' : ''}
-      ${isHost() ? `<div class="hostbar"><button class="btn" data-act="pause">${cur.paused ? 'Resume' : 'Pause'}</button>
+      ${s.mode === 'verbal' && !isHost() ? '<p class="muted">Bid out loud. The host records the sale.</p>' : ''}
+      ${isHost() ? `<div class="hostbar three"><button class="btn" data-act="pause">${cur.paused ? 'Resume' : 'Pause'}</button>
         ${s.mode === 'app' ? `<button class="btn" data-act="closenow">${cur.bidder ? 'Sell now' : 'Mark unsold'}</button>` : ''}
-        <button class="btn" data-act="undo" ${st.lastSold?.length ? '' : 'disabled'}>Undo last sale</button></div>` : ''}
+        <button class="btn" data-act="undo" ${st.lastSold?.length ? '' : 'disabled'}>Undo sale</button></div>` : ''}
     </section>`;
     if (s.showNext) {
       const next = [];
       for (let i = st.idx + 1; i < st.queue.length && next.length < 3; i++) if (!st.sold?.[st.queue[i]]) next.push(st.queue[i]);
       if (next.length) html += `<section class="card"><h3>Coming up</h3>${next.map((pid) => { const q = BY_ID[pid] || { name: pid };
-        return `<div class="row"><span>${pill(q.role)} ${esc(q.name)} <span class="muted small">${q.team}${q.overseas ? ' · OS' : ''}${s.order === 'sets' && setName(pid) ? ` · ${esc(setName(pid))}` : ''}</span></span><span class="small">${fmt(st.bases?.[pid] ?? q.base)}</span></div>`; }).join('')}</section>`;
+        return `<div class="row"><span>${pill(q.role)} ${esc(q.name)} <span class="muted small">${q.team}${q.overseas ? ' · OS' : ''}</span></span><span class="small">${fmt(st.bases?.[pid] ?? q.base)}</span></div>`; }).join('')}</section>`;
     }
   }
   if (ph === 'live' || ph === 'nominate') html += `<section class="card"><h3>Chat</h3>${chatBox(4, 'chatlist')}</section>`;
   if (ph === 'nominate') html += viewNominate();
-  if (ph === 'done') html += `<section class="card"><h2>Auction complete</h2><p>Set your captain and vice-captain in the Squads tab. Points come in after each IPL match.</p>
+  if (ph === 'done') html += `<section class="card"><h2>Auction complete</h2><p>Pick your captain and vice-captain in Squads.</p>
     ${isHost() && canReopen(st) ? '<button class="btn" data-act="reopen">Reopen re-auction</button>' : ''}</section>`;
-  if (st.lastSold?.length) html += `<section class="card"><h3>Last sold</h3>${st.lastSold.map((pid) => `<div class="row"><span>${esc(BY_ID[pid]?.name || pid)}</span><span>${dot(st.sold[pid]?.t)}${teamName(st.sold[pid]?.t)} · <b>${fmt(st.sold[pid]?.p)}</b></span></div>`).join('')}</section>`;
+  if (st.lastSold?.length) html += `<section class="card"><h3>Last sold</h3>${st.lastSold.map((pid) => `<div class="row"><span>${esc(BY_ID[pid]?.name || pid)}<span class="muted small sub">${dot(st.sold[pid]?.t)}${teamName(st.sold[pid]?.t)}</span></span><span class="rv"><b>${fmt(st.sold[pid]?.p)}</b></span></div>`).join('')}</section>`;
   html += pursesCard();
   html += salesLog();
   return html;
+}
+
+// How long the rest should take, from the pace of the last sales (long breaks don't count).
+function timeLeft(st) {
+  const at = Object.values(st.sold || {}).map((x) => x.at).filter(Boolean).sort((a, b) => a - b).slice(-16);
+  if (at.length < 6) return '';
+  const gaps = at.slice(1).map((t, i) => t - at[i]).sort((a, b) => a - b), mid = gaps[Math.floor(gaps.length / 2)];
+  const left = st.queue.length - st.idx, share = Object.keys(st.sold).length / Math.max(1, Object.keys(st.sold).length + Object.keys(st.unsold || {}).length);
+  const min = Math.max(1, Math.round((mid * left * share) / 60000));
+  return min >= 60 ? `about ${Math.floor(min / 60)} h ${min % 60 ? `${min % 60} min ` : ''}left` : `about ${min} min left`;
 }
 
 function salesLog() {
@@ -632,9 +659,9 @@ function salesLog() {
   const byTime = sold.slice().sort((a, b) => b.at - a.at);
   const total = sold.reduce((a, x) => a + x.p, 0);
   return `<section class="card"><h3>Biggest buys</h3>
-    ${big.map((x, i) => `<div class="row"><span>${i + 1}. ${esc(BY_ID[x.pid]?.name || x.pid)} <span class="muted small">${BY_ID[x.pid]?.team || ''}</span></span><span>${dot(x.t)}<b>${fmt(x.p)}</b></span></div>`).join('')}
-    <details><summary class="small">All ${sold.length} sales · ${fmt(total)} spent</summary>
-    ${byTime.map((x) => `<div class="row small"><span>${esc(BY_ID[x.pid]?.name || x.pid)}${x.r > 1 ? ' <span class="muted">(re-auction)</span>' : ''}</span><span>${dot(x.t)}${teamName(x.t)} · ${fmt(x.p)}</span></div>`).join('')}</details></section>`;
+    ${big.map((x, i) => `<div class="row"><span>${i + 1}. ${esc(BY_ID[x.pid]?.name || x.pid)} <span class="muted small">${BY_ID[x.pid]?.team || ''}</span></span><span class="rv one">${dot(x.t)}<b>${fmt(x.p)}</b></span></div>`).join('')}
+    <details class="adv"><summary class="small">All ${sold.length} sales · ${fmt(total)} spent</summary>
+    ${byTime.map((x) => `<div class="row small"><span>${esc(BY_ID[x.pid]?.name || x.pid)}${x.r > 1 ? ' <span class="muted">(re-auction)</span>' : ''}<span class="muted sub">${dot(x.t)}${teamName(x.t)}</span></span><span class="rv"><b>${fmt(x.p)}</b></span></div>`).join('')}</details></section>`;
 }
 
 function bidButtons(cur) {
@@ -647,16 +674,49 @@ function bidButtons(cur) {
     const block = E.bidBlocker(st, s, mine, a, BY_ID, now);
     return `<button class="btn ${i ? '' : 'primary'} bid" data-act="bid" data-amt="${a}" ${block ? 'disabled' : ''}>${i ? '' : 'Bid '}${fmt(a)}</button>`;
   }).join('')}</div>
-  <div class="custom"><input class="keep" id="cbid" type="number" inputmode="decimal" step="0.05" min="0" placeholder="Other amount (₹ Cr)"><button class="btn" data-act="cbid" ${why ? 'disabled' : ''}>Bid</button></div>
-  <p class="muted small">${why && why !== 'Time is up' ? esc(why) : `You can bid up to ${fmt(max)} on this player.`}</p>
+  <div class="custom"><input class="keep" id="cbid" type="number" inputmode="decimal" step="0.05" min="0" placeholder="Other, in ₹ Cr"><button class="btn" data-act="cbid" ${why ? 'disabled' : ''}>Bid</button></div>
+  <p class="muted small">${why && why !== 'Time is up' ? esc(why) : `Your limit on this player is ${fmt(max)}.`}</p>
   ${squadNeeds(mine)}`;
+}
+
+// ---------- player analysis ----------
+let infoCache = { h: null, val: {} };
+function info(pid) {
+  if (infoCache.h !== POINTS.history) infoCache = { h: POINTS.history, val: analyse(PLAYERS, POINTS.history) };
+  return infoCache.val[pid];
+}
+let fairCache = { key: '', val: {} };
+// What each unsold player is worth to this league right now, from the money and places left.
+function fair(pid) {
+  const st = state(), s = S(), ids = teamIds(), sold = st?.sold || {}, n = Object.keys(sold).length;
+  const size = E.fitSquad(s.squadSize, Math.max(2, ids.length), poolIds().length), key = `${code}|${n}|${ids.length}|${size}|${s.purse}|${Object.keys(room.removed || {}).length}|${Object.keys(st?.unsold || {}).length}|${!!POINTS.history}|${phase()}`;
+  if (fairCache.key !== key) {
+    const T = Math.max(2, ids.length), left = st?.purse ? ids.reduce((a, t) => a + (st.purse[t] ?? s.purse), 0) : T * s.purse;
+    const out = phase() === 'live' ? st.unsold || {} : {};
+    const pids = poolIds().filter((p) => !sold[p] && !out[p]);
+    info(PLAYERS[0]?.id);
+    fairCache = { key, val: fairPrices({ pids, info: infoCache.val, purses: left, slots: Math.max(0, T * size - n) }) };
+  }
+  return fairCache.val[pid];
+}
+const FORM_ICON = { up: '▲ ', down: '▼ ' };
+// Three facts: fair price, rank in his role, form.
+function verdict(pid) {
+  const i = info(pid), f = fair(pid), p = BY_ID[pid];
+  if (!i || !p) return '';
+  return `<div class="cells verdict"><div><b>${f != null ? fmt(f) : '-'}</b><span>Fair price</span></div><div><b>#${i.rank}</b><span>of ${i.of} ${{ WK: 'keepers', BAT: 'batters', AR: 'all-rounders', BOWL: 'bowlers' }[p.role]}</span></div><div><b class="f-${i.form}">${FORM_ICON[i.form] || ''}${FORM[i.form]}</b><span>Form</span></div></div>`;
+}
+// Points this squad should score in a season, and where that ranks.
+function strength() {
+  const st = state(), rows = teamIds().map((t) => [t, E.squadOf(st, t).reduce((a, p) => a + (info(p)?.exp || 0), 0)]).sort((a, b) => b[1] - a[1]);
+  return Object.fromEntries(rows.map(([t, x], i) => [t, { pts: Math.round(x), rank: i + 1 }]));
 }
 
 // Recent IPL form from the last two seasons (Cricsheet scorecards, Dream11 points).
 function statsPanel(pid) {
   const H = POINTS.history || {};
   const seasons = ['2026', '2025'].filter((y) => H[y]?.[pid]);
-  if (!seasons.length) return `<div class="stats none">No IPL games in 2025 or 2026${Object.keys(H['2026'] || {}).length ? '' : ' loaded yet'}.</div>`;
+  if (!seasons.length) return `<div class="stats">${verdict(pid)}<p class="muted small nogames">No IPL games in 2025 or 2026.</p></div>`;
   const line = (y) => {
     const h = H[y][pid], avg = Math.round(h.pts / h.m);
     const sr = h.b ? Math.round((h.r / h.b) * 100) : null, ave = h.r && h.out ? (h.r / h.out).toFixed(1) : null;
@@ -666,9 +726,10 @@ function statsPanel(pid) {
     if (h.bb) cells.push(['Wkts', h.w || 0], ['Econ', eco]);
     return `<div class="season"><div class="sy">IPL ${y}</div><div class="cells">${cells.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
       <div class="more muted tiny">${[h.r ? `HS ${h.hs || 0}${h.f50 ? `, ${h.f50}× 50+` : ''}${ave ? `, ave ${ave}` : ''}` : '', h.best ? `best ${h.best[0]}/${h.best[1]}` : '', h.ct ? `${h.ct} catches` : ''].filter(Boolean).join(' · ')}</div>
+      ${h.pcts ? `<div class="more muted tiny">40+ points in ${h.pcts[0]} of ${h.m} games${h.pcts[1] ? `, under 15 in ${h.pcts[1]}` : ''}</div>` : ''}
       ${h.last?.length ? `<div class="last"><span class="muted tiny">Last ${h.last.length}</span>${h.last.slice().reverse().map((x) => `<i style="height:${Math.max(4, Math.min(100, x))}%" title="${x}"><em>${x}</em></i>`).join('')}</div>` : ''}</div>`;
   };
-  return `<div class="stats">${line(seasons[0])}${seasons[1] ? `<details class="prev"><summary class="tiny">IPL ${seasons[1]}</summary>${line(seasons[1])}</details>` : ''}</div>`;
+  return `<div class="stats">${verdict(pid)}${line(seasons[0])}${seasons[1] ? `<details class="prev"><summary class="tiny">IPL ${seasons[1]}</summary>${line(seasons[1])}</details>` : ''}</div>`;
 }
 
 function squadNeeds(t) {
@@ -689,19 +750,19 @@ function viewLobby() {
   const link = `${location.origin}${location.pathname}#/r/${code}`;
   const wa = `https://wa.me/?text=${encodeURIComponent(`Join my IPL 2027 auction "${room.meta.name}": ${link} (code ${code})`)}`;
   return `<section class="card"><h2>Waiting room</h2>
-    <p>Share the code <b>${esc(code)}</b> with your friends.</p>
+    <p class="bigcode">${esc(code)}</p>
     <div class="hostbar"><a class="btn" href="${wa}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn" data-act="copylink" data-link="${esc(link)}">Copy link</button></div>
     <h3>${ids.length} of up to ${most} teams joined</h3>
-    ${ids.map((t) => `<div class="row"><span>${dot(t)}${teamName(t)}${t === room.meta.hostTid ? ' <span class="muted">(host)</span>' : ''}</span>${isHost() && t !== room.meta.hostTid ? `<button class="chip" data-act="kick" data-t="${t}">Remove</button>` : ''}</div>`).join('')}
-    ${fit < s.squadSize ? `<p class="small"><b>Squads will be ${fit} players each.</b> The pool has ${pool} players, so ${ids.length} teams can't all have ${s.squadSize}.</p>`
-      : `<p class="muted small">${pool} players in the pool. Up to ${Math.floor(pool / s.squadSize)} teams get full squads of ${s.squadSize}${Math.floor(pool / s.squadSize) < most ? `; with ${most} teams it's ${Math.floor(pool / most)} each` : ''}.</p>`}
+    ${ids.map((t) => `<div class="row"><span>${dot(t)}${teamName(t)}${t === room.meta.hostTid ? ' <span class="muted">(host)</span>' : ''}${here(t)}</span>${isHost() && t !== room.meta.hostTid ? `<button class="chip" data-act="kick" data-t="${t}">Remove</button>` : ''}</div>`).join('')}
+    ${fit < s.squadSize ? `<p class="small needs"><b>Squads will be ${fit} players each.</b> ${pool} players can't fill ${ids.length} squads of ${s.squadSize}.</p>`
+      : ''}
     ${myTid() ? teamLook() : ''}
     ${!myTid() ? `<form id="joinhere" class="inline"><input name="team" id="jt" placeholder="Your team name" maxlength="24" required><button class="btn primary">Join</button></form>` : ''}
     ${isHost() ? `<button class="btn primary wide" data-act="start" ${ids.length < 2 ? 'disabled' : ''}>Start auction${fit < s.squadSize ? ` with ${fit}-player squads` : ''}</button>
-      ${ids.length < 2 ? '<p class="muted small">At least 2 teams need to join first.</p>' : ''}
+      ${ids.length < 2 ? '<p class="muted small">Needs at least 2 teams.</p>' : ''}
       ${db.mode === 'local' && ids.length < most ? '<button class="btn wide" data-act="demoteam">Add a practice team (demo only)</button>' : ''}
-      <p class="muted small">You can take players out of the pool in the Players tab before you start.</p>`
-      : '<p class="muted">The host starts the auction when everyone is in.</p>'}
+`
+      : '<p class="muted">Waiting for the host to start.</p>'}
   </section>
   ${isHost() ? `<section class="card"><h2>League settings</h2><form id="setform">${settingsFields(s)}<button class="btn primary wide">Save settings</button></form></section>`
     : `<section class="card"><h3>League settings</h3>${rulesList(s)}</section>`}`;
@@ -712,8 +773,8 @@ function viewNominate() {
   const unsold = Object.keys(st.unsold || {}).filter((p) => BY_ID[p]);
   const open = teamIds().filter((t) => E.squadOf(st, t).length < S().squadSize);
   return `<section class="card"><h2>Re-auction</h2>
-    <p>${unsold.length} players went unsold. Pick the ones you want back. Nominated players come up again at half their base price (min ${fmt(E.REAUCTION_FLOOR)}).</p>
-    <p class="muted small">Teams still with open slots: ${open.map((t) => teamName(t)).join(', ') || 'none'}</p>
+    <p>Pick the unsold players you want back, at half their base price.</p>
+    ${open.length && open.length < teamIds().length ? `<p class="muted small">Still have room: ${open.map((t) => teamName(t)).join(', ')}</p>` : ''}
     ${isHost() ? `<div class="hostbar"><button class="btn primary" data-act="reauction" ${Object.keys(noms).length ? '' : 'disabled'}>Start re-auction (${Object.keys(noms).length})</button><button class="btn" data-act="finish">Finish auction</button></div>` : ''}
     ${unsold.sort((a, b) => BY_ID[b].base - BY_ID[a].base).map((pid) => {
       const p = BY_ID[pid], n = noms[pid] || {}, on = mine && n[mine];
@@ -728,7 +789,7 @@ function pursesCard() {
     ${teamIds().map((t) => { const c = E.teamCounts(st, t, BY_ID), left = st?.purse?.[t] ?? s.purse;
       const roles = Object.fromEntries(E.ROLES.map((r) => [r, 0]));
       for (const pid of E.squadOf(st, t)) if (BY_ID[pid]) roles[BY_ID[pid].role]++;
-      return `<div class="purse ${t === myTid() ? 'me' : ''}"><div class="pt"><span>${dot(t)}${teamName(t)}</span><b>${fmt(left)}</b></div>
+      return `<div class="purse ${t === myTid() ? 'me' : ''}"><div class="pt"><span>${dot(t)}${teamName(t)}${here(t)}</span><b>${fmt(left)}</b></div>
         <div class="bar"><i style="width:${Math.max(0, Math.min(100, (left / s.purse) * 100))}%;background:${room.teams[t]?.color || 'var(--accent)'}"></i></div>
         <div class="muted tiny">${c.count}/${s.squadSize} players · ${c.overseas} overseas · ${E.ROLES.map((r) => `${ROLE_ICON[r]} ${roles[r]}${s.minRole[r] ? '/' + s.minRole[r] : ''}`).join(' · ')}</div></div>`; }).join('')}
   </section>`;
@@ -736,7 +797,7 @@ function pursesCard() {
 
 function teamLook() {
   const t = room.teams[myTid()];
-  return `<details class="look"><summary>Change your team's colour and badge</summary>
+  return `<details class="look"><summary>Colour and badge</summary>
     <div class="swatches">${COLORS.map((c) => `<button class="sw ${t.color === c ? 'on' : ''}" style="background:${c}" data-act="color" data-c="${c}" aria-label="Colour"></button>`).join('')}</div>
     <div class="swatches">${EMOJIS.map((e) => `<button class="em ${t.emoji === e ? 'on' : ''}" data-act="emoji" data-e="${e}">${e}</button>`).join('')}</div></details>`;
 }
@@ -817,11 +878,11 @@ function chatPanel() {
   }
   if (p === 'stk') return `<div class="cpanel"><div class="sgrid">${Object.keys(STICKERS).map((k) => `<button type="button" data-act="stk" data-s="${k}" aria-label="${esc(STICKERS[k].label)}"><img src="${stickerSrc(k)}" alt=""></button>`).join('')}</div></div>`;
   if (p === 'gif') {
-    if (!gifKey()) return `<div class="cpanel">${isHost() ? `<p class="small"><b>Turn on GIFs for this league.</b> GIFs come from GIPHY, which is free but needs a key that only you can make.</p>
+    if (!gifKey()) return `<div class="cpanel">${isHost() ? `<p class="small"><b>Turn on GIFs</b> with your own free GIPHY key.</p>
         <ol class="small steps"><li>Open developers.giphy.com and sign up or log in.</li><li>Tap <b>Create an API Key</b>, pick <b>API</b> (not SDK), and give it any name, like Friends League.</li><li>Copy the key it shows and paste it here.</li></ol>
         <form id="gifkeyform" class="inline"><input class="keep" id="gifkey" maxlength="64" placeholder="Paste your GIPHY key" autocomplete="off" spellcheck="false"><button class="btn primary">Save</button></form>
-        <p class="muted tiny">Everyone in this league uses your key to search. GIPHY's free key allows 100 searches an hour, plenty for a group of friends. The key works only for GIF search and anyone in the league could see it, so don't reuse a password here.</p>`
-      : '<p class="small">GIFs aren\'t turned on in this league yet. The host can turn them on from this button.</p>'}</div>`;
+        <p class="muted tiny">Everyone in the league can see this key.</p>`
+      : '<p class="small">The host hasn\'t turned GIFs on yet.</p>'}</div>`;
     const list = ui.gifs || [];
     return `<div class="cpanel"><form id="gifform" class="inline"><input class="keep" id="gifq" maxlength="50" placeholder="Search GIFs" autocomplete="off"><button class="btn">Search</button></form>
       <div class="ggrid">${ui.gifBusy ? '<p class="muted small">Loading…</p>' : list.map((g) => `<button type="button" data-act="gif" data-g="${g.id}" aria-label="${esc(g.title || 'GIF')}"><img src="${gifSrc(g.id)}" alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('') || '<p class="muted small">No GIFs found.</p>'}</div>
@@ -844,21 +905,22 @@ function viewSquads() {
   const st = state(), s = S();
   const order = myTid() ? [myTid(), ...teamIds().filter((t) => t !== myTid())] : teamIds();
   const totals = playerTotals(POINTS);
+  const str = strength();
   return viewTrades() + order.map((t) => {
     const pids = E.squadOf(st, t).sort((a, b) => ROLE_ORDER.indexOf(BY_ID[a]?.role) - ROLE_ORDER.indexOf(BY_ID[b]?.role) || st.sold[b].p - st.sold[a].p);
     const capNow = capsFor(room.caps?.[t], '9999-12-31');
     const capToday = capsFor(room.caps?.[t], istDate(db.now()));
     const mineHere = t === myTid();
     return `<section class="card"><h2>${dot(t)}${teamName(t)}</h2>${mineHere ? teamLook() : ''}
-      <p class="muted small">${pids.length}/${s.squadSize} players · ${fmt(st?.purse?.[t] ?? s.purse)} left</p>
+      <p class="muted small">${pids.length}/${s.squadSize} players · ${fmt(st?.purse?.[t] ?? s.purse)} left${pids.length ? ` · #${str[t].rank} strongest squad` : ''}</p>
       ${mineHere && pids.length ? `<div class="capform"><label>Captain (${s.cX}×)<select class="keep" id="capc">${opts(pids, capNow.c)}</select></label>
         <label>Vice-captain (${s.vcX}×)<select class="keep" id="capvc">${opts(pids, capNow.vc)}</select></label><button class="btn primary" data-act="savecap">Save</button></div>
-        <p class="muted small">A change counts from tomorrow's matches.${capToday.c ? ` Today: C ${esc(BY_ID[capToday.c]?.name)}, VC ${esc(BY_ID[capToday.vc]?.name || '-')}.` : ''}</p>` : ''}
-      ${mineHere && [capNow.c, capNow.vc].some((x) => x && !pids.includes(x)) ? '<p class="small bad">Your captain or vice-captain has left your squad. Pick a new one.</p>' : ''}
+        <p class="muted small">Changes count from tomorrow.${capToday.c ? ` Today: C ${esc(BY_ID[capToday.c]?.name)}, VC ${esc(BY_ID[capToday.vc]?.name || '-')}.` : ''}</p>` : ''}
+      ${mineHere && [capNow.c, capNow.vc].some((x) => x && !pids.includes(x)) ? '<p class="small bad">Your captain or vice-captain left. Pick a new one.</p>' : ''}
       ${pids.map((pid) => { const p = BY_ID[pid] || { name: pid };
-        return `<div class="row"><span>${esc(p.name)}${capNow.c === pid ? ' <b class="cap">C</b>' : capNow.vc === pid ? ' <b class="cap">VC</b>' : ''}${st.sold[pid].repl ? ' <span class="muted tiny">injury replacement</span>' : Object.values(st.moves || {}).some((m) => m.pid === pid && m.to === t && m.from) ? ' <span class="muted tiny">traded in</span>' : ''} <span class="muted small">${p.team} · ${p.role}${p.overseas ? ' · OS' : ''}</span></span><span>${fmt(st.sold[pid].p)}<span class="muted small"> · ${totals[pid]?.pts ?? 0} pts</span></span></div>`; }).join('') || '<p class="muted">No players yet.</p>'}
-      ${pids.length ? `<button class="btn small" data-act="sharesquad" data-t="${t}">Share squad on WhatsApp</button>` : ''}
-      ${mineHere ? `<p class="muted small">Playing on another phone? <button class="linkbtn" data-act="mylink">Copy your team's login link</button> and open it there. Keep it private.</p>` : ''}
+        return `<div class="row"><span>${esc(p.name)}${capNow.c === pid ? ' <b class="cap">C</b>' : capNow.vc === pid ? ' <b class="cap">VC</b>' : ''}${st.sold[pid].repl ? ' <span class="muted tiny">injury replacement</span>' : Object.values(st.moves || {}).some((m) => m.pid === pid && m.to === t && m.from) ? ' <span class="muted tiny">traded in</span>' : ''} <span class="muted small">${p.team} · ${p.role}${p.overseas ? ' · OS' : ''}</span></span><span class="rv"><b>${fmt(st.sold[pid].p)}</b>${totals[pid] ? `<span class="muted small">${totals[pid].pts} pts</span>` : ''}</span></div>`; }).join('') || '<p class="muted">No players yet.</p>'}
+      ${pids.length || mineHere ? `<div class="hostbar">${pids.length ? `<button class="btn small" data-act="sharesquad" data-t="${t}">Share on WhatsApp</button>` : ''}${mineHere ? '<button class="btn small" data-act="mylink">Copy login link</button>' : ''}</div>` : ''}
+      ${mineHere ? '<p class="muted small">Open the login link on your other phone. Keep it private.</p>' : ''}
     </section>`;
   }).join('');
 }
@@ -896,8 +958,7 @@ function viewTrades() {
       ${to ? `<p class="label">You give</p><div class="picks">${chips(me, 'give', give)}</div>
         <p class="label">You get from ${teamName(to)}</p><div class="picks">${chips(to, 'get', get)}</div>
         ${give.length || get.length ? `<p class="small">${give.length ? names(give) : 'Nobody'} for ${get.length ? names(get) : 'nobody'}</p>` : ''}
-        <button class="btn primary wide" data-act="trsend" ${give.length && get.length ? '' : 'disabled'}>Send offer</button>` : ''}
-      <p class="muted small">Points a player scored before the trade stay with the old team. The new team gets their points from the day after the trade.</p></details>`;
+        <button class="btn primary wide" data-act="trsend" ${give.length && get.length ? '' : 'disabled'}>Send offer</button>` : ''}</details>`;
   }
   html += done.length ? `<p class="label">Done trades</p>${done.map((tr) => `<p class="small">${line(tr)} <span class="muted">· ${new Date(tr.doneAt || tr.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span></p>`).join('')}` : (me ? '' : '<p class="muted small">No trades yet.</p>');
   return html + '</section>';
@@ -933,7 +994,7 @@ function awardsNow(rows = board()) {
   return awards({ rows, sold: state()?.sold, start: sp?.start, today: istDate(db.now()), h2h: h2hNow(rows), bonus: pickBonus() });
 }
 const BADGE = { top: '🏆', week: '📅', mvp: '⭐', buy: '💰', flop: '🧊', cap: '©', oracle: '🔮', h2h: '🥊' };
-const badgeHtml = (list) => (list || []).map((b) => `<span class="badge" title="${esc(b.label)}">${BADGE[b.k] || ''} ${esc(b.label)}</span>`).join('');
+const badgeHtml = (list) => (list || []).map((b) => `<span class="ribbon" title="${esc(b.label)}">${BADGE[b.k] || ''} ${esc(b.label)}</span>`).join('');
 const pname = (pid) => esc(BY_ID[pid]?.name || pid);
 const pts1 = (x) => Math.round(x * 10) / 10;
 // Open sections stay open when the screen redraws.
@@ -951,8 +1012,8 @@ function viewTable() {
   const move = (r) => { const p = prev[r.tid]; if (!p || p === r.rank) return ''; return p > r.rank ? `<span class="up">▲${p - r.rank}</span>` : `<span class="down">▼${r.rank - p}</span>`; };
   return `<section class="card"><h2>Leaderboard</h2>
     <div class="seg"><button class="${top ? '' : 'on'}" data-act="lb" data-m="all">All players</button><button class="${top ? 'on' : ''}" data-act="lb" data-m="top">Top ${N} per match</button></div>
-    ${top ? `<div class="inline topn"><label>Count each team's top<input class="keep" id="topn" type="number" min="1" max="40" inputmode="numeric" value="${N}"></label><span class="muted small">scorers in every match</span></div>` : ''}
-    <p class="muted small">${n ? `${n} match${n === 1 ? '' : 'es'} scored · updated ${POINTS.updatedAt ? new Date(POINTS.updatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : '-'} · tap a team to see how its points were made` : 'Points start with the first IPL 2027 match and update after each match.'}</p>
+    ${top ? `<div class="inline topn"><label>Count each team's top<input class="keep" id="topn" type="number" min="1" max="40" inputmode="numeric" value="${N}"></label><span class="muted small">per match</span></div>` : ''}
+    <p class="muted small">${n ? `${n} match${n === 1 ? '' : 'es'} scored · updated ${POINTS.updatedAt ? new Date(POINTS.updatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '-'}` : 'Points start with the first IPL 2027 match.'}</p>
     ${rows.map((r) => `<details class="lb ${r.tid === myTid() ? 'me' : ''}" ${isOpen('lb' + r.tid)} data-k="lb${r.tid}"><summary><span class="rank">${r.rank}</span><span class="grow">${dot(r.tid)}${teamName(r.tid)} ${move(r)}${bd[r.tid] ? `<span class="badges">${bd[r.tid].map((b) => `<i title="${esc(b.label)}">${BADGE[b.k]}</i>`).join('')}</span>` : ''}</span><b data-count="${r.total}">${r.total}</b></summary>
       ${teamBreakdown(r, top, N)}
     </details>`).join('')}</section>`;
@@ -976,7 +1037,7 @@ function teamBreakdown(r, top, N) {
       <div class="row small"><span>Captain ${s.cX}× and vice-captain ${s.vcX}× extra</span><b>+${r.extra}</b></div>
       ${s.predPts > 0 || r.bonus ? `<div class="row small"><span>Right match picks</span><b>+${r.bonus}</b></div>` : ''}
       <div class="row small sum"><span>Total</span><b>${r.total}</b></div></div>
-    ${top ? `<p class="muted tiny">Only each team's top ${N} scorers in a match count in this view.</p>` : ''}
+    ${top ? `` : ''}
     <p class="label">By player</p>
     ${players.map(([pid, d]) => `<div class="row small"><span>${pname(pid)}${tag(pid)}<span class="muted tiny"> · ${d.m} match${d.m === 1 ? '' : 'es'}${capLine(d) ? ' · ' + capLine(d) : ''}</span></span><span><b>${d.pts}</b>${d.extra ? ` <span class="muted tiny">${d.base} + ${d.extra}</span>` : ''}</span></div>`).join('')}
     <p class="label">By match</p>
@@ -986,8 +1047,8 @@ function teamBreakdown(r, top, N) {
 }
 function viewH2H() {
   const rows = board(), h = h2hNow(rows), ids = teamIds();
-  const intro = '<p class="muted small">Each week, Monday to Sunday, every team takes on one other team. Whoever scores more fantasy points that week wins. It\'s for bragging rights only: nothing here changes the leaderboard.</p>';
-  if (!h || ids.length < 2) return `<section class="card"><h2>Head to head</h2>${intro}<p class="muted">The pairings show up once the IPL 2027 schedule or the first match is in.</p></section>`;
+  const intro = '<p class="muted small">Weekly points, one opponent a week. Just for fun.</p>';
+  if (!h || ids.length < 2) return `<section class="card"><h2>Head to head</h2>${intro}<p class="muted">Starts with the IPL 2027 schedule.</p></section>`;
   const cur = h.weeks[h.weeks.length - 1];
   const game = (g, wk) => g.b
     ? `<div class="h2h ${g.win ? 'done' : ''}"><span class="${g.win === g.a ? 'won' : ''}">${dot(g.a)}${teamName(g.a)}</span><b>${g.pa}</b><span class="vs">v</span><b>${g.pb}</b><span class="${g.win === g.b ? 'won' : ''}">${teamName(g.b)}${dot(g.b)}</span></div>${g.win === 'draw' ? '<p class="muted tiny center">Draw</p>' : ''}`
@@ -1002,7 +1063,7 @@ function viewH2H() {
 }
 function viewAwards() {
   const rows = board(), aw = awardsNow(rows);
-  if (!aw.mvp && !rows.some((r) => r.total)) return `<section class="card"><h2>Awards</h2><p class="muted">Awards start with the first IPL 2027 match: best buy, worst buy, MVP of the week, and a season recap at the end. They're just for fun and add no points.</p></section>`;
+  if (!aw.mvp && !rows.some((r) => r.total)) return `<section class="card"><h2>Awards</h2><p class="muted">Awards start with the first IPL 2027 match.</p></section>`;
   const final = (POINTS.matches || []).some((m) => /final/i.test(String(m.no || '')) && !/qualif|semi/i.test(String(m.no || '')));
   const cr = (pid) => fmt(state()?.sold?.[pid]?.p || 0);
   const line = (icon, title, body) => (body ? `<div class="award"><span class="ai">${icon}</span><div><p class="label">${title}</p><p>${body}</p></div></div>` : '');
@@ -1021,8 +1082,7 @@ function viewAwards() {
       ${line('🔮', 'Best at picks', aw.oracle ? `${dot(aw.oracle.tid)}${teamName(aw.oracle.tid)}, ${aw.oracle.pts} pick points` : '')}
       ${line('🥊', 'Head-to-head leader', aw.h2h ? `${dot(aw.h2h.tid)}${teamName(aw.h2h.tid)}, ${aw.h2h.w} win${aw.h2h.w === 1 ? '' : 's'}` : '')}
       ${line('🔥', 'Biggest team match', aw.bestTeamGame ? `${dot(aw.bestTeamGame.tid)}${teamName(aw.bestTeamGame.tid)}, ${aw.bestTeamGame.pts} in ${matchTitle(aw.bestTeamGame.id)}` : '')}
-      ${line('🏏', 'Best single game', aw.bestPlayerGame ? `${pname(aw.bestPlayerGame.pid)}, ${aw.bestPlayerGame.base} in ${matchTitle(aw.bestPlayerGame.id)} ${by(aw.bestPlayerGame.tid)}` : '')}
-      <p class="muted tiny">Awards are just for fun and add no points.</p></section>
+      ${line('🏏', 'Best single game', aw.bestPlayerGame ? `${pname(aw.bestPlayerGame.pid)}, ${aw.bestPlayerGame.base} in ${matchTitle(aw.bestPlayerGame.id)} ${by(aw.bestPlayerGame.tid)}` : '')}</section>
     <section class="card"><h2>Badges</h2>${teamIds().map((t) => `<div class="row"><span>${dot(t)}${teamName(t)}</span><span class="badges wide">${badgeHtml(bd[t]) || '<span class="muted small">none yet</span>'}</span></div>`).join('')}</section>`;
 }
 function matchTitle(id) {
@@ -1058,9 +1118,9 @@ function viewPredict() {
     const mine = picks(f)[me]?.w;
     return `<div class="fx">${head(f)}
       ${me ? `<div class="inline">${[f.a, f.b].map((w) => `<button class="pick ${mine === w ? 'on' : ''}" data-act="pred" data-f="${esc(f.id)}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : ''}
-      <p class="muted small">${count(f)}${mine ? ` · your pick: ${esc(mine)}, you can change it until the start` : me ? ' · you haven\'t picked yet' : ''}</p></div>`;
+      <p class="muted small">${count(f)}${mine ? ` · your pick: ${esc(mine)}` : ''}</p></div>`;
   };
-  const lockedCard = (f) => `<div class="fx">${head(f)}<p class="muted small">Locked. ${me ? `Your pick: <b>${esc(picks(f)[me]?.w || 'none')}</b>. ` : ''}${count(f)}. Everyone's picks and the result show tomorrow.</p></div>`;
+  const lockedCard = (f) => `<div class="fx">${head(f)}<p class="muted small">${me ? `Your pick: <b>${esc(picks(f)[me]?.w || 'none')}</b> · ` : ''}${count(f)}</p></div>`;
   const doneCard = (f) => {
     const m = resultFor(f, POINTS), w = m && (m.winner === f.a || m.winner === f.b) ? m.winner : null;
     const res = w ? `${esc(w)} won` : m ? 'No result' : 'Waiting for the scorecard';
@@ -1074,14 +1134,13 @@ function viewPredict() {
         <label>Start (IST)<input class="keep" id="fxtime" name="time" type="time" value="19:30" required></label>
         <label>Team<select class="keep" id="fxa" name="a">${teams.map((t) => `<option>${t}</option>`).join('')}</select></label>
         <label>Against<select class="keep" id="fxb" name="b">${teams.map((t, i) => `<option ${i === 1 ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-        <button class="btn primary">Add match</button></form>
-      <p class="muted small">Once IPL 2027's schedule is out, every match can be loaded for you here.</p></details>` : '';
+        <button class="btn primary">Add match</button></form></details>` : '';
   const sec = (title, list, card, empty) => `<section class="card"><h2>${title}</h2>${list.length ? list.map(card).join('') : `<p class="muted">${empty}</p>`}</section>`;
   const table = done.length ? `<section class="card"><h2>Pick points so far</h2>${ids.slice().sort((a, b) => (bonus[b] || 0) - (bonus[a] || 0)).map((t) => `<div class="row"><span>${dot(t)}${teamName(t)}</span><b>${bonus[t] || 0}</b></div>`).join('')}</section>` : '';
   return `<section class="card"><h2>Match predictions</h2>
-      <p class="muted small">Pick who wins each IPL match before it starts. Nobody sees anyone else's pick, or who got it right, until the next day. Then each right pick adds ${s.predPts} points to your team on the leaderboard.</p>${addForm}</section>
-    ${sec('Coming up', open.slice(0, 12), openCard, fx.length ? 'No matches left to pick.' : 'No matches yet. They show up here once the IPL 2027 schedule is out' + (isHost() ? ', or you can add one above.' : '.'))}
-    ${locked.length ? sec('Waiting for tomorrow', locked, lockedCard, '') : ''}
+      <p class="muted small">A right pick is worth ${s.predPts} points. Picks stay hidden until the next day.</p>${addForm}</section>
+    ${sec('Coming up', open.slice(0, 12), openCard, fx.length ? 'No matches left to pick.' : 'No matches yet.')}
+    ${locked.length ? sec('Results tomorrow', locked, lockedCard, '') : ''}
     ${table}
     ${done.length ? sec('Revealed', done.slice(0, 20), doneCard, '') : ''}`;
 }
@@ -1129,13 +1188,12 @@ function viewMarket() {
     const inn = choices.includes(ui.injIn) ? ui.injIn : '';
     form = `<details class="adv" ${ui.injOpen ? 'open' : ''} id="injbox"><summary>Replace an injured player</summary>
       <label>Injured or ruled out<select class="keep" id="injout"><option value="">Pick a player</option>${outs.map((p) => `<option value="${p}" ${p === out ? 'selected' : ''}>${nm(p)} · paid ${fmt(st.sold[p].p)}</option>`).join('')}</select></label>
-      ${s.injTopOnly !== false ? `<p class="muted small">Only your top ${s.topN} can be replaced: most points for your team so far, then highest price paid.</p>` : ''}
-      ${out ? `<p class="small">You can spend <b>${fmt(budget)}</b> (${fmt(st.purse?.[me] ?? s.purse)} left + ${fmt(st.sold[out].p)} paid for ${nm(out)}).</p>
-        <label>Replacement<select class="keep" id="injin"><option value="">Pick from the market (${choices.length} you can afford)</option>${choices.map((p) => `<option value="${p}" ${p === inn ? 'selected' : ''}>${nm(p)} · ${BY_ID[p]?.role} · ${fmt(pr[p].price)}</option>`).join('')}</select></label>
+      ${s.injTopOnly !== false && !out ? `<p class="muted small">Only your top ${s.topN} can be replaced.</p>` : ''}
+      ${out ? `<p class="small">You can spend <b>${fmt(budget)}</b>.</p>
+        <label>Replacement<select class="keep" id="injin"><option value="">Pick one (${choices.length} you can afford)</option>${choices.map((p) => `<option value="${p}" ${p === inn ? 'selected' : ''}>${nm(p)} · ${BY_ID[p]?.role} · ${fmt(pr[p].price)}</option>`).join('')}</select></label>
         <label>What happened (optional)<input class="keep" id="injnote" maxlength="80" placeholder="e.g. ruled out with a hamstring injury"></label>
         <button class="btn primary wide" data-act="injreq" ${inn ? '' : 'disabled'}>Ask the host to approve</button>` : ''}
-      ${waiting ? `<p class="muted small">${waiting} players are hidden until their team's latest match is scored.</p>` : ''}
-      <p class="muted small">The price is the market price when the host approves.</p></details>`;
+      ${waiting ? `<p class="muted small">${waiting} players are hidden until their last match is scored.</p>` : ''}</details>`;
   }
   const reqCard = (r) => {
     const why = r.status === 'open' ? replWhy(r) : null, now = pr[r.in]?.price;
@@ -1149,9 +1207,8 @@ function viewMarket() {
   };
   const q = (ui.mq || '').toLowerCase(), role = ui.mrole || '';
   const list = ids.filter((p) => pr[p] && (!q || BY_ID[p]?.name.toLowerCase().includes(q)) && (!role || BY_ID[p]?.role === role)).sort((a, b) => pr[b].price - pr[a].price || BY_ID[a].name.localeCompare(BY_ID[b].name));
-  const n = POINTS.matches?.length || 0;
   return `<section class="card"><h2>Market</h2>
-      <p class="muted small">Players nobody owns, priced like stocks. Prices start from the last two IPL seasons and move after every IPL 2027 match with how each player did, recent games counting most, so a player who suddenly starts scoring big gets expensive fast. Same formula for everyone, straight from the scorecards. A player can't be picked while one of his team's matches is still waiting for its scorecard.${n ? '' : ' Nothing has moved yet: the first IPL 2027 match starts it.'}</p>
+      <p class="muted small">Prices move after every match.</p>
       ${form}</section>
     ${open.length ? `<section class="card"><h2>Waiting for the host</h2>${open.map(reqCard).join('')}</section>` : ''}
     <section class="card"><h2>Prices</h2>
@@ -1159,7 +1216,7 @@ function viewMarket() {
       <select id="mrole"><option value="">All roles</option>${ROLE_ORDER.map((r) => `<option value="${r}" ${r === role ? 'selected' : ''}>${ROLE_NAME[r]}</option>`).join('')}</select></div>
       <p class="muted small">${list.length} players</p>
       ${list.slice(0, 80).map((p) => { const o = pr[p], b = BY_ID[p];
-        return `<div class="row"><span>${esc(b.name)} ${pill(b.role)} <span class="muted small">${b.team}${b.overseas ? ' · OS' : ''} · form ${o.rating} pts${o.played ? ` · ${o.played} played` : ''}</span></span><span><b>${fmt(o.price)}</b> ${arrow(o)}</span></div>`; }).join('')}
+        return `<div class="row"><span>${esc(b.name)} ${pill(b.role)} <span class="muted small sub">${b.team}${b.overseas ? ' · OS' : ''} · form ${o.rating}${o.played ? ` · ${o.played} played` : ''}</span></span><span class="rv"><b>${fmt(o.price)}</b>${arrow(o)}</span></div>`; }).join('')}
       ${list.length > 80 ? '<p class="muted small">Search to see the rest.</p>' : ''}</section>
     ${reqs.some((r) => r.status !== 'open') ? `<section class="card"><h2>Past requests</h2>${reqs.filter((r) => r.status !== 'open').slice(0, 20).map(reqCard).join('')}</section>` : ''}`;
 }
@@ -1167,7 +1224,7 @@ function viewMarket() {
 // ---------- matches tab ----------
 function viewMatches() {
   const ms = (POINTS.matches || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
-  if (!ms.length) return `<section class="card"><h2>Matches</h2><p class="muted">No IPL 2027 matches scored yet. Each match shows up here with every player's points once its scorecard is out.</p></section>`;
+  if (!ms.length) return `<section class="card"><h2>Matches</h2><p class="muted">No IPL 2027 matches scored yet.</p></section>`;
   const owner = Object.fromEntries(Object.entries(state()?.sold || {}).filter(([, s]) => room.teams?.[s.t]).map(([p, s]) => [p, s.t]));
   const rows = board();
   return ms.map((m) => `<section class="card"><details><summary><b>${matchTitle(m.id)}</b>${m.winner ? ` <span class="muted small">· ${m.winner} won</span>` : ''}</summary>
@@ -1188,7 +1245,7 @@ function breakdown(p) {
 // ---------- players tab ----------
 function myStars() { return store.get(`ipl-stars-${code}`, {}); }
 function viewPlayers() {
-  const st = state(), stars = myStars(), totals = playerTotals(POINTS), hist = POINTS.history?.['2026'] || {};
+  const st = state(), stars = myStars(), totals = playerTotals(POINTS);
   const openP = ui.openP;
   const q = (ui.q || '').toLowerCase(), f = ui.f || 'all', team = ui.team || '', pset = ui.pset ?? '';
   const canEdit = isHost() && phase() === 'lobby';
@@ -1202,19 +1259,23 @@ function viewPlayers() {
     if (f === 'sold' && !sold) return false;
     if (f === 'unsold' && !st?.unsold?.[p.id]) return false;
     return true;
-  }).sort((a, b) => b.base - a.base || a.name.localeCompare(b.name));
+  });
+  const by = ui.psort || 'base', worth = (p) => fair(p.id) ?? -1, form = { up: 3, steady: 2, down: 1, few: 0, new: -1 };
+  const val = { base: (p) => p.base, fair: worth, avg: (p) => info(p.id)?.avg ?? -1, form: (p) => form[info(p.id)?.form] * 1e4 + (info(p.id)?.avg || 0) }[by];
+  if (by === 'name') list.sort((a, b) => a.name.localeCompare(b.name)); else list.sort((a, b) => val(b) - val(a) || a.name.localeCompare(b.name));
   return `<section class="card"><h2>Players</h2>
     <div class="filters"><input id="pq" placeholder="Search" value="${esc(ui.q || '')}">
-    <select id="pteam"><option value="">All IPL teams</option>${Object.keys(IPL_TEAMS).map((t) => `<option ${t === team ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <select id="pteam"><option value="">All teams</option>${Object.keys(IPL_TEAMS).map((t) => `<option ${t === team ? 'selected' : ''}>${t}</option>`).join('')}</select>
     ${SETS.length ? `<select id="pset"><option value="">All sets</option>${SETS.map((n, i) => `<option value="${i}" ${String(i) === pset ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
-    <select id="pf">${[['all', 'All'], ['open', 'Not sold'], ['sold', 'Sold'], ['unsold', 'Unsold'], ['star', '⭐ My list']].map(([k, l]) => `<option value="${k}" ${k === f ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-    <p class="muted small">${list.length} players. ⭐ marks your private list, only you see it.${canEdit ? ' As host you can take players out of the pool before the auction starts.' : ''}</p>
+    <select id="pf">${[['all', 'All'], ['open', 'Not sold'], ['sold', 'Sold'], ['unsold', 'Unsold'], ['star', '⭐ My list']].map(([k, l]) => `<option value="${k}" ${k === f ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <select id="psort" aria-label="Sort by">${[['base', 'Sort: base price'], ['fair', 'Sort: fair price'], ['avg', 'Sort: avg points'], ['form', 'Sort: form'], ['name', 'Sort: name']].map(([k, l]) => `<option value="${k}" ${k === by ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <p class="muted small">${list.length} players. Tap a name for his analysis.</p>
     ${list.map((p) => { const sold = st?.sold?.[p.id], out = room.removed?.[p.id];
-      return `<div class="row ${out ? 'out' : ''}"><span><button class="star ${stars[p.id] ? 'on' : ''}" data-act="star" data-pid="${p.id}">${stars[p.id] ? '★' : '☆'}</button>${esc(p.name)}
-        <button class="linkbtn plain" data-act="pinfo" data-pid="${p.id}">${pill(p.role)}</button>
-        <span class="muted small">${p.team}${p.overseas ? ' · OS' : ''} · base ${fmt(p.base)}${setName(p.id) ? ` · ${esc(setName(p.id))}` : ''}${hist[p.id] ? ` · 2026 avg ${Math.round(hist[p.id].pts / hist[p.id].m)} pts` : ''}</span>${openP === p.id ? statsPanel(p.id) : ''}</span>
-        <span class="small">${sold?.t === E.OUT ? '<span class="muted">Injured, out</span>' : sold ? `${dot(sold.t)}${fmt(sold.p)}` : st?.unsold?.[p.id] ? '<span class="muted">Unsold</span>' : ''}${totals[p.id] ? ` · <b>${totals[p.id].pts}</b>` : ''}
-        ${canEdit ? `<button class="chip" data-act="remove" data-pid="${p.id}">${out ? 'Add back' : 'Remove'}</button>` : ''}</span></div>`; }).join('')}
+      const i = info(p.id), f = !sold ? fair(p.id) : null;
+      return `<div class="prow ${out ? 'out' : ''}" data-key="p-${p.id}"><button class="star ${stars[p.id] ? 'on' : ''}" data-act="star" data-pid="${p.id}" aria-label="My list">${stars[p.id] ? '★' : '☆'}</button>
+        <button class="pn" data-act="pinfo" data-pid="${p.id}" aria-expanded="${openP === p.id}"><span>${pill(p.role)}${esc(p.name)}</span><span class="muted small">${p.team}${p.overseas ? ' · OS' : ''} · base ${fmt(p.base)}${i?.avg != null ? ` · avg ${Math.round(i.avg)}` : ''}</span></button>
+        <span class="pv small">${sold?.t === E.OUT ? '<span class="muted">Injured, out</span>' : sold ? `<b>${fmt(sold.p)}</b><span class="muted">${teamName(sold.t)}</span>` : st?.unsold?.[p.id] && phase() !== 'nominate' ? '<span class="muted">Unsold</span>' : f != null && phase() !== 'done' ? `<b>${fmt(f)}</b><span class="muted">fair</span>` : ''}${totals[p.id] ? `<span class="muted">${totals[p.id].pts} pts</span>` : ''}</span>
+        ${canEdit ? `<button class="chip" data-act="remove" data-pid="${p.id}">${out ? 'Add' : 'Remove'}</button>` : ''}${openP === p.id ? `<div class="pi">${statsPanel(p.id)}</div>` : ''}</div>`; }).join('')}
   </section>`;
 }
 
@@ -1224,7 +1285,8 @@ function rulesList(s) {
   return `<ul><li>Purse ${fmt(s.purse)} per team, squads of ${s.squadSize}, ${s.overseasMax ? `at most ${s.overseasMax}` : 'any number of'} overseas players.</li>
     ${mins.length ? `<li>Every squad needs at least ${mins.join(', ')}.</li>` : ''}
     <li>${s.mode === 'app' ? `Bid on your phone. Each bid resets the ${s.timer}-second timer. When it runs out, the top bid wins.` : 'Bids are called out loud and the host records each sale.'}</li>
-    <li>Players come up ${{ sets: 'in IPL-style sets: Marquee first, then batters, all-rounders, keepers, fast bowlers and spinners, then uncapped players; random order inside each set', random: 'in random order', marquee: 'big names first', role: 'in role sets: keepers, batters, all-rounders, then bowlers', team: 'one IPL team at a time' }[s.order] || 'in random order'}.</li>
+    <li>Fair price is a guide only. It shares out the money left between the players left, by the points each should score.</li>
+    <li>Players come up ${{ sets: 'in IPL-style sets, Marquee first, in random order inside each set', random: 'in random order', marquee: 'big names first', role: 'in role sets: keepers, batters, all-rounders, then bowlers', team: 'one IPL team at a time' }[s.order] || 'in random order'}.</li>
     <li>Bid steps: ${s.step ? `${fmt(s.step)} every time` : '₹5 L up to ₹1 Cr, ₹10 L up to ₹2 Cr, ₹20 L up to ₹5 Cr, then ₹25 L'}.</li>
     <li>You must keep ${fmt(E.MIN_SLOT_RESERVE)} for every empty slot in your squad, so the app stops a bid that would leave you short.</li>
     <li>Unsold players can be nominated for a re-auction at half their base price (min ${fmt(E.REAUCTION_FLOOR)}).</li>
@@ -1310,6 +1372,8 @@ function bindActions() {
   if (pt) pt.onchange = () => { ui.team = pt.value; render(); };
   const trto = document.getElementById('trto');
   if (trto) trto.onchange = () => { ui.trTo = trto.value; ui.trGet = []; render(); };
+  const pso = document.getElementById('psort');
+  if (pso) pso.onchange = () => { ui.psort = pso.value; render(); };
   const pss = document.getElementById('pset');
   if (pss) pss.onchange = () => { ui.pset = pss.value; render(); };
   const io = document.getElementById('injout');
@@ -1427,6 +1491,10 @@ async function act(a, d) {
     }
     case 'lb': ui.lb = d.m; render(); break;
     case 'bv': ui.bv = d.v; render(); break;
+    case 'online': {
+      const o = onlineTeams(), away = ids.filter((t) => !o?.has(t)).map((t) => room.teams[t].name);
+      toast(away.length ? `Away: ${away.join(', ')}` : 'Everyone is online'); break;
+    }
     case 'more': ui.more = !ui.more; render(); break;
     case 'pinfo': ui.openP = ui.openP === d.pid ? null : d.pid; render(); break;
     case 'kick': if (phase() === 'lobby' && confirm(`Remove ${room.teams[d.t]?.name} from the league?`)) await db.update('', { [`rooms/${code}/teams/${d.t}`]: null, [`rooms/${code}/secret/${d.t}`]: null }); break;
