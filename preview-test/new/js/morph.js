@@ -19,6 +19,7 @@ function attrs(a, b) {
 
 function patch(a, b) {
   if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  if (b.hasAttribute('data-same')) return; // the app says nothing in here changed
   attrs(a, b);
   if (a.nodeName === 'DETAILS') {
     // Only open or close it when the app asks for a change; otherwise leave it as the person left it.

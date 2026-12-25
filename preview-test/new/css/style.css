@@ -414,7 +414,7 @@ details.mx .row { padding:5px 0; border-bottom:1px dashed var(--rule); }
 .msg.media .tiny, .msg.emo .tiny { margin-top:2px; }
 
 /* ---------- online, player analysis, player rows ---------- */
-.here { display:inline-block; width:8px; height:8px; border-radius:50%; border:1.5px solid var(--ink3); margin-left:8px; vertical-align:middle; }
+.here { display:inline-block; width:8px; height:8px; border-radius:50%; border:1.5px solid var(--ink3); margin-right:7px; vertical-align:middle; }
 .here.on { background:var(--green); border-color:var(--green); }
 .online { display:flex; align-items:center; gap:6px; flex:none; min-height:40px; padding:0 4px; background:none; border:0; color:var(--ink); font:600 13px/1 var(--sans); font-variant-numeric:tabular-nums; cursor:pointer; }
 .online .here { margin:0; }

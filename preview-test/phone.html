@@ -18,7 +18,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const pid = 'rcb-virat-kohli'; const long = structuredClone(live);
   for (const L of [live]) { L.cur = { ...L.cur, bid: 1225, bidder: s.tids[3] }; }
   long.cur = { ...long.cur, bid: 85, bidder: me };
-  const pres = Object.fromEntries(s.tids.slice(0, 7).map((t, i) => ['p' + i, { t, at: now }]));
+  const pres = Object.fromEntries(s.tids.slice(0, 7).map((t, i) => ['p' + i, t]));
   localStorage.setItem('ipl-league-local-db', JSON.stringify({ rooms: { LOBBY: mk({ state: null, caps: null, online: pres }), LIVEA: mk({ state: live, caps: null, online: pres }), LIVEB: mk({ state: long, caps: null, online: pres }), NOMIN: mk({ state: { ...s.nom, noms: { [Object.keys(s.nom.unsold)[0]]: { [s.tids[1]]: 1, [s.tids[2]]: 1, [me]: 1 } } }, caps: null, online: pres }), DONEA: mk({ online: pres }) } }));
   sessionStorage.setItem('ipl-demo-uid', 'me');
   sessionStorage.setItem('ipl-my-rooms', JSON.stringify({ DONEA: { tid: me, key: k, name: s.room.teams[me].name, league: s.room.meta.name } }));

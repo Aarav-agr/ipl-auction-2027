@@ -554,15 +554,17 @@ function render() {
   render.lastView = viewKey;
   if (entering && ui.more) ui.more = false;
   if (!$app.querySelector('header.room')) $app.innerHTML = '';
+  const view = views[tab](), mainKey = `${code}|${viewKey}|${view}`, idle = !entering && render.main === mainKey && $app.querySelector('main');
+  render.main = mainKey;
   morph($app, `
     <header class="top room"><a href="#/" class="back" aria-label="All leagues">${icon('back')}</a><div class="grow">
       <h1><span class="ttl">${esc(room.meta.name)}</span>${live ? ' <span class="livedot">Live</span>' : ''}</h1>
-      <p class="muted small"><span class="tn">${myTid() ? `${dot(myTid())}${teamName(myTid())}` : 'Watching'}</span><button class="codechip" data-act="copylink" data-link="${esc(`${location.origin}${location.pathname}#/r/${code}`)}" title="Copy invite link">${esc(code)}</button></p></div>
+      <p class="muted small"><span class="tn">${myTid() ? `${dot(myTid())}${teamName(myTid())}` : 'Watching'}</span></p></div>
       ${onlineTeams()?.size ? `<button class="online" data-act="online" aria-label="${onlineTeams().size} of ${teamIds().length} teams online"><i class="here on"></i>${onlineTeams().size}/${teamIds().length}</button>` : ''}
       <span class="roll" aria-hidden="true"><i></i></span>
       <span class="over" aria-hidden="true">${[0, 1, 2, 3, 4, 5].map((i) => `<i style="--i:${i}"></i>`).join('')}</span>
       <button class="sound" data-act="sound" title="Sound and vibration" aria-label="Sound ${soundOn() ? 'on' : 'off'}">${icon(soundOn() ? 'soundOn' : 'soundOff')}</button></header>
-    <main data-rk="${viewKey}" class="${entering && !reduceMotion() ? 'enter' : ''}">${views[tab]()}</main>
+    ${idle ? `<main data-rk="${viewKey}" data-same></main>` : `<main data-rk="${viewKey}" class="${entering && !reduceMotion() ? 'enter' : ''}">${view}</main>`}
     <nav class="dock" aria-label="Sections">
       ${main.filter((k) => avail.includes(k)).map((k) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${icon(k === 'matches' ? 'board' : k)}<span>${LABEL[k]}</span>${b(k)}</button>`).join('')}
       <button data-act="more" class="${extra.includes(tab) || ui.more ? 'on' : ''}" aria-expanded="${ui.more ? 'true' : 'false'}">${icon('more')}<span>More</span>${extraBadge && !extra.includes(tab) ? '<b class="unread dotonly"></b>' : ''}</button>
@@ -574,7 +576,7 @@ function render() {
   for (const [id, v] of Object.entries(kept)) { const el = document.getElementById(id); if (el) { if (el.type === 'checkbox') el.checked = v; else if (el.value !== v) el.value = v; } }
   if (openAdv) { const d = $app.querySelector('details.adv'); if (d) d.open = true; }
   bindActions();
-  $app.querySelectorAll('details[data-k]').forEach((el) => (el.ontoggle = () => { (ui.open ||= {})[el.dataset.k] = el.open; }));
+  $app.querySelectorAll('details[data-k]').forEach((el) => (el.ontoggle = () => { if (!!ui.open?.[el.dataset.k] === el.open) return; (ui.open ||= {})[el.dataset.k] = el.open; render(); }));
   const cl = document.getElementById('chatlist'); if (cl && (stick || cl !== wasList)) cl.scrollTop = cl.scrollHeight;
   if (focus && document.activeElement?.id !== focus) { const el = document.getElementById(focus); if (el) { el.focus(); try { if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } catch { /* number inputs */ } } }
   tick();
@@ -752,8 +754,8 @@ function viewLobby() {
   return `<section class="card"><h2>Waiting room</h2>
     <p class="bigcode">${esc(code)}</p>
     <div class="hostbar"><a class="btn" href="${wa}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn" data-act="copylink" data-link="${esc(link)}">Copy link</button></div>
-    <h3>${ids.length} of up to ${most} teams joined</h3>
-    ${ids.map((t) => `<div class="row"><span>${dot(t)}${teamName(t)}${t === room.meta.hostTid ? ' <span class="muted">(host)</span>' : ''}${here(t)}</span>${isHost() && t !== room.meta.hostTid ? `<button class="chip" data-act="kick" data-t="${t}">Remove</button>` : ''}</div>`).join('')}
+    <h3>${ids.length} of ${most} teams joined</h3>
+    ${ids.map((t) => `<div class="row"><span>${here(t)}${dot(t)}${teamName(t)}${t === room.meta.hostTid ? ' <span class="muted">(host)</span>' : ''}</span>${isHost() && t !== room.meta.hostTid ? `<button class="chip" data-act="kick" data-t="${t}">Remove</button>` : ''}</div>`).join('')}
     ${fit < s.squadSize ? `<p class="small needs"><b>Squads will be ${fit} players each.</b> ${pool} players can't fill ${ids.length} squads of ${s.squadSize}.</p>`
       : ''}
     ${myTid() ? teamLook() : ''}
@@ -789,7 +791,7 @@ function pursesCard() {
     ${teamIds().map((t) => { const c = E.teamCounts(st, t, BY_ID), left = st?.purse?.[t] ?? s.purse;
       const roles = Object.fromEntries(E.ROLES.map((r) => [r, 0]));
       for (const pid of E.squadOf(st, t)) if (BY_ID[pid]) roles[BY_ID[pid].role]++;
-      return `<div class="purse ${t === myTid() ? 'me' : ''}"><div class="pt"><span>${dot(t)}${teamName(t)}${here(t)}</span><b>${fmt(left)}</b></div>
+      return `<div class="purse ${t === myTid() ? 'me' : ''}"><div class="pt"><span>${here(t)}${dot(t)}${teamName(t)}</span><b>${fmt(left)}</b></div>
         <div class="bar"><i style="width:${Math.max(0, Math.min(100, (left / s.purse) * 100))}%;background:${room.teams[t]?.color || 'var(--accent)'}"></i></div>
         <div class="muted tiny">${c.count}/${s.squadSize} players · ${c.overseas} overseas · ${E.ROLES.map((r) => `${ROLE_ICON[r]} ${roles[r]}${s.minRole[r] ? '/' + s.minRole[r] : ''}`).join(' · ')}</div></div>`; }).join('')}
   </section>`;
@@ -967,9 +969,14 @@ function viewTrades() {
 // ---------- leaderboard tab ----------
 const topN = () => ui.topN || S().topN;
 const pickBonus = (points = POINTS) => predictionBonus({ fixtures: allFixtures(), preds: room.preds, points, pts: S().predPts, now: db.now() });
+let boards = { key: [], val: {} };
 function board(top = false, points = POINTS) {
   const s = S();
-  return leaderboard({ teams: room.teams, sold: state()?.sold, moves: state()?.moves, caps: room.caps, points, bestN: top ? topN() : 0, cX: s.cX, vcX: s.vcX, bonus: pickBonus(points) });
+  // Working the table out again is slow late in the season, so keep it until something in it changes.
+  const key = [parts.state, parts.caps, parts.preds, parts.mine, parts.fixtures, parts.teams, parts.meta, POINTS, FIXTURES, Math.floor(db.now() / 60000), topN()];
+  if (key.some((x, i) => x !== boards.key[i])) boards = { key, val: {} };
+  const id = `${top}|${points === POINTS ? '' : points.matches.length}`;
+  return (boards.val[id] ||= leaderboard({ teams: room.teams, sold: state()?.sold, moves: state()?.moves, caps: room.caps, points, bestN: top ? topN() : 0, cX: s.cX, vcX: s.vcX, bonus: pickBonus(points) }));
 }
 // Rank change since the latest match day.
 function rankMoves(top) {
@@ -1015,7 +1022,7 @@ function viewTable() {
     ${top ? `<div class="inline topn"><label>Count each team's top<input class="keep" id="topn" type="number" min="1" max="40" inputmode="numeric" value="${N}"></label><span class="muted small">per match</span></div>` : ''}
     <p class="muted small">${n ? `${n} match${n === 1 ? '' : 'es'} scored · updated ${POINTS.updatedAt ? new Date(POINTS.updatedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '-'}` : 'Points start with the first IPL 2027 match.'}</p>
     ${rows.map((r) => `<details class="lb ${r.tid === myTid() ? 'me' : ''}" ${isOpen('lb' + r.tid)} data-k="lb${r.tid}"><summary><span class="rank">${r.rank}</span><span class="grow">${dot(r.tid)}${teamName(r.tid)} ${move(r)}${bd[r.tid] ? `<span class="badges">${bd[r.tid].map((b) => `<i title="${esc(b.label)}">${BADGE[b.k]}</i>`).join('')}</span>` : ''}</span><b data-count="${r.total}">${r.total}</b></summary>
-      ${teamBreakdown(r, top, N)}
+      ${ui.open?.['lb' + r.tid] ? teamBreakdown(r, top, N) : ''}
     </details>`).join('')}</section>`;
 }
 // How a team's total was made: players, captain extra, picks; then by player and by match.
@@ -1222,14 +1229,16 @@ function viewMarket() {
 }
 
 // ---------- matches tab ----------
+function matchBody(m) {
+  const rows = board();
+  const owner = Object.fromEntries(Object.entries(state()?.sold || {}).filter(([, s]) => room.teams?.[s.t]).map(([p, s]) => [p, s.t]));
+  return `<table class="tbl small"><tr><th>Team</th><th>Pts</th></tr>${rows.map((r) => { const pm = r.perMatch.find((x) => x.id === m.id); return `<tr><td>${dot(r.tid)}${teamName(r.tid)}</td><td>${pm ? pm.pts : 0}</td></tr>`; }).join('')}</table>
+    <table class="tbl small"><tr><th>Player</th><th>Owner</th><th>Pts</th></tr>${Object.entries(m.players).sort((a, b) => b[1].pts - a[1].pts).map(([pid, p]) => `<tr title="${esc(breakdown(p))}"><td>${esc(BY_ID[pid]?.name || pid)}<div class="muted tiny">${esc(breakdown(p))}</div></td><td>${owner[pid] ? dot(owner[pid]) + teamName(owner[pid]) : '<span class="muted">-</span>'}</td><td>${p.pts}</td></tr>`).join('')}</table>`;
+}
 function viewMatches() {
   const ms = (POINTS.matches || []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
   if (!ms.length) return `<section class="card"><h2>Matches</h2><p class="muted">No IPL 2027 matches scored yet.</p></section>`;
-  const owner = Object.fromEntries(Object.entries(state()?.sold || {}).filter(([, s]) => room.teams?.[s.t]).map(([p, s]) => [p, s.t]));
-  const rows = board();
-  return ms.map((m) => `<section class="card"><details><summary><b>${matchTitle(m.id)}</b>${m.winner ? ` <span class="muted small">· ${m.winner} won</span>` : ''}</summary>
-    <table class="tbl small"><tr><th>Team</th><th>Pts</th></tr>${rows.map((r) => { const pm = r.perMatch.find((x) => x.id === m.id); return `<tr><td>${dot(r.tid)}${teamName(r.tid)}</td><td>${pm ? pm.pts : 0}</td></tr>`; }).join('')}</table>
-    <table class="tbl small"><tr><th>Player</th><th>Owner</th><th>Pts</th></tr>${Object.entries(m.players).sort((a, b) => b[1].pts - a[1].pts).map(([pid, p]) => `<tr title="${esc(breakdown(p))}"><td>${esc(BY_ID[pid]?.name || pid)}<div class="muted tiny">${esc(breakdown(p))}</div></td><td>${owner[pid] ? dot(owner[pid]) + teamName(owner[pid]) : '<span class="muted">-</span>'}</td><td>${p.pts}</td></tr>`).join('')}</table>
+  return ms.map((m) => `<section class="card"><details data-k="mt${esc(m.id)}" ${isOpen('mt' + m.id)}><summary><b>${matchTitle(m.id)}</b>${m.winner ? ` <span class="muted small">· ${m.winner} won</span>` : ''}</summary>${ui.open?.['mt' + m.id] ? matchBody(m) : ''}
   </details></section>`).join('');
 }
 function breakdown(p) {
@@ -1303,6 +1312,7 @@ function rulesList(s) {
 function viewRules() {
   const s = S();
   return `<section class="card"><h2>League rules</h2>${rulesList(s)}
+    <p>League code: <button class="codechip" data-act="copylink" data-link="${esc(`${location.origin}${location.pathname}#/r/${code}`)}" title="Copy invite link">${esc(code)}</button></p>
     <h3>Fantasy points (Dream11 T20 system)</h3>
     <table class="tbl small">
     ${[['In the playing XI (or impact sub who plays)', '+4'], ['Each run', '+1'], ['Four / six', '+4 / +6'], ['25 / 50 / 75 / 100 runs', '+4 / +8 / +12 / +16 (highest only)'], ['Duck (not bowlers)', '−2'],
