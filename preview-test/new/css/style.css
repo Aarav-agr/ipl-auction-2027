@@ -121,7 +121,9 @@ details[open] > :not(summary) { animation:fadeUp .3s var(--ease) both; }
 .row > span { min-width:0; overflow-wrap:anywhere; }
 .row > .rv { display:flex; flex-direction:column; align-items:flex-end; text-align:right; flex:none; line-height:1.35; overflow-wrap:normal; } .row > .rv.one { flex-direction:row; align-items:center; }
 .sub { display:block; margin-top:2px; }
-.row .chip { flex:none; }
+.row .chip { flex:none; white-space:nowrap; }
+.row > span:last-child:not(:first-child) { flex-shrink:0; max-width:62%; text-align:right; }
+.rules { margin:0 0 14px; padding-left:18px; } .rules li { margin:0 0 8px; }
 .row:last-child { border-bottom:0; } .row.link { text-decoration:none; color:var(--ink); } .row.out { opacity:.4; text-decoration:line-through; }
 .tbl { width:100%; border-collapse:collapse; } .tbl th, .tbl td { text-align:left; padding:8px 4px; border-bottom:1px solid var(--rule); vertical-align:top; }
 .tbl th { color:var(--ink2); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:1px; border-bottom:1.5px solid var(--ink); } tr.me td { color:var(--red); font-weight:600; }
@@ -384,9 +386,9 @@ details.mx .row { padding:5px 0; border-bottom:1px dashed var(--rule); }
 .award .label { margin:0 0 4px; } .award p { margin:0; }
 
 /* Chat extras: emoji, stickers, GIFs */
-.chatform.full { grid-template-columns:auto 1fr auto; }
+.chatform.full .tools { grid-column:1 / -1; }
 .chatform .tools { display:flex; gap:4px; }
-.chatform .tool { min-width:40px; min-height:44px; background:var(--sheet); border:1.5px solid var(--ink); border-radius:4px; font:700 13px/1 var(--sans); padding:0 6px; cursor:pointer; color:var(--ink); }
+.chatform .tool { flex:1; min-width:40px; min-height:44px; background:var(--sheet); border:1.5px solid var(--ink); border-radius:4px; font:700 13px/1 var(--sans); padding:0 6px; cursor:pointer; color:var(--ink); }
 .chatform .tool:first-child { font-size:19px; }
 .chatform .tool.on { background:var(--ink); color:var(--sheet); }
 .cpanel { margin-top:10px; border:1.5px solid var(--ink); border-radius:4px; background:var(--sheet); padding:8px; animation:fadeUp .2s var(--ease); }

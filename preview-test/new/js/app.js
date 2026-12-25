@@ -1,11 +1,11 @@
 import { FIREBASE_CONFIG } from './config.js';
-import { morph } from './morph.js?v=9';
-import { analyse, fairPrices, FORM } from './analysis.js?v=9';
-import { marketPrices } from './market.js?v=9';
-import { openDB } from './db.js?v=9';
-import * as E from './engine.js?v=9';
-import { EMOJI, STICKERS, STICKER_RE, GIF_RE, GIF_KEY_RE, bigEmoji, stickerSrc, gifSrc, searchGifs } from './chatkit.js?v=9';
-import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, fixtureDate, revealed, revealAt, resultFor, predictionBonus, headToHead, awards, badges, weekOf } from './league.js?v=9';
+import { morph } from './morph.js?v=1798205134';
+import { analyse, fairPrices, FORM } from './analysis.js?v=1798205134';
+import { marketPrices } from './market.js?v=1798205134';
+import { openDB } from './db.js?v=1798205134';
+import * as E from './engine.js?v=1798205134';
+import { EMOJI, STICKERS, STICKER_RE, GIF_RE, GIF_KEY_RE, bigEmoji, stickerSrc, gifSrc, searchGifs } from './chatkit.js?v=1798205134';
+import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, fixtureDate, revealed, revealAt, resultFor, predictionBonus, headToHead, awards, badges, weekOf } from './league.js?v=1798205134';
 
 const $app = document.getElementById('app');
 const COLORS = ['#f5a623', '#4a90e2', '#e94e77', '#50e3c2', '#b388ff', '#7ed321', '#ff7043', '#26c6da', '#ffd54f', '#90a4ae'];
@@ -1291,22 +1291,21 @@ function viewPlayers() {
 // ---------- rules tab ----------
 function rulesList(s) {
   const mins = E.ROLES.filter((r) => s.minRole[r]).map((r) => `${s.minRole[r]} ${ROLE_NAME[r].toLowerCase()}${s.minRole[r] > 1 ? 's' : ''}`);
-  return `<ul><li>Purse ${fmt(s.purse)} per team, squads of ${s.squadSize}, ${s.overseasMax ? `at most ${s.overseasMax}` : 'any number of'} overseas players.</li>
-    ${mins.length ? `<li>Every squad needs at least ${mins.join(', ')}.</li>` : ''}
-    <li>${s.mode === 'app' ? `Bid on your phone. Each bid resets the ${s.timer}-second timer. When it runs out, the top bid wins.` : 'Bids are called out loud and the host records each sale.'}</li>
-    <li>Fair price is a guide only. It shares out the money left between the players left, by the points each should score.</li>
-    <li>Players come up ${{ sets: 'in IPL-style sets, Marquee first, in random order inside each set', random: 'in random order', marquee: 'big names first', role: 'in role sets: keepers, batters, all-rounders, then bowlers', team: 'one IPL team at a time' }[s.order] || 'in random order'}.</li>
-    <li>Bid steps: ${s.step ? `${fmt(s.step)} every time` : '₹5 L up to ₹1 Cr, ₹10 L up to ₹2 Cr, ₹20 L up to ₹5 Cr, then ₹25 L'}.</li>
-    <li>You must keep ${fmt(E.MIN_SLOT_RESERVE)} for every empty slot in your squad, so the app stops a bid that would leave you short.</li>
-    <li>Unsold players can be nominated for a re-auction at half their base price (min ${fmt(E.REAUCTION_FLOOR)}).</li>
-    ${s.trades !== false ? '<li>After the auction, teams can swap players in the Squads tab if both agree. Squad size and overseas limits still apply. Points before the trade stay with the old team; the new team scores from the next day.</li>' : ''}
-    ${s.injuries !== false ? `<li>Mid-season, if ${s.injTopOnly !== false ? `a player in your top ${s.topN} (most points for your team so far)` : 'one of your players'} is injured or ruled out, you can swap him for a player nobody owns from the Market tab, once the host approves. You can spend your purse left plus what you paid for the injured player. He leaves your squad for good; his points so far stay, and the new player scores from the next day.</li>
-    <li>Market prices move after every IPL match, the same formula for everyone, worked out from real scorecards: they start from each player's last two IPL seasons and follow his 2027 games, recent ones counting most. A player can't be picked while one of his team's matches is still waiting for its scorecard, so nobody gets a hot player cheap before his price catches up.</li>` : ''}
-    ${s.predPts > 0 ? `<li>Pick the winner of each IPL match in the Predict tab before it starts. Picks and results stay hidden until the next day, then each right pick adds ${s.predPts} points to your team.</li>` : ''}
-    <li>Captain scores ${s.cX}×, vice-captain ${s.vcX}×. A change counts from the next day's matches.</li>
-    <li>Every player in your squad scores in every match they play. The leaderboard also has a second view where only each team's top ${s.topN} scorers in a match count.</li>
-    <li>Tap a team on the table to see how its points were made: each player, the captain and vice-captain extra, match picks, and every match.</li>
-    <li>Head to head: each week, Monday to Sunday, every team takes on one other team, and the higher weekly score wins. Awards and badges (best buy, worst buy, MVP of the week) are just for fun. Neither adds any points.</li></ul>`;
+  const li = (k, t) => `<li><b>${k}:</b> ${t}</li>`;
+  return `<ul class="rules">
+    ${li('Squad', `${s.squadSize} players, ${s.overseasMax ? `at most ${s.overseasMax}` : 'any number of'} overseas, purse ${fmt(s.purse)}${mins.length ? `, at least ${mins.join(', ')}` : ''}.`)}
+    ${li('Bidding', s.mode === 'app' ? `each bid resets the ${s.timer}-second timer. The top bid wins when it runs out.` : 'out loud. The host records each sale.')}
+    ${li('Bid steps', s.step ? `${fmt(s.step)} every time.` : '₹5 L up to ₹1 Cr, ₹10 L up to ₹2 Cr, ₹20 L up to ₹5 Cr, then ₹25 L.')}
+    ${li('Order', `${{ sets: 'IPL-style sets, Marquee first', random: 'random', marquee: 'big names first', role: 'keepers, batters, all-rounders, bowlers', team: 'one IPL team at a time' }[s.order] || 'random'}.`)}
+    ${li('Reserve', `${fmt(E.MIN_SLOT_RESERVE)} stays aside for every empty place in your squad.`)}
+    ${li('Unsold', `nominated players come back at half price (min ${fmt(E.REAUCTION_FLOOR)}).`)}
+    ${li('Fair price', 'only a guide: the money left, shared over the players left by the points each should score.')}
+    ${li('Captain', `${s.cX}×, vice-captain ${s.vcX}×. Changes count from the next day.`)}
+    ${s.trades !== false ? li('Trades', 'both teams must agree. Old points stay with the old team; the new team scores from the next day.') : ''}
+    ${s.injuries !== false ? li('Injuries', `${s.injTopOnly !== false ? `swap an injured player from your top ${s.topN}` : 'swap an injured player'} for one from the Market, if the host approves. You can spend your purse plus what he cost. He can't come back.`) : ''}
+    ${s.injuries !== false ? li('Market prices', 'follow each player\'s last two IPL seasons and his 2027 games, recent ones most. A player is locked while his last match has no scorecard yet.') : ''}
+    ${s.predPts > 0 ? li('Picks', `pick a match winner before the start for ${s.predPts} points. Everything stays hidden until the next day.`) : ''}
+    ${li('Just for fun', 'head to head, awards and badges add no points.')}</ul>`;
 }
 
 function viewRules() {

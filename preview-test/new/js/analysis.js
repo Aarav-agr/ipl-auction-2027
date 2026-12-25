@@ -4,8 +4,8 @@
 // Fair price: every team's remaining money is shared out over the players still to come, in
 // proportion to how many more points each should score in a season than the last player who would
 // still get picked. So it moves with the league's purse, squad size and what has been spent.
-import { startRating } from './market.js?v=9';
-import { MIN_SLOT_RESERVE, ROLES } from './engine.js?v=9';
+import { startRating } from './market.js?v=1798205134';
+import { MIN_SLOT_RESERVE, ROLES } from './engine.js?v=1798205134';
 
 const GAMES = 14; // league matches per IPL team
 
