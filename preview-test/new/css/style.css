@@ -439,3 +439,9 @@ details.mx .row { padding:5px 0; border-bottom:1px dashed var(--rule); }
 .btn.busy, #app.sending .bid { opacity:.6; pointer-events:none; }
 #offline { position:fixed; left:0; right:0; top:0; z-index:60; padding:calc(6px + env(safe-area-inset-top)) 12px 6px; text-align:center; font-weight:600; font-size:14px; background:var(--bad); color:#fff; transform:translateY(-110%); transition:transform .2s; }
 #offline.show { transform:none; }
+/* Very small phones. */
+@media (max-width:340px) {
+  .top.room .ttl { font-size:15px; }
+  .top.room .tn { font-size:11px; }
+  .bids .btn, .btn.bid { font-size:13px; padding-left:2px; padding-right:2px; }
+}
