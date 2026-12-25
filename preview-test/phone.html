@@ -24,7 +24,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   sessionStorage.setItem('ipl-my-rooms', JSON.stringify({ DONEA: { tid: me, key: k, name: s.room.teams[me].name, league: s.room.meta.name } }));
   const out = [];
   for (const [code, tab, click] of sets[Q.get('set') || 'a']) {
-    const f = document.createElement('iframe'); f.width = W; f.height = H; f.src = `${v}/index.html?demo#/${code === 'HOME' ? '' : 'r/' + code}`; document.getElementById('f').append(f);
+    const f = document.createElement('iframe'); f.width = W; f.height = H; f.src = `${v}/index.html?demo&z=${now}#/${code === 'HOME' ? '' : 'r/' + code}`; document.getElementById('f').append(f);
     await new Promise((r) => (f.onload = r)); await wait(1300);
     const d = f.contentDocument; const css = d.createElement('style'); css.textContent = 'main > *, .card { animation: none !important; }'; d.head.append(css);
     if (tab) { d.querySelector(`[data-tab="${tab}"]`)?.click(); await wait(500); }

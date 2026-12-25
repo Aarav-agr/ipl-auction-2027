@@ -1,11 +1,11 @@
 import { FIREBASE_CONFIG } from './config.js';
-import { morph } from './morph.js?v=1798205134';
-import { analyse, fairPrices, FORM } from './analysis.js?v=1798205134';
-import { marketPrices } from './market.js?v=1798205134';
-import { openDB } from './db.js?v=1798205134';
-import * as E from './engine.js?v=1798205134';
-import { EMOJI, STICKERS, STICKER_RE, GIF_RE, GIF_KEY_RE, bigEmoji, stickerSrc, gifSrc, searchGifs } from './chatkit.js?v=1798205134';
-import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, fixtureDate, revealed, revealAt, resultFor, predictionBonus, headToHead, awards, badges, weekOf } from './league.js?v=1798205134';
+import { morph } from './morph.js?v=1798205260';
+import { analyse, fairPrices, FORM } from './analysis.js?v=1798205260';
+import { marketPrices } from './market.js?v=1798205260';
+import { openDB } from './db.js?v=1798205260';
+import * as E from './engine.js?v=1798205260';
+import { EMOJI, STICKERS, STICKER_RE, GIF_RE, GIF_KEY_RE, bigEmoji, stickerSrc, gifSrc, searchGifs } from './chatkit.js?v=1798205260';
+import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, fixtureDate, revealed, revealAt, resultFor, predictionBonus, headToHead, awards, badges, weekOf } from './league.js?v=1798205260';
 
 const $app = document.getElementById('app');
 const COLORS = ['#f5a623', '#4a90e2', '#e94e77', '#50e3c2', '#b388ff', '#7ed321', '#ff7043', '#26c6da', '#ffd54f', '#90a4ae'];
@@ -1118,16 +1118,15 @@ function viewPredict() {
   const done = fx.filter((f) => revealed(f, now)).reverse();
   const bonus = predictionBonus({ fixtures: allFixtures(), preds: room.preds, points: POINTS, pts: s.predPts, now });
   const picks = (f) => room.preds?.[f.id] || {};
-  const count = (f) => `${Object.keys(picks(f)).filter((t) => ids.includes(t)).length} of ${ids.length} picked`;
   const del = (f) => (isHost() && f.mine ? `<button class="chip" data-act="fxdel" data-f="${esc(f.id)}">Remove</button>` : '');
   const head = (f) => `<div class="row"><span><b>${esc(f.a)} v ${esc(f.b)}</b> <span class="muted small">${fxWhen(f)}</span></span>${del(f)}</div>`;
   const openCard = (f) => {
     const mine = picks(f)[me]?.w;
     return `<div class="fx">${head(f)}
       ${me ? `<div class="inline">${[f.a, f.b].map((w) => `<button class="pick ${mine === w ? 'on' : ''}" data-act="pred" data-f="${esc(f.id)}" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : ''}
-      <p class="muted small">${count(f)}${mine ? ` · your pick: ${esc(mine)}` : ''}</p></div>`;
+      </div>`;
   };
-  const lockedCard = (f) => `<div class="fx">${head(f)}<p class="muted small">${me ? `Your pick: <b>${esc(picks(f)[me]?.w || 'none')}</b> · ` : ''}${count(f)}</p></div>`;
+  const lockedCard = (f) => `<div class="fx">${head(f)}<p class="muted small">${me ? `Your pick: <b>${esc(picks(f)[me]?.w || 'none')}</b>` : 'Locked'}</p></div>`;
   const doneCard = (f) => {
     const m = resultFor(f, POINTS), w = m && (m.winner === f.a || m.winner === f.b) ? m.winner : null;
     const res = w ? `${esc(w)} won` : m ? 'No result' : 'Waiting for the scorecard';
