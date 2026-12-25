@@ -82,6 +82,8 @@ export class LocalDB {
     this.key = key;
     this.subs = new Set();
     this.mode = 'local';
+    this.online = true;
+    this.wasOnline = true;
     // Demo mode: each browser tab is its own device.
     try {
       this.uid = globalThis.sessionStorage?.getItem('ipl-demo-uid');
@@ -132,7 +134,14 @@ export class LocalDB {
     this._write(setIn(tree, path, clone(next)));
     return { committed: true, value: normalize(clone(next)) };
   }
-  subscribe(path, cb, _onErr) {
+  // Marks this page as open until it closes.
+  presence(path, value) {
+    this.set(path, value);
+    const off = () => { globalThis.removeEventListener?.('pagehide', off); this.set(path, null); };
+    globalThis.addEventListener?.('pagehide', off);
+    return off;
+  }
+  subscribe(path, cb, _onErr, _opts) {
     const s = { path, cb, last: undefined };
     this.subs.add(s);
     // Read the value when the callback runs, so a write in between isn't undone by a stale copy.
@@ -163,9 +172,14 @@ export class FirebaseDB {
     const db = new FirebaseDB(dbMod, fdb);
     db.uid = auth.currentUser.uid;
     dbMod.onValue(dbMod.ref(fdb, '.info/serverTimeOffset'), (s) => { db.offset = s.val() || 0; });
+    dbMod.onValue(dbMod.ref(fdb, '.info/connected'), (s) => {
+      const on = !!s.val();
+      if (on) db.wasOnline = true;
+      if (on !== db.online) { db.online = on; db.onOnline?.(on); if (on) for (const f of db.back) f(); }
+    });
     return db;
   }
-  constructor(mod, db) { this.m = mod; this.db = db; this.offset = 0; this.mode = 'firebase'; }
+  constructor(mod, db) { this.m = mod; this.db = db; this.offset = 0; this.mode = 'firebase'; this.online = false; this.wasOnline = false; this.back = new Set(); }
   now() { return Date.now() + this.offset; }
   // The server's clock, filled in by the database when the write arrives.
   ts() { return this.m.serverTimestamp(); }
@@ -179,12 +193,36 @@ export class FirebaseDB {
     if (Object.keys(ch).length) await this.update('', ch);
     return ch;
   }
+  // The screen only changes once the database has accepted the write, so nobody sees a bid or
+  // a sale that then gets taken back.
   async transaction(path, fn) {
-    const res = await this.m.runTransaction(this.r(path), (cur) => fn(cur));
+    const res = await this.m.runTransaction(this.r(path), (cur) => fn(cur), { applyLocally: false });
     return { committed: res.committed, value: res.snapshot.val() };
   }
+  // Marks this page as open. The database itself clears the mark when the connection goes, and it
+  // is set again after every reconnect.
+  presence(path, value) {
+    const ref = this.r(path), leave = this.m.onDisconnect(ref);
+    const mark = () => leave.remove().then(() => (gone ? null : this.m.set(ref, value))).catch(() => {});
+    let gone = false;
+    this.back.add(mark);
+    if (this.online) mark();
+    return () => { gone = true; this.back.delete(mark); leave.cancel().catch(() => {}); this.m.set(ref, null).catch(() => {}); };
+  }
   // onErr runs if the database refuses the read (for example picks before the reveal time).
-  subscribe(path, cb, onErr) { return this.m.onValue(this.r(path), (s) => cb(s.val()), (err) => onErr?.(err)); }
+  // opts.last: only the newest N entries. opts.retry: ask again this many times if refused.
+  subscribe(path, cb, onErr, opts = {}) {
+    let off = null, timer = null, gone = false, tries = 0;
+    const listen = () => {
+      const q = opts.last ? this.m.query(this.r(path), this.m.orderByKey(), this.m.limitToLast(opts.last)) : this.r(path);
+      off = this.m.onValue(q, (s) => cb(s.val()), (err) => {
+        if (!gone && tries++ < (opts.retry || 0)) timer = setTimeout(listen, 400 * tries);
+        else onErr?.(err);
+      });
+    };
+    listen();
+    return () => { gone = true; clearTimeout(timer); off?.(); };
+  }
 }
 
 export async function openDB(config) {

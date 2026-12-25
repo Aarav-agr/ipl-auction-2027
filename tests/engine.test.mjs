@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as E from '../js/engine.js';
 import { leaderboard, capsFor, istDate, predictionBonus, revealed, fixtureStart, headToHead, pairings, awards, badges, weekOf } from '../js/league.js';
 import { LocalDB } from '../js/db.js';
+import { analyse, fairPrices } from '../js/analysis.js';
 
 const P = {
   a: { id: 'a', base: 200, overseas: false }, b: { id: 'b', base: 50, overseas: true },
@@ -384,4 +385,46 @@ test('awards and badges', () => {
   assert.ok(bd.t1.some((b) => b.k === 'flop'));
   assert.equal(rows.find((r) => r.tid === 't1').total, 87 + 25); // awards add nothing
   assert.deepEqual(awards({ rows: leaderboard({ teams, sold, caps: {}, points: { matches: [] } }), sold, start: null, today: '2027-03-01' }), {});
+});
+
+test('ten teams: squads shrink to what the pool can fill', () => {
+  assert.equal(E.fitSquad(30, 8, 249), 30);
+  assert.equal(E.fitSquad(30, 9, 249), 27);
+  assert.equal(E.fitSquad(30, 10, 249), 24);
+  assert.equal(E.fitSquad(20, 10, 249), 20);
+  assert.equal(E.maxTeams(30, 249), 10);
+  assert.equal(E.maxTeams(15, 249), 16);
+  assert.equal(E.maxTeams(30, 40), 8); // never below 5 players each
+});
+
+test('a team that joined as the auction started gets a purse, once', () => {
+  const st = started();
+  const n = E.addLateTeams(st, S, ['t1', 't2', 't3']);
+  assert.equal(n.purse.t3, S.purse);
+  assert.equal(n.nt, 3);
+  assert.equal(n.purse.t1, st.purse.t1);
+  assert.equal(E.addLateTeams(n, S, ['t1', 't2', 't3']), undefined);
+  assert.equal(E.addLateTeams(null, S, T), null);
+});
+
+test('a slow phone keeps the full timer after its bid', () => {
+  const st = started(0), pid = st.cur.pid;
+  const c = E.bidCur(st.cur, S, 't1', 500, 5000, pid, 1500);
+  assert.equal(c.endsAt, 5000 + 1500 + S.timer * 1000);
+  assert.equal(E.bidCur(c, S, 't1', 600, 5100, pid), undefined); // already leading
+  assert.equal(E.bidCur(c, S, 't2', 600, 5100, 'other'), undefined); // that lot has gone
+  assert.equal(E.bidCur(c, S, 't2', 600, c.endsAt + 1, pid, 9000), undefined); // too late however slow
+});
+
+test('player analysis: rank, form and fair price', () => {
+  const pl = [['x', 'BAT'], ['y', 'BAT'], ['z', 'BOWL'], ['n', 'BAT']].map(([id, role]) => ({ id, role }));
+  const h = { 2026: { x: { m: 14, pts: 840, last: [90, 90, 90, 80, 100] }, y: { m: 14, pts: 420, last: [30, 30, 30, 30, 30] }, z: { m: 3, pts: 90, last: [30, 30, 30] } }, 2025: {} };
+  const a = analyse(pl, h);
+  assert.equal(a.x.avg, 60); assert.equal(a.x.rank, 1); assert.equal(a.x.of, 3);
+  assert.deepEqual([a.x.form, a.y.form, a.z.form, a.n.form], ['up', 'steady', 'few', 'new']);
+  const f = fairPrices({ pids: ['x', 'y', 'z', 'n'], info: a, purses: 2000, slots: 3 });
+  assert.ok(f.x > f.y && f.y >= 20);
+  assert.equal(f.n, 20); // the one who misses out is worth the minimum
+  assert.ok(Math.abs(f.x + f.y + f.z - 2000) < 60); // together they use up the money left
+  assert.deepEqual(fairPrices({ pids: [], info: a, purses: 100, slots: 2 }), {});
 });

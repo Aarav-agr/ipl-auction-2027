@@ -397,6 +397,13 @@
       ".validate": "newData.val() == now"
      }
     },
+    "online": {
+     ".read": "auth != null",
+     "$k": {
+      ".write": "auth != null && $k.beginsWith(auth.uid + '-') && (!newData.exists() || newData.val() == root.child('rooms/'+$c).child('members/'+auth.uid+'/t').val())",
+      ".validate": "$k.length <= 80 && newData.isString()"
+     }
+    },
     "caps": {
      ".read": "auth != null",
      "$tid": {

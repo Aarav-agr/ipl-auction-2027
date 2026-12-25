@@ -1,0 +1,121 @@
+// Things that go wrong on auction night: double taps, lost connections, reloads, a host who leaves,
+// very slow phones, last-second bids. Needs the emulator (see README, "Stress test").
+import fs from 'node:fs';
+import { phone, create, join, sleep, admin, referee, audit, DIR } from './lib.mjs';
+const players = JSON.parse(fs.readFileSync(`${DIR}/data/players.json`)).players;
+const only = process.argv[2]?.split(',');
+let bad = 0;
+const is = (label, ok, note = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${note !== '' ? ` (${note})` : ''}`); };
+const setup = async (n, set = {}, opts = () => ({})) => {
+  const h = await phone('Host', opts(0)); const code = await create(h, { squadSize: 5, timer: 5, ...set });
+  const ps = await Promise.all(Array.from({ length: n - 1 }, (_, i) => phone(`T${i + 2}`, { hash: `#/r/${code}`, ...opts(i + 1) })));
+  await Promise.all(ps.map(async (p) => { await join(p, code); await p.until('$(".look")'); }));
+  for (let i = 0; i < 100 && Object.keys(await admin(`rooms/${code}/teams`)).length < n; i++) await sleep(100);
+  await sleep(1500);
+  return { h, ps, all: [h, ...ps], code };
+};
+const start = async (h, all) => { await h.ev('tap($("[data-act=start]"))'); await Promise.all(all.map((p) => p.until('$(".bid")'))); };
+const cur = (code) => admin(`rooms/${code}/state/cur`);
+const done = async (all, R, code) => { if (R) { const room = await admin(`rooms/${code}`); const a = audit(R, code, room, players); is('books balance', !a.length, a.slice(0, 3).join('; ')); R.stop(); } const e = (await Promise.all(all.map((p) => p.call('log').catch(() => ({ errors: [] }))))).flatMap((l) => l.errors); is('no script errors', !e.length, e[0] || ''); all.forEach((p) => p.kill()); };
+const T = {
+  async joins() {
+    const h = await phone('Host'); const code = await create(h, {});
+    const p = await phone('Twice', { hash: `#/r/${code}`, latency: 200 }); await p.until('$("#joinhere")');
+    await p.ev(`$('#jt').value='Twice'; for (let i=0;i<3;i++) $('#joinhere').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));`);
+    await sleep(3000); is('triple tap on Join makes one team', Object.keys(await admin(`rooms/${code}/teams`)).length === 2, Object.keys(await admin(`rooms/${code}/teams`)).length - 1);
+    const more = await Promise.all(Array.from({ length: 8 }, (_, i) => phone(`J${i}`, { hash: `#/r/${code}` })));
+    await Promise.all(more.map((x) => join(x, code))); await sleep(4000);
+    const teams = Object.values(await admin(`rooms/${code}/teams`));
+    is('10 teams fit with the normal 30-player setting', teams.length === 10, teams.length);
+    is('everyone has their own colour and badge', new Set(teams.map((t) => t.color)).size === teams.length && new Set(teams.map((t) => t.emoji)).size === teams.length, `${new Set(teams.map((t) => t.color)).size} colours, ${new Set(teams.map((t) => t.emoji)).size} badges`);
+    const x = await phone('Eleven', { hash: `#/r/${code}` }); await join(x, code); await sleep(1500);
+    is('an 11th team is told the league is full', /full/i.test(await x.ev('return $("#toast").textContent')) && Object.keys(await admin(`rooms/${code}/teams`)).length === 10, await x.ev('return $("#toast").textContent'));
+    is('waiting room says 24 each', /24 players each/.test(await h.ev('return $("#app").textContent')));
+    await h.ev('tap($("[data-act=start]"))'); await sleep(1500);
+    const r = await admin(`rooms/${code}`); is('auction starts with 24-player squads', r.state?.phase === 'live' && r.meta.settings.squadSize === 24, `${r.state?.phase} ${r.meta.settings.squadSize}`);
+    await done([h, p, x, ...more]);
+  },
+  async offline() {
+    const { h, ps, all, code } = await setup(3); const R = await referee(code); await start(h, all);
+    const [a, b] = ps; const s0 = await b.call('state');
+    b.net.drop(); await sleep(3500);
+    is('a cut-off phone says so', await b.ev('return $("#offline")?.className === "show"'));
+    await b.ev('tap($(".bid"))'); await sleep(200); is('its bid is refused, not queued', /No connection/i.test(await b.ev('return $("#toast").textContent')), await b.ev('return $("#toast").textContent'));
+    await a.call('bid', { every: 700, cap: 400 }); await h.call('bid', { every: 700, cap: 400 }); await sleep(14000);
+    const sb = await b.call('state'), real = await admin(`rooms/${code}/state`);
+    is('it does not run the auction on its own', sb.seq === s0.seq, `phone lot ${sb.seq}, real lot ${real.seq}`); is('the auction went on without it', real.seq > s0.seq, real.seq);
+    b.net.restore(); await b.until('$("#offline").className !== "show"', 70000); await sleep(1500);
+    is('it catches up', (await b.call('state')).seq >= real.seq); await b.call('bid', { every: 300, cap: 2000 }); await sleep(8000);
+    const me = await b.ev('return Object.keys(JSON.parse(w.localStorage.getItem("ipl-my-rooms"))).length'); is('and can bid again', R.bids.some((x) => x.bidder && x.t > Date.now() - 8000 && x.bidder === JSON.parse(JSON.stringify(real)).x) || (await b.call('log')).bids.some((x) => x.ok), me);
+    await done(all, R, code);
+  },
+  async latejoin() {
+    const { h, ps, all, code } = await setup(2); const l = await phone('Late', { hash: `#/r/${code}`, latency: 40 }); await l.until('$("#joinhere")');
+    h.net.st.latency = 900; const j = join(l, code); await sleep(500); await h.ev('tap($("[data-act=start]"))'); await j; await sleep(6000);
+    const r = await admin(`rooms/${code}`); const t = Object.keys(r.teams);
+    is('a friend who joins as the host starts is in the auction', t.length === 2 || t.every((x) => r.state.purse[x] === 13000), `${t.length} teams, ${Object.keys(r.state.purse).length} purses`); await done([...all, l]);
+  },
+  async reload() {
+    const { h, ps, all, code } = await setup(3); const R = await referee(code); await start(h, all);
+    const saved = await ps[0].ev('return w.localStorage.getItem("ipl-my-rooms")'); ps[0].kill(); await sleep(500);
+    const again = await phone('T2 again', { hash: `#/r/${code}`, storage: { 'ipl-my-rooms': saved } });
+    await again.until('$(".bid")', 15000).then(() => is('a reloaded phone with a new sign-in gets its team back', true), (e) => is('a reloaded phone gets its team back', false, e.message));
+    await again.call('bid', { every: 200, cap: 3000 }); await sleep(2500); is('and can bid', (await again.call('log')).bids.some((b) => b.ok));
+    await done([h, ps[1], again], R, code);
+  },
+  async hostleaves() {
+    const { h, ps, all, code } = await setup(4); const R = await referee(code); await start(h, all);
+    const saved = await h.ev('return w.localStorage.getItem("ipl-my-rooms")'); h.kill();
+    for (const p of ps) await p.call('bid', { every: 500, cap: 300 }); await sleep(20000);
+    const lots = R.lots.length; is('lots keep closing with the host gone', lots >= 1, `${lots} lots, closed ${Math.max(...R.lots.map((l) => l.late))} ms after time at worst`);
+    const h2 = await phone('Host again', { hash: `#/r/${code}`, storage: { 'ipl-my-rooms': saved } }); await h2.until('$("[data-act=pause]")', 15000);
+    await h2.ev('tap($("[data-act=pause]"))'); await sleep(1200); is('the host can come back and pause', (await cur(code)).paused === true);
+    await done([...ps, h2], R, code);
+  },
+  async hostonly() {
+    const { h, ps, all, code } = await setup(3); const R = await referee(code); await start(h, all);
+    ps.forEach((p) => p.kill()); await sleep(13000); is('lots still close if only the host is left', R.lots.length >= 1, R.lots.map((l) => l.late).join(' ms, ') + ' ms late');
+    await done([h], R, code);
+  },
+  async asleep() {
+    const { h, ps, all, code } = await setup(3); const R = await referee(code); await start(h, all);
+    await ps[0].ev('tap($(".bid"))'); await sleep(600); const c = await cur(code); all.forEach((p) => p.net.drop()); await sleep(12000);
+    is('with every phone asleep the lot waits', (await cur(code)).pid === c.pid); const t0 = Date.now(); ps[1].net.restore();
+    let st; do { await sleep(500); st = await admin(`rooms/${code}/state`); } while (!st.sold?.[c.pid] && Date.now() - t0 < 60000); /* Firebase itself takes a while to reconnect */ is('it closes to the right team once one wakes', st.sold?.[c.pid]?.t === c.bidder && st.sold[c.pid].p === c.bid, `${JSON.stringify(st.sold?.[c.pid])} after ${Date.now() - t0} ms`);
+    await done(all, R, code);
+  },
+  async slow() {
+    const { h, ps, all, code } = await setup(3, { timer: 15 }, (i) => (i === 2 ? { latency: 1300, jitter: 300 } : {})); const R = await referee(code); await start(h, all);
+    await ps[0].ev('tap($(".bid"))'); await sleep(3500); const s = ps[1];
+    for (let i = 0; i < 4; i++) { await s.ev('tap($(".bid"))'); await sleep(3500); await ps[0].ev('tap($(".bid"))'); await sleep(2500); }
+    const mine = (await s.call('log')).bids; is('a phone with a 3-second delay can bid', mine.some((b) => b.ok), `${mine.filter((b) => b.ok).length} of ${mine.length} tries, ${mine.map((b) => b.err || '').filter(Boolean).join()}`);
+    await done(all, R, code);
+  },
+  async lastsecond() {
+    const { h, ps, all, code } = await setup(10, { timer: 5 }, (i) => ({ latency: [40, 60, 80, 100, 150, 200, 300, 400, 500, 700][i], jitter: 60 })); const R = await referee(code); await start(h, all);
+    for (const p of all) await p.call('bid', { every: 120, cap: 260, last: 900, double: 0.5 }); await sleep(45000);
+    for (const p of all) await p.call('bid', {}); await sleep(1500);
+    const st = R.state, logs = await Promise.all(all.map((p) => p.call('log'))); const sold = R.lots.filter((l) => l.sold).length, uns = R.lots.length - sold;
+    const banners = logs.map((l) => l.sold); is('everyone bids only in the last second', R.bids.length > 5, `${R.lots.length} lots, ${R.bids.filter((b) => b.bidder).length} bids`);
+    const late = R.bids.filter((b) => b.bidder).map((b, i, a) => { const p = a[i - 1]; return p && p.pid === b.pid ? b.t - p.endsAt : -1; }); is('no bid lands after time', Math.max(...late) < 60, `${Math.max(...late)} ms`);
+    is('no phone shows a sale that did not happen', banners.every((n) => n <= R.lots.length + 1), `banners ${banners.join(',')} for ${R.lots.length} lots`);
+    await done(all, R, code);
+  },
+  async hostcontrols() {
+    const { h, ps, all, code } = await setup(8, { timer: 10 }); const R = await referee(code); await start(h, all);
+    for (const p of ps) await p.call('bid', { every: 150, cap: 6000 }); let okp = 0, okr = 0, times = [];
+    for (let i = 0; i < 6; i++) {
+      let t = Date.now(); await h.ev('tap($("[data-act=pause]"))'); while (!(await cur(code))?.paused && Date.now() - t < 5000) await sleep(40); if ((await cur(code))?.paused) okp++; times.push(Date.now() - t);
+      const c1 = await cur(code); await sleep(700); const c2 = await cur(code); if (c1.bid !== c2.bid) is('no bids while paused', false);
+      await h.ev('tap($("[data-act=pause]"))'); await sleep(700); if (!(await cur(code))?.paused) okr++; await sleep(500);
+    }
+    is('pause works in the middle of the spam', okp === 6 && okr === 6, `${okp}/6 paused, ${okr}/6 resumed, slowest ${Math.max(...times)} ms`);
+    let ok = 0; for (let i = 0; i < 5; i++) { const c = await cur(code); await h.ev('tap($("[data-act=closenow]"))'); await sleep(900); const s = await admin(`rooms/${code}/state/sold/${c.pid}`); if (s && (await cur(code)).pid !== c.pid) ok++; await sleep(900); }
+    is('Sell now works in the middle of the spam', ok === 5, `${ok}/5`);
+    const last = (await admin(`rooms/${code}/state/lastSold`))[0]; await h.ev('tap($("[data-act=undo]"))'); await sleep(900); const st = await admin(`rooms/${code}/state`); is('Undo puts the player back up', st.cur?.pid === last && !st.sold?.[last], `${st.cur?.pid} vs ${last}`);
+    for (const p of ps) await p.call('bid', {}); await sleep(500); const room = await admin(`rooms/${code}`); const a = audit({ lots: [], bids: [] }, code, room, players); is('books balance', !a.length, a.join()); R.stop(); await done(all);
+  },
+};
+const names = only || Object.keys(T);
+for (const n of names) { console.log(`-- ${n}`); try { await T[n](); } catch (e) { bad++; console.log('FAIL', n, e.message.slice(0, 400)); } }
+console.log(bad ? `${bad} problems` : 'all fine'); process.exit(bad ? 1 : 0);

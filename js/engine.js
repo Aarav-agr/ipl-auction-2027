@@ -37,6 +37,20 @@ export const DEFAULT_SETTINGS = {
   injTopOnly: true, // only players in a team's top topN can be replaced
 };
 
+// Leagues can always have this many teams. If full squads don't fit the player pool,
+// squads get smaller for everyone (see fitSquad).
+export const MAX_TEAMS = 10;
+export const MIN_SQUAD = 5;
+
+// The biggest squad every team can fill, up to the league's squad size.
+export function fitSquad(squadSize, teams, pool) {
+  return Math.min(squadSize, teams > 0 ? Math.floor(pool / teams) : squadSize);
+}
+// How many teams can join: 10, or more when squads are small.
+export function maxTeams(squadSize, pool) {
+  return Math.min(Math.max(MAX_TEAMS, Math.floor(pool / squadSize)), Math.floor(pool / MIN_SQUAD));
+}
+
 export const ROLES = ['WK', 'BAT', 'AR', 'BOWL'];
 
 // Settings from the database merged over defaults (Firebase drops empty values).
@@ -163,10 +177,11 @@ export function applyBid(state, settings, teamId, amount, playersById, now, expe
 
 // Transaction body on the player on the block only (what the app sends to the database).
 // The purse and squad checks were done before sending; the database rules check them again.
-export function bidCur(cur, settings, teamId, amount, now, expectPid) {
+// lag = how long this phone's messages take (ms): a slow phone's bid still gives everyone the full timer.
+export function bidCur(cur, settings, teamId, amount, now, expectPid, lag = 0) {
   if (!cur || cur.pid !== expectPid || cur.paused || now > cur.endsAt || cur.bidder === teamId) return undefined;
   if (amount < nextBid(cur, settings)) return undefined;
-  return { ...cur, bid: amount, bidder: teamId, endsAt: Math.max(cur.endsAt, now + settings.timer * 1000) };
+  return { ...cur, bid: amount, bidder: teamId, endsAt: Math.max(cur.endsAt, now + lag + settings.timer * 1000) };
 }
 
 function putUp(state, settings, now) {
@@ -309,6 +324,15 @@ export function toggleNomination(state, pid, teamId) {
   noms[pid] = Object.keys(forP).length ? forP : null;
   if (!noms[pid]) delete noms[pid];
   return { ...state, noms };
+}
+
+// A friend whose join reached the database just as the host started: give the team its purse.
+export function addLateTeams(state, settings, teamIds) {
+  if (state === null) return null;
+  const late = teamIds.filter((t) => state.purse?.[t] === undefined);
+  if (!late.length || state.phase === 'lobby' || !state.phase) return undefined;
+  const add = (o, v) => ({ ...(o || {}), ...Object.fromEntries(late.map((t) => [t, v])) });
+  return { ...state, purse: add(state.purse, settings.purse), n: add(state.n, 0), on: add(state.on, 0), nt: teamIds.length };
 }
 
 export function finish(state) {

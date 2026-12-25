@@ -355,6 +355,14 @@ room = {
         },
     },
     "lastChat": {"$tid": {".write": f"{ME} == $tid", ".validate": "newData.val() == now"}},
+    # Which teams have the site open now: one entry per open page, cleared when it disconnects.
+    "online": {
+        ".read": "auth != null",
+        "$k": {
+            ".write": f"auth != null && $k.beginsWith(auth.uid + '-') && (!newData.exists() || newData.val() == {ME})",
+            ".validate": "$k.length <= 80 && newData.isString()",
+        },
+    },
     "caps": {
         ".read": "auth != null",
         "$tid": {"$k": {

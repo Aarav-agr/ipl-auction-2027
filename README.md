@@ -6,7 +6,8 @@ A private auction and fantasy league site for a group of friends, in the style o
 - **Fantasy league:** after the auction each team picks a captain (2×) and vice-captain (1.5×). Points use the Dream11 T20 system and come from free Cricsheet scorecards. A scheduled job updates them a few times a day in the IPL season. Leaderboard, match-by-match points and every player's season total are shown to everyone.
 - **Host settings:** purse, squad size, timer, overseas limit, auction order (random, big names first, role sets or IPL team sets), bid step, minimum players per role, captain and vice-captain multipliers. The host can change them in the waiting room until the auction starts.
 - **Auction screen:** IPL team colours, a timer ring, SOLD and UNSOLD banners, sounds and vibration (outbid, last 3 seconds, sold), quick bids or any amount, your max bid and what your squad still needs, players coming up next, a sales log and the biggest buys.
-- **League extras:** chat with quick reactions, each team's colour and emoji badge, a second leaderboard view that counts only each team's top N scorers per match (anyone can change N), rank arrows after each match day, and sharing a squad on WhatsApp.
+- **League extras:** chat with quick reactions, each team's colour and emoji badge, a second leaderboard view that counts only each team's top N scorers per match (anyone can change N), rank arrows after each match day, sharing a squad on WhatsApp, and who is online (tap the count at the top).
+- **Player analysis:** a fair price for every player (the money all teams have left, shared over the players still to come by the points each should score), his rank in his role, his form, and how often he scores 40+. Players can be sorted by any of these, and each squad shows where it ranks for strength. `js/analysis.js` has the formula.
 
 Everything runs on free services, with no card needed:
 
@@ -52,7 +53,7 @@ The script also sorts players into IPL-style auction sets: two Marquee sets with
 
 **Mid-season market and injury swaps:** once the auction is over, every player nobody owns is on the Market tab with a price that moves like a stock. `js/market.js` works it out from `data/points.json` the same way on every phone: a form rating is a weighted average of his games, starting from IPL 2026 (weight 1), 2025 (weight ½) and 4 make-believe games of 16 points; each IPL 2027 game counts 2 and everything before it fades 10%, so recent form matters most and a breakout player gets expensive within a game or two (a match his team plays without him counts as half a game of 0). Price = ₹20 L + ¼ × (rating − 12)² lakh, between ₹20 L and ₹15 Cr. A player can't be picked while one of his team's matches (from the fixtures) is still waiting for its scorecard. If a player in a team's top X (most points for that team so far, then highest price paid; the host can allow any player instead) is injured, the team asks to swap him for a market player it can afford with purse left + what it paid for him. The host approves, the injured player leaves for good, his points so far stay, and the new player counts from the next day. Captain and vice-captain changes already count only from the next day.
 
-Run the friends' auction after this, so the pool matches the real IPL squads. With about 250 players in the final pool, 30-player squads fit at most 8 teams.
+Run the friends' auction after this, so the pool matches the real IPL squads. The pool has 249 players. Up to 8 teams get 30-player squads; with 9 the site lowers it to 27 and with 10 to 24 when the auction starts.
 
 ## Points
 
@@ -67,3 +68,13 @@ npm test
 ```
 
 Runs the auction and leaderboard tests (Node) and the scoring tests (Python).
+
+`tests/rules.test.mjs` checks the database rules, and `tests/stress/` plays whole auctions with many phones at once. Both need Firebase's local emulator (the setup is at the top of `tests/rules.test.mjs`). Never point them at the live database.
+
+```
+node tests/stress/auction.mjs --teams 10 --squad 30 --timer 5 --secs 60   # everyone spamming bids and chat
+node tests/stress/faults.mjs                                              # dropped phones, slow phones, late joins, host leaving
+node tests/stress/season.mjs && node tests/stress/screens.mjs             # a full season, every screen, random taps
+```
+
+After changing `scripts/build_rules.py`, run it and paste the new `database.rules.json` into the Firebase console (Realtime Database, Rules, Publish).

@@ -135,6 +135,8 @@ def finish_history(season_hist):
     for pid, h in season_hist.items():
         log = sorted(h.pop("_log"))
         h["last"] = [p for _, p in reversed(log[-5:])]
+        # How often he had a big game (40+ points) and a quiet one (under 15): shows how steady he is.
+        h["pcts"] = [sum(p >= 40 for _, p in log), sum(p < 15 for _, p in log)]
         if not h["bb"]:
             h.pop("best")
         out[pid] = {k: v for k, v in h.items() if v not in (0, [0, 0]) or k in ("m", "pts")}

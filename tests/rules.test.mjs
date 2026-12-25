@@ -177,5 +177,16 @@ if (uns) {
 }
 await no('bob kicks cara', bob.set(`${R}/teams/${Cc}`, null));
 
+// ---------- who is online ----------
+await ok('bob shows as online', bob.set(`${R}/online/${bob.uid}-abc`, B));
+await no('bob shows as online for cara', bob.set(`${R}/online/${bob.uid}-abd`, Cc));
+await no('bob writes on cara\'s line', bob.set(`${R}/online/${cara.uid}-abc`, B));
+await no('an outsider shows as online', eve.set(`${R}/online/${eve.uid}-abc`, B));
+await ok('cara shows as online', cara.set(`${R}/online/${cara.uid}-abc`, Cc));
+await no('bob takes cara offline', bob.set(`${R}/online/${cara.uid}-abc`, null));
+await no('bob clears the whole list', bob.set(`${R}/online`, null));
+is('everyone sees who is online', Object.keys(await host.get(`${R}/online`)).length === 2);
+await ok('bob goes offline', bob.set(`${R}/online/${bob.uid}-abc`, null));
+
 console.log(`\nrules: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
