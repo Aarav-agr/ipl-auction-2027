@@ -52,7 +52,7 @@ b, strong { font-weight:600; }
 .top.room .ttl { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; min-width:0; }
 .top.room .livedot { flex:none; }
 .top.room p { margin:4px 0 0; display:flex; align-items:center; gap:8px; }
-.top.room .tn { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.top.room .tn { font-size:12px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .top.room .badge { width:20px; height:20px; font-size:11px; margin-right:6px; }
 .over { position:absolute; left:16px; right:16px; bottom:-5px; display:flex; justify-content:flex-end; gap:5px; pointer-events:none; }
 .over i { width:8px; height:8px; border-radius:50%; border:1.5px solid var(--ink); background:var(--paper); position:relative; }
@@ -419,7 +419,7 @@ details.mx .row { padding:5px 0; border-bottom:1px dashed var(--rule); }
 /* ---------- online, player analysis, player rows ---------- */
 .here { display:inline-block; width:8px; height:8px; border-radius:50%; border:1.5px solid var(--ink3); margin-right:7px; vertical-align:middle; }
 .here.on { background:var(--green); border-color:var(--green); }
-.online { display:flex; align-items:center; gap:6px; flex:none; min-height:40px; padding:0 4px; background:none; border:0; color:var(--ink); font:600 13px/1 var(--sans); font-variant-numeric:tabular-nums; cursor:pointer; }
+.online { display:flex; align-items:center; gap:6px; flex:none; min-height:40px; padding:0; background:none; border:0; color:var(--ink); font:600 13px/1 var(--sans); font-variant-numeric:tabular-nums; cursor:pointer; }
 .online .here { margin:0; }
 .lotline { display:flex; justify-content:space-between; gap:10px; }
 .bigcode { margin:0 0 12px; text-align:center; font:900 40px/1 var(--dots); letter-spacing:8px; text-indent:8px; color:var(--led); background:var(--board); border-radius:4px; padding:14px 0 12px; }

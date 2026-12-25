@@ -1,11 +1,11 @@
 import { FIREBASE_CONFIG } from './config.js';
-import { morph } from './morph.js?v=1798205260';
-import { analyse, fairPrices, FORM } from './analysis.js?v=1798205260';
-import { marketPrices } from './market.js?v=1798205260';
-import { openDB } from './db.js?v=1798205260';
-import * as E from './engine.js?v=1798205260';
-import { EMOJI, STICKERS, STICKER_RE, GIF_RE, GIF_KEY_RE, bigEmoji, stickerSrc, gifSrc, searchGifs } from './chatkit.js?v=1798205260';
-import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, fixtureDate, revealed, revealAt, resultFor, predictionBonus, headToHead, awards, badges, weekOf } from './league.js?v=1798205260';
+import { morph } from './morph.js?v=1798205357';
+import { analyse, fairPrices, FORM } from './analysis.js?v=1798205357';
+import { marketPrices } from './market.js?v=1798205357';
+import { openDB } from './db.js?v=1798205357';
+import * as E from './engine.js?v=1798205357';
+import { EMOJI, STICKERS, STICKER_RE, GIF_RE, GIF_KEY_RE, bigEmoji, stickerSrc, gifSrc, searchGifs } from './chatkit.js?v=1798205357';
+import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, fixtureDate, revealed, revealAt, resultFor, predictionBonus, headToHead, awards, badges, weekOf } from './league.js?v=1798205357';
 
 const $app = document.getElementById('app');
 const COLORS = ['#f5a623', '#4a90e2', '#e94e77', '#50e3c2', '#b388ff', '#7ed321', '#ff7043', '#26c6da', '#ffd54f', '#90a4ae'];
@@ -1276,7 +1276,7 @@ function viewPlayers() {
     <select id="pteam"><option value="">All teams</option>${Object.keys(IPL_TEAMS).map((t) => `<option ${t === team ? 'selected' : ''}>${t}</option>`).join('')}</select>
     ${SETS.length ? `<select id="pset"><option value="">All sets</option>${SETS.map((n, i) => `<option value="${i}" ${String(i) === pset ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
     <select id="pf">${[['all', 'All'], ['open', 'Not sold'], ['sold', 'Sold'], ['unsold', 'Unsold'], ['star', '⭐ My list']].map(([k, l]) => `<option value="${k}" ${k === f ? 'selected' : ''}>${l}</option>`).join('')}</select>
-    <select id="psort" aria-label="Sort by">${[['base', 'By base price'], ['fair', 'By fair price'], ['avg', 'By average'], ['form', 'By form'], ['name', 'By name']].map(([k, l]) => `<option value="${k}" ${k === by ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <select id="psort" aria-label="Sort by">${[['base', 'Base price'], ['fair', 'Fair price'], ['avg', 'Avg points'], ['form', 'Form'], ['name', 'Name']].map(([k, l]) => `<option value="${k}" ${k === by ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <p class="muted small">${list.length} players. Tap a name for his analysis.</p>
     ${list.map((p) => { const sold = st?.sold?.[p.id], out = room.removed?.[p.id];
       const i = info(p.id), f = !sold ? fair(p.id) : null;
