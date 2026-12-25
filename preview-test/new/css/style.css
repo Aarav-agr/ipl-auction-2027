@@ -227,7 +227,7 @@ details.lb.me > summary .rank { border-color:var(--red); }
 .last i:nth-child(3) { animation-delay:.05s; } .last i:nth-child(4) { animation-delay:.1s; } .last i:nth-child(5) { animation-delay:.15s; } .last i:nth-child(6) { animation-delay:.2s; }
 .last i em { position:absolute; top:-16px; left:0; right:0; text-align:center; font:600 11px/1 var(--slab); font-style:normal; color:var(--ink2); }
 @keyframes grow { from { transform:scaleY(0); } }
-details.prev { margin-top:8px; } details.prev summary { color:var(--ink2); padding:6px 0; }
+details.prev { margin-top:8px; } details.prev summary { color:var(--ink2); padding:12px 0; }
 .card .stats { font-size:14px; }
 
 /* ---------- purses ---------- */
@@ -373,12 +373,11 @@ details.mx .row { padding:5px 0; border-bottom:1px dashed var(--rule); }
 .badges.wide { flex-wrap:wrap; justify-content:flex-end; gap:5px; margin:0; }
 .offer .inline .btn, .inline .btn { white-space:nowrap; }
 .ribbon { display:inline-block; border:1.5px solid var(--ink); border-radius:2px; padding:3px 7px; font:600 11px/1.2 var(--sans); background:var(--sheet); white-space:nowrap; }
-.h2h { display:grid; grid-template-columns:1fr auto auto auto 1fr; align-items:center; gap:8px; padding:12px 0; border-bottom:1px solid var(--rule); }
-.h2h > span:last-child { text-align:right; }
-.h2h b { font:700 22px/1 var(--slab); font-variant-numeric:tabular-nums; min-width:2ch; text-align:center; }
-.h2h .vs { font:italic 600 13px/1 var(--slab); color:var(--ink3); }
-.h2h.done span.won { color:var(--green); font-weight:600; }
-.h2h.done span:not(.won):not(.vs) { opacity:.65; }
+.h2h { padding:8px 0; border-bottom:1px solid var(--rule); }
+.h2h .row { border:0; padding:4px 0; }
+.h2h b { font:700 19px/1.2 var(--slab); font-variant-numeric:tabular-nums; }
+.h2h.done .row.won { color:var(--green); font-weight:600; }
+.h2h.done .row:not(.won) { opacity:.65; }
 .row.me { color:var(--red); }
 .award { display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--rule); }
 .award:last-of-type { border-bottom:0; }

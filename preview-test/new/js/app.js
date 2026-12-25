@@ -1,11 +1,11 @@
 import { FIREBASE_CONFIG } from './config.js';
-import { morph } from './morph.js?v=1798205357';
-import { analyse, fairPrices, FORM } from './analysis.js?v=1798205357';
-import { marketPrices } from './market.js?v=1798205357';
-import { openDB } from './db.js?v=1798205357';
-import * as E from './engine.js?v=1798205357';
-import { EMOJI, STICKERS, STICKER_RE, GIF_RE, GIF_KEY_RE, bigEmoji, stickerSrc, gifSrc, searchGifs } from './chatkit.js?v=1798205357';
-import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, fixtureDate, revealed, revealAt, resultFor, predictionBonus, headToHead, awards, badges, weekOf } from './league.js?v=1798205357';
+import { morph } from './morph.js?v=1798205567';
+import { analyse, fairPrices, FORM } from './analysis.js?v=1798205567';
+import { marketPrices } from './market.js?v=1798205567';
+import { openDB } from './db.js?v=1798205567';
+import * as E from './engine.js?v=1798205567';
+import { EMOJI, STICKERS, STICKER_RE, GIF_RE, GIF_KEY_RE, bigEmoji, stickerSrc, gifSrc, searchGifs } from './chatkit.js?v=1798205567';
+import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, fixtureDate, revealed, revealAt, resultFor, predictionBonus, headToHead, awards, badges, weekOf } from './league.js?v=1798205567';
 
 const $app = document.getElementById('app');
 const COLORS = ['#f5a623', '#4a90e2', '#e94e77', '#50e3c2', '#b388ff', '#7ed321', '#ff7043', '#26c6da', '#ffd54f', '#90a4ae'];
@@ -288,6 +288,7 @@ async function joinRoom(c, teamName) {
   if (joining) return; // a second tap must not make a second team
   joining = true;
   try { await joinOnce(c, teamName); } finally { joining = false; }
+  settleLook();
 }
 async function joinOnce(c, teamName) {
   if (!teamName) return toast('Type a team name');
@@ -325,7 +326,7 @@ function unused(list, taken) {
 // same fair split (first to join keeps theirs) and changes only its own team, just after joining.
 function settleLook() {
   const me = room?.member?.t, mine = room?.teams?.[me];
-  if (!mine || phase() !== 'lobby' || !(db.now() - mine.joined < 30000)) return;
+  if (joining || !mine || phase() !== 'lobby' || !(db.now() - mine.joined < 30000)) return;
   for (const [k, list] of [['color', COLORS], ['emoji', EMOJIS]]) {
     const ids = Object.keys(room.teams).sort((a, b) => room.teams[a].joined - room.teams[b].joined || (a < b ? -1 : 1));
     const all = ids.map((t) => room.teams[t][k]), used = new Set();
@@ -442,7 +443,7 @@ function watchPicks() {
 function cleanTeams(teams) {
   const out = {};
   for (const [tid, t] of Object.entries(teams || {})) {
-    if (!TID_RE.test(tid) || !t || typeof t !== 'object') continue;
+    if (!TID_RE.test(tid) || !t || typeof t !== 'object' || !t.name) continue; // a join that never finished has no name
     out[tid] = { name: String(t.name ?? '?').slice(0, 24), color: safeColor(t.color), emoji: safeEmoji(t.emoji), joined: Number(t.joined) || 0 };
   }
   return out;
@@ -1052,16 +1053,16 @@ function teamBreakdown(r, top, N) {
       <p class="muted tiny">Captain ${m.cap?.c ? pname(m.cap.c) : 'none'} · vice-captain ${m.cap?.vc ? pname(m.cap.vc) : 'none'}</p>
       ${m.scores.map((sc) => `<div class="row tiny"><span>${pname(sc.pid)}${sc.x !== 1 ? ` <b class="cap">${sc.pid === m.cap?.c ? 'C' : 'VC'}</b>` : ''}</span><span>${sc.x !== 1 ? `${sc.base} × ${sc.x} = ` : ''}<b>${pts1(sc.pts)}</b></span></div>`).join('')}</details>`).join('')}`;
 }
+const dayName = (d) => { const [, m, x] = d.split('-').map(Number); return `${x} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m - 1]}`; };
 function viewH2H() {
   const rows = board(), h = h2hNow(rows), ids = teamIds();
   const intro = '<p class="muted small">Weekly points, one opponent a week. Just for fun.</p>';
   if (!h || ids.length < 2) return `<section class="card"><h2>Head to head</h2>${intro}<p class="muted">Starts with the IPL 2027 schedule.</p></section>`;
   const cur = h.weeks[h.weeks.length - 1];
   const game = (g, wk) => g.b
-    ? `<div class="h2h ${g.win ? 'done' : ''}"><span class="${g.win === g.a ? 'won' : ''}">${dot(g.a)}${teamName(g.a)}</span><b>${g.pa}</b><span class="vs">v</span><b>${g.pb}</b><span class="${g.win === g.b ? 'won' : ''}">${teamName(g.b)}${dot(g.b)}</span></div>${g.win === 'draw' ? '<p class="muted tiny center">Draw</p>' : ''}`
+    ? `<div class="h2h ${g.win ? 'done' : ''}"><div class="row ${g.win === g.a ? 'won' : ''}"><span>${dot(g.a)}${teamName(g.a)}</span><b>${g.pa}</b></div><div class="row ${g.win === g.b ? 'won' : ''}"><span>${dot(g.b)}${teamName(g.b)}</span><b>${g.pb}</b></div></div>${g.win === 'draw' ? '<p class="muted tiny center">Draw</p>' : ''}`
     : `<p class="muted small">${dot(g.a)}${teamName(g.a)} sits out week ${wk.n}.</p>`;
-  const dd = (d) => new Date(d + 'T12:00:00+05:30').toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
-  const range = (w) => `${dd(w.from)} to ${dd(w.to)}`;
+  const range = (w) => `${dayName(w.from)} to ${dayName(w.to)}`;
   const anyDone = h.weeks.some((w) => w.done);
   return `<section class="card"><h2>Week ${cur.n}${cur.done ? '' : ' <span class="livedot">Live</span>'}</h2><p class="muted small">${range(cur)}</p>${cur.games.map((g) => game(g, cur)).join('')}</section>
     <section class="card"><h2>Head-to-head table</h2>${intro}
@@ -1094,7 +1095,7 @@ function viewAwards() {
 }
 function matchTitle(id) {
   const m = POINTS.matches.find((x) => x.id === id);
-  return m ? `${m.no ? `${/^\d+$/.test(String(m.no)) ? 'M' + m.no : esc(m.no)} · ` : ''}${m.teams.join(' v ')} · ${m.date.slice(5)}` : id;
+  return m ? `${m.no ? `${/^\d+$/.test(String(m.no)) ? 'M' + m.no : esc(m.no)} · ` : ''}${m.teams.join(' v ')} · ${dayName(m.date)}` : id;
 }
 
 // ---------- predict tab ----------
