@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><title>Phone check</title>
 <style>body{margin:0;background:#777;font:12px monospace}#f{display:flex;gap:10px;padding:10px;align-items:flex-start}iframe{border:0;background:#fff;flex:none}pre{margin:0 10px;background:#fff;padding:6px;white-space:pre-wrap}</style>
-<div id="f"></div><pre id="report">loading</pre>
+<div id="f" aria-hidden="true"></div><pre id="report">loading</pre>
 <script>
 const Q = new URLSearchParams(location.search), v = Q.get('v') || 'old', W = +(Q.get('w') || 360), H = +(Q.get('h') || 900), sets = {
   a: [['LOBBY','auction'],['LIVEA','auction'],['LIVEA','squads'],['LIVEA','players']],
@@ -26,7 +26,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   for (const [code, tab, click] of sets[Q.get('set') || 'a']) {
     const f = document.createElement('iframe'); f.width = W; f.height = H; f.src = `${v}/index.html?demo#/${code === 'HOME' ? '' : 'r/' + code}`; document.getElementById('f').append(f);
     await new Promise((r) => (f.onload = r)); await wait(1300);
-    const d = f.contentDocument;
+    const d = f.contentDocument; const css = d.createElement('style'); css.textContent = 'main > *, .card { animation: none !important; }'; d.head.append(css);
     if (tab) { d.querySelector(`[data-tab="${tab}"]`)?.click(); await wait(500); }
     if (click) { const e = d.querySelector(click); e?.click(); await wait(500); e?.scrollIntoView?.({ block: 'start' }); }
     if (+Q.get('y')) f.contentWindow.scrollTo({ top: +Q.get('y'), behavior: 'instant' });

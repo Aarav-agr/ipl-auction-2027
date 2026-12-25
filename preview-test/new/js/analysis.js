@@ -54,4 +54,4 @@ export function fairPrices({ pids, info, purses, slots }) {
   }
   return out;
 }
-export const FORM = { up: 'In form', down: 'Off form', steady: 'Steady', few: 'Few games', new: 'No IPL record' };
+export const FORM = { up: 'In form', down: 'Off form', steady: 'Steady', few: 'Few games', new: 'New' };

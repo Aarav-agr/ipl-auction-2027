@@ -558,7 +558,7 @@ function render() {
   render.main = mainKey;
   morph($app, `
     <header class="top room"><a href="#/" class="back" aria-label="All leagues">${icon('back')}</a><div class="grow">
-      <h1><span class="ttl">${esc(room.meta.name)}</span>${live ? ' <span class="livedot">Live</span>' : ''}</h1>
+      <h1><span class="ttl">${esc(room.meta.name)}</span></h1>
       <p class="muted small"><span class="tn">${myTid() ? `${dot(myTid())}${teamName(myTid())}` : 'Watching'}</span></p></div>
       ${onlineTeams()?.size ? `<button class="online" data-act="online" aria-label="${onlineTeams().size} of ${teamIds().length} teams online"><i class="here on"></i>${onlineTeams().size}/${teamIds().length}</button>` : ''}
       <span class="roll" aria-hidden="true"><i></i></span>
@@ -721,8 +721,8 @@ function statsPanel(pid) {
   if (!seasons.length) return `<div class="stats">${verdict(pid)}<p class="muted small nogames">No IPL games in 2025 or 2026.</p></div>`;
   const line = (y) => {
     const h = H[y][pid], avg = Math.round(h.pts / h.m);
-    const sr = h.b ? Math.round((h.r / h.b) * 100) : null, ave = h.r && h.out ? (h.r / h.out).toFixed(1) : null;
-    const eco = h.bb ? ((h.c / h.bb) * 6).toFixed(1) : null;
+    const sr = h.b ? Math.round(((h.r || 0) / h.b) * 100) : null, ave = h.r && h.out ? (h.r / h.out).toFixed(1) : null;
+    const eco = h.bb ? (((h.c || 0) / h.bb) * 6).toFixed(1) : null;
     const cells = [['Games', h.m], ['Avg pts', avg]];
     if (h.r || h.inn) cells.push(['Runs', h.r || 0], ['SR', sr ?? '-']);
     if (h.bb) cells.push(['Wkts', h.w || 0], ['Econ', eco]);
@@ -1277,13 +1277,13 @@ function viewPlayers() {
     <select id="pteam"><option value="">All teams</option>${Object.keys(IPL_TEAMS).map((t) => `<option ${t === team ? 'selected' : ''}>${t}</option>`).join('')}</select>
     ${SETS.length ? `<select id="pset"><option value="">All sets</option>${SETS.map((n, i) => `<option value="${i}" ${String(i) === pset ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>` : ''}
     <select id="pf">${[['all', 'All'], ['open', 'Not sold'], ['sold', 'Sold'], ['unsold', 'Unsold'], ['star', '⭐ My list']].map(([k, l]) => `<option value="${k}" ${k === f ? 'selected' : ''}>${l}</option>`).join('')}</select>
-    <select id="psort" aria-label="Sort by">${[['base', 'Sort: base price'], ['fair', 'Sort: fair price'], ['avg', 'Sort: avg points'], ['form', 'Sort: form'], ['name', 'Sort: name']].map(([k, l]) => `<option value="${k}" ${k === by ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <select id="psort" aria-label="Sort by">${[['base', 'By base price'], ['fair', 'By fair price'], ['avg', 'By average'], ['form', 'By form'], ['name', 'By name']].map(([k, l]) => `<option value="${k}" ${k === by ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <p class="muted small">${list.length} players. Tap a name for his analysis.</p>
     ${list.map((p) => { const sold = st?.sold?.[p.id], out = room.removed?.[p.id];
       const i = info(p.id), f = !sold ? fair(p.id) : null;
       return `<div class="prow ${out ? 'out' : ''}" data-key="p-${p.id}"><button class="star ${stars[p.id] ? 'on' : ''}" data-act="star" data-pid="${p.id}" aria-label="My list">${stars[p.id] ? '★' : '☆'}</button>
         <button class="pn" data-act="pinfo" data-pid="${p.id}" aria-expanded="${openP === p.id}"><span>${pill(p.role)}${esc(p.name)}</span><span class="muted small">${p.team}${p.overseas ? ' · OS' : ''} · base ${fmt(p.base)}${i?.avg != null ? ` · avg ${Math.round(i.avg)}` : ''}</span></button>
-        <span class="pv small">${sold?.t === E.OUT ? '<span class="muted">Injured, out</span>' : sold ? `<b>${fmt(sold.p)}</b><span class="muted">${teamName(sold.t)}</span>` : st?.unsold?.[p.id] && phase() !== 'nominate' ? '<span class="muted">Unsold</span>' : f != null && phase() !== 'done' ? `<b>${fmt(f)}</b><span class="muted">fair</span>` : ''}${totals[p.id] ? `<span class="muted">${totals[p.id].pts} pts</span>` : ''}</span>
+        <span class="pv small">${sold?.t === E.OUT ? '<span class="muted">Injured, out</span>' : sold ? `<span class="one">${dot(sold.t)}<b>${fmt(sold.p)}</b></span>` : st?.unsold?.[p.id] && phase() !== 'nominate' ? '<span class="muted">Unsold</span>' : f != null && phase() !== 'done' ? `<b>${fmt(f)}</b><span class="muted">fair</span>` : ''}${totals[p.id] ? `<span class="muted">${totals[p.id].pts} pts</span>` : ''}</span>
         ${canEdit ? `<button class="chip" data-act="remove" data-pid="${p.id}">${out ? 'Add' : 'Remove'}</button>` : ''}${openP === p.id ? `<div class="pi">${statsPanel(p.id)}</div>` : ''}</div>`; }).join('')}
   </section>`;
 }
