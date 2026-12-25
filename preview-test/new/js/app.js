@@ -1,11 +1,11 @@
 import { FIREBASE_CONFIG } from './config.js';
-import { morph } from './morph.js?v=1798205567';
-import { analyse, fairPrices, FORM } from './analysis.js?v=1798205567';
-import { marketPrices } from './market.js?v=1798205567';
-import { openDB } from './db.js?v=1798205567';
-import * as E from './engine.js?v=1798205567';
-import { EMOJI, STICKERS, STICKER_RE, GIF_RE, GIF_KEY_RE, bigEmoji, stickerSrc, gifSrc, searchGifs } from './chatkit.js?v=1798205567';
-import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, fixtureDate, revealed, revealAt, resultFor, predictionBonus, headToHead, awards, badges, weekOf } from './league.js?v=1798205567';
+import { morph } from './morph.js?v=1798205965';
+import { analyse, fairPrices, FORM } from './analysis.js?v=1798205965';
+import { marketPrices } from './market.js?v=1798205965';
+import { openDB } from './db.js?v=1798205965';
+import * as E from './engine.js?v=1798205965';
+import { EMOJI, STICKERS, STICKER_RE, GIF_RE, GIF_KEY_RE, bigEmoji, stickerSrc, gifSrc, searchGifs } from './chatkit.js?v=1798205965';
+import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, fixtureDate, revealed, revealAt, resultFor, predictionBonus, headToHead, awards, badges, weekOf } from './league.js?v=1798205965';
 
 const $app = document.getElementById('app');
 const COLORS = ['#f5a623', '#4a90e2', '#e94e77', '#50e3c2', '#b388ff', '#7ed321', '#ff7043', '#26c6da', '#ffd54f', '#90a4ae'];
@@ -296,7 +296,7 @@ async function joinOnce(c, teamName) {
   const [meta, teamsNow, ph, mem] = await Promise.all([db.get(`rooms/${c}/meta`), db.get(`rooms/${c}/teams`), db.get(`rooms/${c}/state/phase`), db.get(`rooms/${c}/members/${db.uid}`)]).catch((err) => [err]);
   if (meta instanceof Error) return toast(db.online === false ? 'No connection. Check your internet and try again.' : 'Could not reach the league. Try again.');
   if (!meta) return toast('No league with that code');
-  const r = { meta, teams: teamsNow || {}, removed: await db.get(`rooms/${c}/removed`).catch(() => null) };
+  const r = { meta, teams: cleanTeams(teamsNow), removed: await db.get(`rooms/${c}/removed`).catch(() => null) };
   if (mem?.t && r.teams[mem.t]) { location.hash = `#/r/${c}`; return; }
   if (ph && ph !== 'lobby') return toast('This auction has already started. Ask your team for its login link.');
   const teams = Object.values(r.teams || {});
@@ -307,11 +307,13 @@ async function joinOnce(c, teamName) {
   const tid = 't' + rid(5), key = rid(10);
   teamName = teamName.slice(0, 24);
   try {
-    await db.update('', {
+    const add = () => db.update('', {
       [`rooms/${c}/teams/${tid}`]: { name: teamName, color: unused(COLORS, teams.map((t) => t.color)), emoji: unused(EMOJIS, teams.map((t) => t.emoji)), joined: db.now() },
       [`rooms/${c}/secret/${tid}`]: key,
       [`rooms/${c}/members/${db.uid}`]: { t: tid, k: key },
     });
+    // A sign-in that has only just gone through can be refused once. Try again before saying so.
+    await add().catch(() => new Promise((res) => setTimeout(res, 800)).then(add));
   } catch (err) { return toast(writeError(err)); }
   saveMine(c, tid, key, teamName, r.meta.name);
   location.hash = `#/r/${c}`;
@@ -435,7 +437,7 @@ function watchPicks() {
   const now = db.now(), c = code;
   for (const [fid, f] of Object.entries(parts.fixtures || {})) {
     if (predSubs[fid] || !(now >= f?.rev)) continue;
-    predSubs[fid] = db.subscribe(`rooms/${c}/preds/${fid}`, (x) => { if (code === c) { (parts.preds ||= {})[fid] = x; rebuild(); } }, () => {});
+    predSubs[fid] = db.subscribe(`rooms/${c}/preds/${fid}`, (x) => { if (code === c) { parts.preds = { ...parts.preds, [fid]: x }; rebuild(); } }, () => {});
   }
 }
 
