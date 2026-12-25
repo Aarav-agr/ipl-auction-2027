@@ -12,7 +12,7 @@ const Q = new URLSearchParams(location.search), v = Q.get('v') || 'old', W = +(Q
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
-  const s = await (await fetch('season/room.json')).json(), me = Q.get('me') || s.tids[0], k = 'abcdefghjk', now = Date.now();
+  const s = await (await fetch('season/room.json', { cache: 'reload' })).json(), me = Q.get('me') || s.tids[0], k = 'abcdefghjk', now = Date.now();
   const mk = (o) => ({ ...structuredClone(s.room), trades: null, ...o, secret: Object.fromEntries(s.tids.map((t) => [t, k])), members: { me: { t: me, k } } });
   const live = structuredClone(s.mid); live.cur.endsAt = now + 9e6;
   const pid = 'rcb-virat-kohli'; const long = structuredClone(live);
