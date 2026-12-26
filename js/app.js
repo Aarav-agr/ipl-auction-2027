@@ -763,7 +763,7 @@ function highlights(d, live) {
 function phaseTable(p) {
   if (!p) return '';
   const row = (name, l, units) => l ? `<tr><th>${name}</th>${l.map((v) => `<td>${v ? `<b>${name === 'Bowling' ? v[0].toFixed(1) : v[0]}</b><span>${v[1]} ${units}</span>` : '<b>-</b>'}</td>`).join('')}</tr>` : '';
-  return `<div class="sy">All T20s since Jan 2025</div><table class="phases"><tr><th></th><td>Powerplay</td><td>Middle</td><td>Death</td></tr>${row('Batting', p.bat, 'runs')}${row('Bowling', p.bowl, 'wkts')}</table>
+  return `<div class="sy">By phase, since Jan 2025</div><table class="phases"><tr><th></th><td>Powerplay</td><td>Middle</td><td>Death</td></tr>${row('Batting', p.bat, 'runs')}${row('Bowling', p.bowl, 'wkts')}</table>
     <p class="muted tiny">${[p.bat ? 'Batting is strike rate' : '', p.bowl ? 'bowling is runs an over' : ''].filter(Boolean).join(', ').replace(/^b/, 'B')}.</p>`;
 }
 
@@ -788,7 +788,7 @@ function statsPanel(pid, live) {
     return `<div class="stats">${verdict(pid)}${line(seasons[0])}${seasons[1] ? `<details class="prev"><summary class="tiny">IPL ${seasons[1]}</summary>${line(seasons[1])}</details>` : ''}</div>`;
   }
   const [top, rest] = highlights(d, live);
-  const more = rest + phaseTable(d.p) + seasons.map(line).join('') + (d.n ? `<p class="muted tiny src">From ${d.n} T20s, up to ${shortDay(DEEP.upTo)}. Ranks and rates need at least 10 overs bowled or 60 balls faced. Data: Cricsheet.</p>` : '');
+  const more = rest + phaseTable(d.p) + seasons.map(line).join('') + (d.n ? `<p class="muted tiny src">From ${d.n} T20s, up to ${shortDay(DEEP.upTo)}. Ranks and rates need at least 10 overs bowled or 60 balls faced. Data: Cricsheet${DEEP.cards?.length ? ', Highlightly' : ''}.</p>` : '');
   return `<div class="stats">${verdict(pid)}${top}${more ? `<details class="prev deep" data-k="pa${pid}" ${isOpen(`pa${pid}`)}><summary class="tiny">More numbers</summary>${more}</details>` : ''}</div>`;
 }
 

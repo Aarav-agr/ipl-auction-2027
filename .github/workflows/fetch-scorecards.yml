@@ -11,7 +11,7 @@ on:
     paths: ["scripts/fetch_scorecards.py", ".github/workflows/fetch-scorecards.yml"]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: fetch-scorecards
@@ -20,6 +20,8 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    outputs:
+      new: ${{ steps.f.outputs.new }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache/restore@v4
@@ -27,10 +29,16 @@ jobs:
           path: /tmp/hl
           key: hlm-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: hlm-
-      - run: python3 scripts/fetch_scorecards.py
+      - id: f
+        run: python3 scripts/fetch_scorecards.py
         env:
           HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
       - uses: actions/cache/save@v4
+        if: steps.f.outputs.used != '0'
         with:
           path: /tmp/hl
           key: hlm-${{ github.run_id }}-${{ github.run_attempt }}
+  highlights:
+    needs: fetch
+    if: needs.fetch.outputs.new == 'yes'
+    uses: ./.github/workflows/update-analysis.yml

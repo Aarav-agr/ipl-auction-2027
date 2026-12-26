@@ -17,6 +17,7 @@ Everything runs on free services, with no card needed:
 | Website | GitHub Pages (public repo) | Unlimited for a small site |
 | Live auction data | Firebase Realtime Database, Spark plan | 1 GB stored, 10 GB a month, 100 phones at once |
 | Scorecards | Cricsheet (cricsheet.org) | Free ball-by-ball data |
+| Missing T20 scorecards | Highlightly (highlightly.net) | Free, 100 requests a day; fetched daily by `fetch-scorecards.yml`, key in the `HIGHLIGHTLY_KEY` secret |
 | Points update | GitHub Actions (public repo) | Free on public repos |
 
 ## Try it without any setup

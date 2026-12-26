@@ -6,6 +6,7 @@ on:
   schedule:
     - cron: "10 0 * * 1"
   workflow_dispatch:
+  workflow_call:          # from fetch-scorecards.yml, when another tournament is complete
 
 permissions:
   contents: write
@@ -22,11 +23,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/hl
+          key: hlm-latest
+          restore-keys: hlm-
       - name: Work out the highlights
         run: |
           curl -fsSL -A ipl-friends-league -o /tmp/all.zip https://cricsheet.org/downloads/all_json.zip
-          python3 scripts/build_analysis.py --zip /tmp/all.zip --study /tmp/study
-          python3 scripts/verify_analysis.py /tmp/all.zip /tmp/study/refs.json
+          python3 scripts/build_analysis.py --zip /tmp/all.zip --cards /tmp/hl --study /tmp/study
+          python3 scripts/verify_analysis.py /tmp/all.zip /tmp/study/refs.json /tmp/hl
+          # never lose a tournament because the kept scorecards went missing
+          git show HEAD:data/analysis.json | python3 -c "import json,sys; a=set(json.load(sys.stdin).get('cards',[])); b=set(json.load(open('data/analysis.json')).get('cards',[])); sys.exit('missing: %s' % (a-b) if a-b else 0)"
       - name: Save them
         run: |
           if git diff --quiet -- data/analysis.json; then exit 0; fi
@@ -34,4 +42,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/analysis.json
           git commit -m "Update player highlights"
+          git pull --rebase
           git push
