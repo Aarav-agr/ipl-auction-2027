@@ -5,7 +5,7 @@ The free plan allows 100 requests a day and each match costs one, so this stops 
 next day. Everything is kept in HL_DIR (the workflow's private cache), never in the repo. The key comes from the
 GitHub secret HIGHLIGHTLY_KEY and is never printed. Scorecards have no ball-by-ball, so no phase numbers.
 """
-import collections, hashlib, json, os, time, urllib.error, urllib.parse, urllib.request
+import hashlib, json, os, time, urllib.error, urllib.parse, urllib.request
 
 BASE = "https://cricket.highlightly.net"
 DIR = os.environ.get("HL_DIR", "/tmp/hl")
@@ -81,13 +81,19 @@ def main():
     except Stop as e:
         print("stopped:", e)
     globals()["MAX"] = 0            # count what is on disk without asking for more
+    whole = []
     for (league, season), name in SEASONS:
         try:
             l = matches(league, season)
+            if l and all(map(have, l)): whole.append(f"{name[0]} {name[1]}")
             print(name[0], name[1], f"{sum(map(have, l))} of {len(l)} scorecards")
         except Stop:
             print(name[0], name[1], "not started")
     print("requests used", used, "left today", left)
+    shown = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "analysis.json"), encoding="utf-8")).get("cards", [])
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as o:
+            o.write(f"used={used}\nnew={'yes' if set(whole) - set(shown) else 'no'}\n")
 
 
 if __name__ == "__main__":

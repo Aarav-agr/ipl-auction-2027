@@ -317,11 +317,15 @@ def main():
             code = TEAM_CODES.get(team_of.get(name) or "")
             key = f"{name}|{code}"
             p = pool_by_id.get(overrides.get(key) or overrides.get(name) or "")
+            who = (info.get("registry", {}).get("people") or {}).get(name)
             if not p:
-                p = pool_by_id.get(by_person.get((info.get("registry", {}).get("people") or {}).get(name), ""))
+                p = pool_by_id.get(by_person.get(who, ""))
             if not p and season == SEASON:
-                # Someone Cricsheet had no id for until now: match by name, inside his own team only.
-                p = match_player(name, [x for x in by_team.get(code, []) if not person_ids.get(x["id"])])
+                # Not in the id list: match by name, inside his own team only. If Cricsheet gives an
+                # id we don't know, it can only be a player whose id we don't have yet.
+                p = match_player(name, [x for x in by_team.get(code, []) if not who or not person_ids.get(x["id"])])
+            elif not p and not who:
+                p = match_player(name, pool)  # a scorecard with no ids at all (never seen from Cricsheet)
             role = p["role"] if p else "BAT"
             pts, bd = score_line(s, role)
             if season != SEASON:

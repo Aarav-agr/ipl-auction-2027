@@ -70,16 +70,16 @@ if len(sys.argv) > 3:
             if not fs.have(g): continue
             card = fs.get(f"/matches/{g['id']}"); card = card if isinstance(card, dict) else card[0]
             for side in card["statistics"]:
-                for b in side["team"]["inningBatsmen"]:
-                    st = (b["dismissalStatus"] or "did not bat").lower().replace("-", " ").strip()
-                    if b["balls"] or st not in ("did not bat", "dnb", "absent", "absent hurt"):
+                for b in side["team"].get("inningBatsmen") or []:
+                    st = (b.get("dismissalStatus") or "did not bat").lower().replace("-", " ").strip()
+                    if b.get("balls") or st not in ("did not bat", "dnb", "absent", "absent hurt"):
                         i = "hl" + str(b["player"]["id"])
                         gone = st not in ("not out", "did not bat") and not (st.startswith("retired") and st != "retired out" and st != "retired")
-                        rec[(c, s)].append([g["id"], same.get(i, i), "bat", "?", b["runs"] or 0, b["balls"] or 0, int(gone), 0])
-                for w in side["team"]["inningBowlers"]:
-                    i = "hl" + str(w["player"]["id"]); o = float(w["overs"] or 0)
-                    if o or w["concededRuns"]:
-                        rec[(c, s)].append([g["id"], same.get(i, i), "bowl", "?", w["concededRuns"] or 0, int(o) * 6 + round(o % 1 * 10), w["wickets"] or 0, 0])
+                        rec[(c, s)].append([g["id"], same.get(i, i), "bat", "?", b.get("runs") or 0, b.get("balls") or 0, int(gone), 0])
+                for w in side["team"].get("inningBowlers") or []:
+                    i = "hl" + str(w["player"]["id"]); o = float(w.get("overs") or 0)
+                    if o or w.get("concededRuns"):
+                        rec[(c, s)].append([g["id"], same.get(i, i), "bowl", "?", w.get("concededRuns") or 0, int(o) * 6 + round(o % 1 * 10), w.get("wickets") or 0, 0])
 bad = n = 0
 cache = {}
 def table(c, disc, ph):
