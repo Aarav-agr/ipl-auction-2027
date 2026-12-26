@@ -90,7 +90,7 @@ TOP ('T20 World Cup', '2026') bowl: kkr-varun-chakaravarthy (186, 287, 14, 63); 
 Akeal Hosein (BOWL, CSK) {'T20': 314, '50-over': 40}
   + Bowling: 4th of 61 for economy in IPL 2026, 8.0 an over
   + Middle-overs bowling: 6th of 47 for economy in IPL 2026, 7.6 an over
-  + Powerplay bowling: joint 2nd most wickets in CPL 2024, 7 in 10 matches
+  ~ SA20 2025/26: 7 wickets at 7.7 an over in 10 matches
   last [10, '2026-12-20', '11 wickets at 6.0 an over']
   phases {'bowl': [[7.6, 38], [7.5, 45], [8.3, 20]]}
 
@@ -112,7 +112,7 @@ Ayush Mhatre (BAT, CSK) {'T20': 13}
   + Powerplay batting: 1st of 23 for strike rate in IPL 2025, 192
   ~ IPL 2026: 201 runs at strike rate 178 in 6 matches
   last [10, '2026-04-18', '372 runs at strike rate 186']
-  phases {'bat': [[190, 275, 9], [185, 157, 2], None]}
+  phases {'bat': [[190, 275], [185, 157], None]}
 
 Daksh Kamra (BAT, CSK) {}
 
@@ -121,7 +121,7 @@ Dewald Brevis (BAT, CSK) {'T20': 160, '50-over': 15, 'first-class': 4}
   + Batting: 2nd most runs in SA20 2025/26, 370 at strike rate 156
   + Death-overs batting: 2nd most runs in SA20 2025/26, 121 at strike rate 224
   last [10, '2026-12-13', '371 runs at strike rate 164']
-  phases {'bat': [[104, 182, 3], [161, 1679, 41], [213, 578, 24]]}
+  phases {'bat': [[104, 182], [161, 1679], [213, 578]]}
 
 Gurjapneet Singh (BOWL, CSK) {'T20': 15}
   + Powerplay bowling: joint 10th most wickets in SMAT 2026/27, 6 in 7 matches
@@ -136,7 +136,7 @@ Jack Edwards (AR, CSK) {'50-over': 26, 'first-class': 43, 'T20': 87}
   - Powerplay bowling: 18th of 22 for economy in MLC 2026, 10.2 an over
   - Batting: 25th of 28 for strike rate in MLC 2025, 130
   last [10, '2026-12-19', '134 runs at strike rate 181, 14 wickets at 9.5 an over']
-  phases {'bat': [[123, 75, 4], [129, 168, 11], [174, 212, 11]], 'bowl': [[9.0, 17], [8.2, 16], [8.8, 21]]}
+  phases {'bat': [[123, 75], [129, 168], [174, 212]], 'bowl': [[9.0, 17], [8.2, 16], [8.8, 21]]}
 
 Jamie Overton (AR, CSK) {'T20': 218, '50-over': 39, 'first-class': 73}
   + Middle-overs bowling: 5th of 47 for economy in IPL 2026, 7.6 an over
@@ -144,14 +144,14 @@ Jamie Overton (AR, CSK) {'T20': 218, '50-over': 39, 'first-class': 73}
   + Death bowling: joint 4th most wickets in T20Is since Jan 2025, 15 in 23 matches
   - Middle-overs batting: 36th of 41 for strike rate in BBL 2025/26, 106
   last [10, '2026-12-21', '39 runs at strike rate 139, 17 wickets at 7.9 an over']
-  phases {'bat': [None, [118, 146, 6], [152, 426, 29]], 'bowl': [[10.9, 5], [7.9, 46], [9.8, 35]]}
+  phases {'bat': [None, [118, 146], [152, 426]], 'bowl': [[10.9, 5], [7.9, 46], [9.8, 35]]}
 
 Kartik Sharma (BAT, CSK) {'T20': 21}
   - Batting: 45th of 51 for strike rate in IPL 2026, 137
   - Middle-overs batting: 37th of 46 for strike rate in IPL 2026, 126
   ~ SMAT 2026/27: 225 runs at strike rate 169 in 10 matches
   last [10, '2026-12-04', '225 runs at strike rate 169']
-  phases {'bat': [[147, 75, 0], [138, 339, 11], [200, 106, 5]]}
+  phases {'bat': [[147, 75], [138, 339], [200, 106]]}
 
 Mukesh Choudhary (BOWL, CSK) {'T20': 42}
   + Powerplay bowling: 7th of 35 for economy in IPL 2026, 8.2 an over
@@ -171,7 +171,7 @@ Nitish Rana (BAT, CSK) {'T20': 188, '50-over': 1}
   - Gets out early: out within 10 balls in 4 of 9 innings in IPL 2026
   ~ SMAT 2026/27: 170 runs at strike rate 155 in 8 matches
   last [10, '2026-12-02', '193 runs at strike rate 145']
-  phases {'bat': [[145, 222, 7], [157, 345, 17], [225, 45, 3]]}
+  phases {'bat': [[145, 222], [157, 345], [225, 45]]}
 
 Noor Ahmad (BOWL, CSK) {'T20': 181}
   + Middle-overs bowling: joint 2nd most wickets in IPL 2026, 13 in 14 matches
@@ -184,7 +184,7 @@ Prashant Veer (BAT, CSK) {'T20': 14}
   ~ IPL 2026: 90 runs at strike rate 134 in 6 matches
   ~ SMAT 2026/27: 75 runs at strike rate 110 in 7 matches
   last [10, '2026-11-26', '116 runs at strike rate 117, 6 wickets at 7.9 an over']
-  phases {'bat': [None, [129, 81, 2], [117, 83, 5]]}
+  phases {'bat': [None, [129, 81], [117, 83]]}
 
 Rahul Chahar (BOWL, CSK) {'first-class': 6, 'T20': 112, '50-over': 2}
   ~ SMAT 2026/27: 11 wickets at 8.5 an over in 7 matches
@@ -200,33 +200,33 @@ Ruturaj Gaikwad (BAT, CSK) {'50-over': 14, 'T20': 144}
   - Middle-overs batting: 46th of 46 for strike rate in IPL 2026, 104
   ~ SMAT 2026/27: 62 runs at strike rate 117 in 3 matches
   last [10, '2026-11-24', '295 runs at strike rate 123']
-  phases {'bat': [[135, 266, 10], [114, 201, 7], [159, 54, 2]]}
+  phases {'bat': [[135, 266], [114, 201], [159, 54]]}
 
 Samant Jakhar (AR, CSK) {'T20': 7}
   - Bowling: 192nd of 192 for economy in SMAT 2026/27, 12.1 an over
   - Middle-overs bowling: 153rd of 154 for economy in SMAT 2026/27, 12.0 an over
   last [7, '2026-11-26', '98 runs at strike rate 146, 8 wickets at 12.1 an over']
-  phases {'bat': [None, [167, 92, 3], [50, 6, 3]], 'bowl': [None, [12.0, 4], [12.0, 4]]}
+  phases {'bat': [None, [167, 92], [50, 6]], 'bowl': [None, [12.0, 4], [12.0, 4]]}
 
 Sanju Samson (WK, CSK) {'T20': 309, '50-over': 16}
   + Batting: 2nd of 48 for strike rate in T20 World Cup 2026, 199
   + Powerplay batting: 3rd of 36 for strike rate in T20 World Cup 2026, 197
   + Middle-overs batting: 5th of 129 for strike rate in SMAT 2026/27, 197
   last [10, '2026-12-04', '203 runs at strike rate 190']
-  phases {'bat': [[154, 977, 39], [165, 772, 20], [185, 131, 5]]}
+  phases {'bat': [[154, 977], [165, 772], [185, 131]]}
 
 Sarfaraz Khan (BAT, CSK) {'T20': 92, 'first-class': 6}
   + Middle-overs batting: 3rd of 129 for strike rate in SMAT 2026/27, 219
   ~ IPL 2026: 161 runs at strike rate 169 in 8 matches
   last [10, '2026-12-04', '169 runs at strike rate 232']
-  phases {'bat': [[225, 117, 2], [178, 169, 7], [220, 44, 4]]}
+  phases {'bat': [[225, 117], [178, 169], [220, 44]]}
 
 Shivam Dube (AR, CSK) {'T20': 212, '50-over': 6}
   + Death-overs batting: 3rd most runs in T20 World Cup 2026, 148 at strike rate 211
   - Bowling: 70th of 71 for economy in T20Is since Jan 2025, 10.5 an over
   - Middle-overs bowling: 49th of 54 for economy in T20Is since Jan 2025, 9.6 an over
   last [10, '2026-12-04', '209 runs at strike rate 169, 9 wickets at 9.2 an over']
-  phases {'bat': [None, [143, 925, 21], [175, 620, 29]], 'bowl': [[9.6, 2], [9.8, 26], [11.3, 11]]}
+  phases {'bat': [None, [143, 925], [175, 620]], 'bowl': [[9.6, 2], [9.8, 26], [11.3, 11]]}
 
 Shreyas Gopal (AR, CSK) {'T20': 79}
   ~ IPL 2024: 3 wickets at 9.6 an over in 3 matches
@@ -244,7 +244,7 @@ Urvil Patel (WK, CSK) {'T20': 46}
   + Powerplay batting: 4th of 91 for strike rate in SMAT 2026/27, 218
   ~ IPL 2026: 129 runs at strike rate 202 in 7 matches
   last [10, '2026-11-26', '273 runs at strike rate 210']
-  phases {'bat': [[214, 255, 9], [197, 114, 6], None]}
+  phases {'bat': [[214, 255], [197, 114], None]}
 
 Aryaman Singh Dhaliwal (AR, DC) {'T20': 7}
   + Middle-overs bowling: 10th of 154 for economy in SMAT 2026/27, 5.8 an over
@@ -257,13 +257,13 @@ Ashutosh Sharma (BAT, DC) {'T20': 46, '50-over': 7}
   ~ IPL 2026: 171 runs at strike rate 182 in 8 matches
   ~ IPL 2025: 204 runs at strike rate 161 in 13 matches
   last [10, '2026-11-26', '266 runs at strike rate 196']
-  phases {'bat': [None, [113, 101, 2], [204, 427, 13]]}
+  phases {'bat': [None, [113, 101], [204, 427]]}
 
 Ashwin Hebbar (BAT, DC) {'T20': 46}
   + Batting: 19th of 142 for strike rate in SMAT 2026/27, 176
   + Middle-overs batting: 8th most runs in SMAT 2026/27, 200 at strike rate 167
   last [10, '2026-12-06', '271 runs at strike rate 173']
-  phases {'bat': [None, [167, 200, 3], [198, 105, 4]]}
+  phases {'bat': [None, [167, 200], [198, 105]]}
 
 Auqib Nabi Dar (BOWL, DC) {'first-class': 2, '50-over': 5, 'T20': 16}
   - Powerplay bowling: 32nd of 35 for economy in IPL 2026, 11.6 an over
@@ -271,18 +271,18 @@ Auqib Nabi Dar (BOWL, DC) {'first-class': 2, '50-over': 5, 'T20': 16}
   phases {'bowl': [[11.6, 0], None, None]}
 
 Axar Patel (AR, DC) {'T20': 309, '50-over': 78, 'first-class': 19}
-  + Bowling: 5th most wickets in T20Is since Jan 2025, 42 in 42 matches
+  + Bowling: 6th of 61 for economy in IPL 2026, 8.2 an over
   - Batting: 58th of 58 for strike rate in T20Is since Jan 2025, 108
   - Middle-overs batting: 57th of 57 for strike rate in T20Is since Jan 2025, 105
   last [10, '2026-10-30', '66 runs at strike rate 127, 9 wickets at 10.8 an over']
-  phases {'bat': [[113, 79, 5], [126, 436, 20], [142, 247, 20]], 'bowl': [[8.2, 15], [8.6, 37], [8.7, 11]]}
+  phases {'bat': [[113, 79], [126, 436], [142, 247]], 'bowl': [[8.2, 15], [8.6, 37], [8.7, 11]]}
 
 David Miller (BAT, DC) {'50-over': 177, 'T20': 540}
   + Death-overs batting: most runs in ILT20 2026/27, 148 at strike rate 145
   + Middle-overs batting: 5th most runs in SA20 2025/26, 145 at strike rate 138
   ~ IPL 2026: 211 runs at strike rate 154 in 11 matches
   last [10, '2026-12-20', '234 runs at strike rate 121']
-  phases {'bat': [[106, 51, 1], [124, 953, 24], [170, 888, 27]]}
+  phases {'bat': [[106, 51], [124, 953], [170, 888]]}
 
 Jaydev Unadkat (BOWL, DC) {'first-class': 22, 'T20': 174, '50-over': 8}
   + Bowling: 2nd of 54 for economy in IPL 2025, 7.3 an over
@@ -296,7 +296,7 @@ KL Rahul (BAT, DC) {'50-over': 101, 'T20': 237, 'first-class': 70}
   + Batting: 7th most runs in IPL 2026, 593 at strike rate 174
   - Powerplay batting: 21st of 27 for strike rate in IPL 2026, 151
   last [10, '2026-05-24', '482 runs at strike rate 176']
-  phases {'bat': [[146, 420, 10], [166, 557, 8], [199, 155, 5]]}
+  phases {'bat': [[146, 420], [166, 557], [199, 155]]}
 
 Kyle Jamieson (BOWL, DC) {'T20': 96, 'first-class': 50, '50-over': 26}
   + Powerplay bowling: joint most wickets in Super Smash 2024/25, 10 in 12 matches
@@ -336,32 +336,32 @@ Paul Walter (BAT, DC) {'first-class': 76, 'T20': 207, '50-over': 15}
   + Middle-overs batting: 1st of 37 for strike rate in The Hundred 2026, 203
   + Batting: 2nd most runs in ILT20 2026/27, 416 at strike rate 153
   last [10, '2026-12-21', '327 runs at strike rate 148, 4 wickets at 9.5 an over']
-  phases {'bat': [[166, 822, 16], [142, 574, 25], [133, 48, 6]], 'bowl': [[12.1, 1], [10.5, 6], [11.1, 12]]}
+  phases {'bat': [[166, 822], [142, 574], [133, 48]], 'bowl': [[12.1, 1], [10.5, 6], [11.1, 12]]}
 
 Prithvi Shaw (BAT, DC) {'T20': 112, 'first-class': 10, '50-over': 18}
   ~ SMAT 2026/27: 136 runs at strike rate 139 in 7 matches
   last [10, '2026-11-26', '203 runs at strike rate 146']
-  phases {'bat': [[144, 88, 4], [130, 48, 3], None]}
+  phases {'bat': [[144, 88], [130, 48], None]}
 
 Rishabh Pant (WK, DC) {'T20': 219, 'first-class': 53, '50-over': 31}
   - Batting: 44th of 51 for strike rate in IPL 2026, 138
   ~ IPL 2025: 269 runs at strike rate 133 in 14 matches
   last [10, '2026-05-23', '209 runs at strike rate 142']
-  phases {'bat': [[95, 99, 4], [130, 310, 14], [200, 172, 4]]}
+  phases {'bat': [[95, 99], [130, 310], [200, 172]]}
 
 Sahil Parakh (BAT, DC) {'T20': 11}
   + Powerplay batting: 2nd of 91 for strike rate in SMAT 2026/27, 237
   + Batting: 3rd of 142 for strike rate in SMAT 2026/27, 203
   ~ IPL 2026: 46 runs at strike rate 139 in 4 matches
   last [10, '2026-11-26', '300 runs at strike rate 192']
-  phases {'bat': [[227, 211, 4], [137, 89, 7], None]}
+  phases {'bat': [[227, 211], [137, 89], None]}
 
 Sameer Rizvi (BAT, DC) {'T20': 39}
   + Batting: 14th of 142 for strike rate in SMAT 2026/27, 179
   + Death-overs batting: 4th of 25 for strike rate in SMAT 2026/27, 213
   ~ IPL 2026: 252 runs at strike rate 147 in 11 matches
   last [10, '2026-11-26', '361 runs at strike rate 173']
-  phases {'bat': [[52, 23, 3], [162, 459, 5], [207, 209, 6]]}
+  phases {'bat': [[52, 23], [162, 459], [207, 209]]}
 
 Sonny Baker (BOWL, DC) {'T20': 40, '50-over': 17, 'first-class': 16}
   + Death bowling: joint 3rd most wickets in The Hundred 2026, 6 in 9 matches
@@ -385,7 +385,7 @@ Tristan Stubbs (BAT, DC) {'50-over': 17, 'first-class': 15, 'T20': 192}
   - Batting: 50th of 51 for strike rate in IPL 2026, 127
   - Middle-overs batting: 59th of 59 for strike rate in T20 World Cup 2026, 93
   last [10, '2026-12-13', '229 runs at strike rate 136']
-  phases {'bat': [[97, 87, 3], [112, 889, 22], [170, 840, 21]]}
+  phases {'bat': [[97, 87], [112, 889], [170, 840]]}
 
 Vipraj Nigam (BOWL, DC) {'T20': 20}
   - Middle-overs bowling: 39th of 43 for economy in IPL 2025, 9.7 an over
@@ -409,7 +409,7 @@ Zeeshan Ansari (BOWL, DC) {'T20': 15}
 Anrich Nortje (BOWL, GT) {'first-class': 23, '50-over': 23, 'T20': 163}
   + Death bowling: 2nd most wickets in SA20 2025/26, 9 in 11 matches
   + Bowling: 2nd most wickets in SA20 2025/26, 18 in 11 matches
-  + Middle-overs bowling: joint 3rd most wickets in T20 World Cup 2024, 8 in 8 matches
+  + Middle-overs bowling: 1st of 28 for dot balls in European T20 Premier League 2026, 47%
   - Powerplay bowling: 18th of 23 for economy in SA20 2025/26, 8.1 an over
   last [10, '2026-09-17', '19 wickets at 7.2 an over']
   phases {'bowl': [[9.1, 6], [7.3, 16], [7.9, 19]]}
@@ -434,7 +434,7 @@ Glenn Phillips (BAT, GT) {'T20': 292, 'first-class': 63, '50-over': 48}
   + Batting: 9th of 58 for strike rate in T20Is since Jan 2025, 163
   - Powerplay batting: 17th of 21 for strike rate in CPL 2026, 109
   last [10, '2026-11-01', '429 runs at strike rate 151']
-  phases {'bat': [[113, 244, 5], [142, 719, 21], [208, 345, 7]], 'bowl': [[10.0, 0], [9.6, 6], [9.9, 5]]}
+  phases {'bat': [[113, 244], [142, 719], [208, 345]], 'bowl': [[10.0, 0], [9.6, 6], [9.9, 5]]}
 
 Harshal Patel (BOWL, GT) {'T20': 178}
   + Death bowling: joint 7th most wickets in IPL 2025, 8 in 13 matches
@@ -448,7 +448,7 @@ Jason Holder (AR, GT) {'first-class': 75, '50-over': 135, 'T20': 357}
   + Powerplay bowling: most wickets in ILT20 2026/27, 10 in 12 matches
   + Bowling: 2nd most wickets in ILT20 2026/27, 17 in 12 matches
   last [10, '2026-12-20', '96 runs at strike rate 218, 15 wickets at 8.5 an over']
-  phases {'bat': [[35, 7, 1], [135, 541, 23], [172, 940, 46]], 'bowl': [[8.1, 57], [8.1, 43], [9.3, 76]]}
+  phases {'bat': [[35, 7], [135, 541], [172, 940]], 'bowl': [[8.1, 57], [8.1, 43], [9.3, 76]]}
 
 Jayant Yadav (AR, GT) {'50-over': 2, 'first-class': 11, 'T20': 60}
   ~ SMAT 2026/27: 7 wickets at 8.5 an over, 39 runs at strike rate 139 in 6 matches
@@ -460,7 +460,7 @@ Jos Buttler (WK, GT) {'T20': 453, '50-over': 203, 'first-class': 72}
   + Batting: 10th of 58 for strike rate in T20Is since Jan 2025, 163
   + Powerplay batting: 5th most runs in T20Is since Jan 2025, 565 at strike rate 163
   last [10, '2026-09-19', '337 runs at strike rate 176']
-  phases {'bat': [[152, 1116, 30], [154, 1553, 35], [190, 426, 16]]}
+  phases {'bat': [[152, 1116], [154, 1553], [190, 426]]}
 
 Kagiso Rabada (BOWL, GT) {'first-class': 80, '50-over': 103, 'T20': 255}
   + Powerplay bowling: most wickets in IPL 2026, 20 in 17 matches
@@ -496,7 +496,7 @@ Nishant Sindhu (BAT, GT) {'T20': 19}
   ~ IPL 2026: 63 runs at strike rate 126 in 8 matches
   ~ SMAT 2026/27: 76 runs at strike rate 110 in 7 matches
   last [10, '2026-11-26', '101 runs at strike rate 112, 3 wickets at 8.2 an over']
-  phases {'bat': [[116, 65, 5], [114, 67, 5], None]}
+  phases {'bat': [[116, 65], [114, 67], None]}
 
 Prasidh Krishna (BOWL, GT) {'50-over': 28, 'T20': 107, 'first-class': 10}
   + Middle-overs bowling: joint 2nd most wickets in IPL 2026, 13 in 12 matches
@@ -510,12 +510,11 @@ Rahul Tewatia (BAT, GT) {'T20': 166}
   ~ SMAT 2026/27: 95 runs at strike rate 136 in 7 matches
   ~ IPL 2025: 99 runs at strike rate 168 in 15 matches
   last [10, '2026-11-26', '187 runs at strike rate 147, 7 wickets at 7.1 an over']
-  phases {'bat': [None, [119, 124, 4], [168, 260, 14]]}
+  phases {'bat': [None, [119, 124], [168, 260]]}
 
 Rashid Khan (BOWL, GT) {'T20': 411}
   + Middle-overs bowling: most wickets in IPL 2026, 19 in 17 matches
   + Bowling: joint 4th most wickets in IPL 2026, 21 in 17 matches
-  + Powerplay bowling: 1st of 19 for economy in MLC 2024, 5.3 an over
   - Wicketless games: no wicket in 8 of 15 innings bowled in IPL 2025
   last [10, '2026-12-17', '15 wickets at 7.2 an over']
   phases {'bowl': [[7.8, 3], [7.9, 66], [9.6, 18]]}
@@ -532,34 +531,34 @@ Sai Sudharsan (BAT, GT) {'T20': 67, 'first-class': 11, '50-over': 3}
   + Middle-overs batting: 6th most runs in IPL 2026, 299 at strike rate 167
   + Powerplay batting: most runs in IPL 2025, 402 at strike rate 156
   last [10, '2026-05-31', '487 runs at strike rate 159']
-  phases {'bat': [[150, 749, 11], [157, 595, 12], [214, 137, 7]]}
+  phases {'bat': [[150, 749], [157, 595], [214, 137]]}
 
 Shubman Gill (BAT, GT) {'50-over': 72, 'T20': 187, 'first-class': 47}
   + Middle-overs batting: 2nd most runs in IPL 2026, 365 at strike rate 170
   + Batting: 2nd most runs in IPL 2026, 732 at strike rate 163
-  + Powerplay batting: 9th most runs in IPL 2025, 282 at strike rate 143
+  - Powerplay batting: 18th of 23 for strike rate in IPL 2025, 143
   last [10, '2026-05-31', '435 runs at strike rate 174']
-  phases {'bat': [[150, 844, 20], [159, 721, 14], [174, 108, 7]]}
+  phases {'bat': [[150, 844], [159, 721], [174, 108]]}
 
 Suryansh Shedge (BAT, GT) {'T20': 21}
   ~ IPL 2026: 158 runs at strike rate 176 in 7 matches
   ~ SMAT 2026/27: 34 runs at strike rate 117 in 3 matches
   ~ IPL 2025: 7 runs at strike rate 64 in 5 matches
   last [10, '2026-12-04', '115 runs at strike rate 140, 1 wicket at 12.3 an over']
-  phases {'bat': [None, [154, 111, 5], [133, 80, 7]]}
+  phases {'bat': [None, [154, 111], [133, 80]]}
 
 Tom Banton (BAT, GT) {'T20': 254, '50-over': 34, 'first-class': 49}
   + Middle-overs batting: most runs in ILT20 2025/26, 215 at strike rate 135
   + Batting: 4th most runs in ILT20 2025/26, 327 at strike rate 130
   + Powerplay batting: 3rd most runs in The Hundred 2025, 157 at strike rate 145
   last [10, '2026-12-11', '135 runs at strike rate 135']
-  phases {'bat': [[126, 768, 26], [150, 1142, 37], [198, 319, 11]]}
+  phases {'bat': [[126, 768], [150, 1142], [198, 319]]}
 
 Washington Sundar (AR, GT) {'T20': 170, '50-over': 36, 'first-class': 23}
   + Death-overs batting: most runs in IPL 2026, 199 at strike rate 173
   ~ IPL 2025: 2 wickets at 10.2 an over, 133 runs at strike rate 166 in 6 matches
   last [10, '2026-10-03', '102 runs at strike rate 128, 5 wickets at 9.3 an over']
-  phases {'bat': [[159, 46, 0], [133, 319, 12], [168, 270, 9]], 'bowl': [[10.6, 2], [8.2, 5], [10.0, 5]]}
+  phases {'bat': [[159, 46], [133, 319], [168, 270]], 'bowl': [[10.6, 2], [8.2, 5], [10.0, 5]]}
 
 Yash Rathod (AR, GT) {'T20': 2}
   ~ SMAT 2026/27: 39 runs at strike rate 156 in 1 match
@@ -570,7 +569,7 @@ Angkrish Raghuvanshi (BAT, KKR) {'T20': 47}
   - Batting: 37th of 46 for strike rate in IPL 2025, 140
   ~ SMAT 2026/27: 308 runs at strike rate 158 in 9 matches
   last [10, '2026-12-04', '308 runs at strike rate 158']
-  phases {'bat': [[146, 382, 8], [144, 488, 13], [163, 160, 6]]}
+  phases {'bat': [[146, 382], [144, 488], [163, 160]]}
 
 Anukul Roy (AR, KKR) {'T20': 55}
   + Bowling: 7th of 192 for economy in SMAT 2026/27, 6.1 an over
@@ -578,7 +577,7 @@ Anukul Roy (AR, KKR) {'T20': 55}
   - Batting: 116th of 142 for strike rate in SMAT 2026/27, 127
   - Middle-overs batting: 103rd of 129 for strike rate in SMAT 2026/27, 112
   last [10, '2026-11-26', '116 runs at strike rate 125, 8 wickets at 6.8 an over']
-  phases {'bat': [None, [107, 78, 4], [164, 77, 4]], 'bowl': [[7.5, 4], [7.8, 11], [8.9, 2]]}
+  phases {'bat': [None, [107, 78], [164, 77]], 'bowl': [[7.5, 4], [7.8, 11], [8.9, 2]]}
 
 Ben Stokes (AR, KKR) {'first-class': 149, '50-over': 130, 'T20': 124}
   ~ BBL 2026/27: 0 wickets at 9.8 an over, 53 runs at strike rate 126 in 2 matches
@@ -589,14 +588,14 @@ Cameron Green (AR, KKR) {'50-over': 53, 'first-class': 67, 'T20': 83}
   - Bowling: 49th of 61 for economy in IPL 2026, 10.6 an over
   - Batting: 41st of 51 for strike rate in IPL 2026, 146
   last [10, '2026-05-24', '266 runs at strike rate 145, 6 wickets at 10.3 an over']
-  phases {'bat': [[155, 199, 7], [147, 420, 14], [139, 78, 1]], 'bowl': [[10.8, 2], [9.6, 4], [13.6, 3]]}
+  phases {'bat': [[155, 199], [147, 420], [139, 78]], 'bowl': [[10.8, 2], [9.6, 4], [13.6, 3]]}
 
 Dan Lawrence (AR, KKR) {'first-class': 147, 'T20': 207, '50-over': 26}
   + Bowling: 1st of 33 for economy in ILT20 2025/26, 5.4 an over
   + Middle-overs bowling: 2nd of 29 for economy in ILT20 2025/26, 5.8 an over
   + Middle-overs batting: 4th most runs in SA20 2025/26, 167 at strike rate 148
   last [10, '2026-08-14', '137 runs at strike rate 157, 1 wicket at 9.5 an over']
-  phases {'bat': [[135, 157, 5], [136, 923, 28], [185, 424, 15]], 'bowl': [None, [7.9, 14], [9.6, 2]]}
+  phases {'bat': [[135, 157], [136, 923], [185, 424]], 'bowl': [None, [7.9, 14], [9.6, 2]]}
 
 Finn Allen (BAT, KKR) {'T20': 235, 'first-class': 20, '50-over': 24}
   + Batting: 2nd of 51 for strike rate in IPL 2026, 214
@@ -604,7 +603,7 @@ Finn Allen (BAT, KKR) {'T20': 235, 'first-class': 20, '50-over': 24}
   + Middle-overs batting: 3rd of 59 for strike rate in T20 World Cup 2026, 204
   - Gets out early: out within 10 balls in 6 of 11 innings in IPL 2026
   last [10, '2026-12-20', '480 runs at strike rate 158']
-  phases {'bat': [[163, 1632, 52], [206, 1459, 36], [190, 78, 5]]}
+  phases {'bat': [[163, 1632], [206, 1459], [190, 78]]}
 
 Harshit Rana (BOWL, KKR) {'T20': 53, 'first-class': 2, '50-over': 14}
   + Death bowling: 3rd of 24 for dot balls in IPL 2025, 39%
@@ -625,14 +624,14 @@ Manish Pandey (BAT, KKR) {'50-over': 28, 'T20': 263}
   ~ SMAT 2026/27: 77 runs at strike rate 120 in 6 matches
   ~ IPL 2025: 92 runs at strike rate 142 in 3 matches
   last [10, '2026-11-26', '147 runs at strike rate 130']
-  phases {'bat': [[139, 53, 1], [108, 121, 5], [232, 65, 2]]}
+  phases {'bat': [[139, 53], [108, 121], [232, 65]]}
 
 Nehal Wadhera (BAT, KKR) {'T20': 56}
   ~ IPL 2026: 65 runs at strike rate 114 in 8 matches
   ~ SMAT 2026/27: 82 runs at strike rate 141 in 7 matches
   ~ IPL 2025: 369 runs at strike rate 146 in 17 matches
   last [10, '2026-11-26', '107 runs at strike rate 135']
-  phases {'bat': [[110, 32, 0], [137, 379, 13], [167, 105, 10]]}
+  phases {'bat': [[110, 32], [137, 379], [167, 105]]}
 
 Onkar Tarmale (BOWL, KKR) {}
 
@@ -645,28 +644,28 @@ Prashant Solanki (BOWL, KKR) {'T20': 10}
 Rahul Tripathi (BAT, KKR) {'T20': 138}
   ~ IPL 2025: 55 runs at strike rate 96 in 5 matches
   last [10, '2026-11-16', '195 runs at strike rate 129']
-  phases {'bat': [[108, 40, 3], [73, 27, 3], [193, 27, 0]]}
+  phases {'bat': [[108, 40], [73, 27], [193, 27]]}
 
 Ramandeep Singh (BAT, KKR) {'T20': 74}
   ~ SMAT 2026/27: 246 runs at strike rate 163 in 10 matches
   ~ IPL 2026: 82 runs at strike rate 121 in 8 matches
   ~ IPL 2025: 47 runs at strike rate 134 in 11 matches
   last [10, '2026-12-04', '246 runs at strike rate 163']
-  phases {'bat': [None, [143, 238, 11], [164, 136, 6]]}
+  phases {'bat': [None, [143, 238], [164, 136]]}
 
 Rinku Singh (BAT, KKR) {'T20': 154, '50-over': 2}
   + Death-overs batting: 5th most runs in IPL 2026, 183 at strike rate 193
   - Middle-overs batting: 44th of 46 for strike rate in IPL 2026, 109
   ~ T20 World Cup 2026: 24 runs at strike rate 83 in 5 matches
   last [10, '2026-07-26', '200 runs at strike rate 168']
-  phases {'bat': [[140, 42, 0], [104, 246, 12], [196, 408, 8]]}
+  phases {'bat': [[140, 42], [104, 246], [196, 408]]}
 
 Rovman Powell (BAT, KKR) {'T20': 386, '50-over': 48}
   + Batting: 3rd of 31 for strike rate in ILT20 2025/26, 154
   + Death-overs batting: joint 3rd most runs in T20Is since Jan 2025, 277 at strike rate 196
   - Middle-overs batting: 41st of 46 for strike rate in IPL 2026, 118
   last [10, '2026-12-18', '126 runs at strike rate 111']
-  phases {'bat': [[116, 114, 3], [120, 1069, 43], [194, 1143, 38]]}
+  phases {'bat': [[116, 114], [120, 1069], [194, 1143]]}
 
 Sairaj Patil (AR, KKR) {'T20': 11}
   - Middle-overs bowling: 130th of 154 for economy in SMAT 2026/27, 9.9 an over
@@ -704,7 +703,7 @@ Tim Seifert (WK, KKR) {'T20': 321, 'first-class': 59, '50-over': 8}
   + Middle-overs batting: 7th of 59 for strike rate in T20 World Cup 2026, 180
   + Batting: 2nd most runs in The Hundred 2026, 394 at strike rate 168
   last [10, '2026-12-19', '305 runs at strike rate 146']
-  phases {'bat': [[160, 2087, 53], [142, 1327, 44], [143, 163, 11]]}
+  phases {'bat': [[160, 2087], [142, 1327], [143, 163]]}
 
 Vaibhav Arora (BOWL, KKR) {'T20': 58}
   + Regular wickets: at least one in 11 of 12 innings bowled in IPL 2025
@@ -732,14 +731,14 @@ Abdul Samad (BAT, LSG) {'T20': 96}
   + Batting: 12th of 142 for strike rate in SMAT 2026/27, 183
   ~ IPL 2026: 116 runs at strike rate 132 in 8 matches
   last [10, '2026-11-26', '350 runs at strike rate 184']
-  phases {'bat': [None, [155, 283, 5], [182, 297, 13]]}
+  phases {'bat': [None, [155, 283], [182, 297]]}
 
 Aiden Markram (BAT, LSG) {'50-over': 89, 'first-class': 61, 'T20': 219}
   + Powerplay batting: 3rd most runs in T20 World Cup 2026, 175 at strike rate 190
   + Middle-overs batting: 2nd most runs in SA20 2025/26, 177 at strike rate 157
   + Batting: 6th most runs in T20 World Cup 2026, 281 at strike rate 170
   last [10, '2026-08-02', '186 runs at strike rate 122']
-  phases {'bat': [[147, 910, 23], [132, 804, 25], [192, 322, 11]], 'bowl': [[8.9, 3], [9.1, 9], [13.8, 1]]}
+  phases {'bat': [[147, 910], [132, 804], [192, 322]], 'bowl': [[8.9, 3], [9.1, 9], [13.8, 1]]}
 
 Akash Singh (BOWL, LSG) {'T20': 19}
   ~ IPL 2025: 4 wickets at 8.9 an over in 3 matches
@@ -750,7 +749,7 @@ Akshat Raghuwanshi (BAT, LSG) {'T20': 11}
   + Powerplay batting: 8th of 91 for strike rate in SMAT 2026/27, 196
   ~ IPL 2026: 29 runs at strike rate 116 in 3 matches
   last [10, '2026-11-22', '165 runs at strike rate 157']
-  phases {'bat': [[196, 108, 4], [106, 36, 3], None]}
+  phases {'bat': [[196, 108], [106, 36], None]}
 
 Arjun Tendulkar (BOWL, LSG) {'T20': 13}
   ~ IPL 2026: 1 wicket at 9.0 an over in 1 match
@@ -759,14 +758,14 @@ Arjun Tendulkar (BOWL, LSG) {'T20': 13}
 Arshin Kulkarni (BAT, LSG) {'T20': 11}
   ~ SMAT 2026/27: 182 runs at strike rate 156 in 7 matches
   last [10, '2026-11-26', '208 runs at strike rate 140']
-  phases {'bat': [[149, 73, 4], [117, 89, 3], [218, 37, 1]]}
+  phases {'bat': [[149, 73], [117, 89], [218, 37]]}
 
 Ayush Badoni (BAT, LSG) {'T20': 85}
   ~ IPL 2026: 215 runs at strike rate 152 in 10 matches
   ~ SMAT 2026/27: 143 runs at strike rate 161 in 4 matches
   ~ IPL 2025: 329 runs at strike rate 148 in 14 matches
   last [10, '2026-12-04', '283 runs at strike rate 164']
-  phases {'bat': [[153, 155, 3], [144, 374, 10], [172, 158, 10]]}
+  phases {'bat': [[153, 155], [144, 374], [172, 158]]}
 
 Deepak Chahar (BOWL, LSG) {'T20': 155, '50-over': 12}
   + Powerplay bowling: joint 3rd most wickets in SMAT 2026/27, 8 in 9 matches
@@ -796,10 +795,9 @@ Emanjot Singh Chahal (AR, LSG) {'T20': 4}
 Josh Inglis (WK, LSG) {'50-over': 57, 'first-class': 42, 'T20': 180}
   + Powerplay batting: 2nd of 27 for strike rate in IPL 2026, 229
   + Batting: 8th of 51 for strike rate in IPL 2026, 186
-  + Middle-overs batting: 3rd most runs in MLC 2024, 122 at strike rate 161
   - Gets out early: out within 10 balls in 10 of 17 innings in T20Is since Jan 2025
   last [10, '2026-06-21', '338 runs at strike rate 171']
-  phases {'bat': [[176, 492, 14], [150, 410, 17], [151, 56, 3]]}
+  phases {'bat': [[176, 492], [150, 410], [151, 56]]}
 
 Kuldeep Yadav (BOWL, LSG) {'first-class': 21, '50-over': 127, 'T20': 186}
   + Death bowling: 1st of 24 for economy in IPL 2025, 6.6 an over
@@ -825,14 +823,14 @@ Mukul Choudhary (BAT, LSG) {'T20': 20}
   - Middle-overs batting: 118th of 129 for strike rate in SMAT 2026/27, 100
   - Death-overs batting: 10th of 12 for strike rate in IPL 2026, 149
   last [10, '2026-12-04', '130 runs at strike rate 144']
-  phases {'bat': [None, [112, 111, 3], [170, 189, 9]]}
+  phases {'bat': [None, [112, 111], [170, 189]]}
 
 Nicholas Pooran (WK, LSG) {'T20': 502, '50-over': 57}
   + Batting: 1st of 46 for strike rate in IPL 2025, 196
-  + Middle-overs batting: 1st of 41 for strike rate in IPL 2025, 206
-  + Powerplay batting: 1st of 17 for strike rate in CPL 2024, 177
+  + Middle-overs batting: 3rd most runs in ILT20 2026/27, 212 at strike rate 137
+  ~ IPL 2026: 234 runs at strike rate 128 in 14 matches
   last [10, '2026-12-17', '293 runs at strike rate 122']
-  phases {'bat': [[138, 768, 19], [138, 1986, 59], [194, 750, 22]]}
+  phases {'bat': [[138, 768], [138, 1986], [194, 750]]}
 
 Prince Yadav (BOWL, LSG) {'T20': 38, '50-over': 1}
   + Middle-overs bowling: 9th of 47 for dot balls in IPL 2026, 37%
@@ -851,18 +849,18 @@ Rohan Rana (AR, LSG) {}
 
 Sam Curran (AR, LSG) {'50-over': 84, 'T20': 350, 'first-class': 75}
   + Batting: most runs in ILT20 2025/26, 397 at strike rate 135
-  + Middle-overs batting: 2nd most runs in ILT20 2025/26, 210 at strike rate 121
+  + Death-overs batting: 2nd most runs in ILT20 2025/26, 130 at strike rate 200
   + Death bowling: joint most wickets in T20 Blast 2025, 16 in 15 matches
+  - Middle-overs batting: 56th of 59 for strike rate in T20 World Cup 2026, 105
   - Middle-overs bowling: 49th of 52 for economy in T20 World Cup 2026, 9.6 an over
-  - Powerplay bowling: 38th of 46 for economy in T20Is since Jan 2025, 9.2 an over
   last [10, '2026-12-02', '273 runs at strike rate 144, 11 wickets at 8.2 an over']
-  phases {'bat': [[113, 240, 5], [130, 1487, 33], [190, 743, 28]], 'bowl': [[8.8, 13], [8.2, 29], [10.0, 43]]}
+  phases {'bat': [[113, 240], [130, 1487], [190, 743]], 'bowl': [[8.8, 13], [8.2, 29], [10.0, 43]]}
 
 Shahbaz Ahmed (AR, LSG) {'T20': 94, '50-over': 3}
   ~ IPL 2026: 5 wickets at 11.6 an over, 58 runs at strike rate 141 in 5 matches
   ~ IPL 2025: 1 wicket at 12.0 an over, 9 runs at strike rate 112 in 3 matches
   last [10, '2026-11-14', '178 runs at strike rate 146, 6 wickets at 11.5 an over']
-  phases {'bat': [None, [141, 52, 0], [152, 70, 2]], 'bowl': [[8.0, 0], [11.1, 3], [13.9, 3]]}
+  phases {'bat': [None, [141, 52], [152, 70]], 'bowl': [[8.0, 0], [11.1, 3], [13.9, 3]]}
 
 Siddharth Joon (WK, LSG) {}
 
@@ -877,13 +875,13 @@ Uday Saharan (BAT, LSG) {'T20': 10}
   + Batting: 23rd of 142 for strike rate in SMAT 2026/27, 171
   + Middle-overs batting: 21st of 129 for strike rate in SMAT 2026/27, 172
   last [10, '2026-12-04', '231 runs at strike rate 171']
-  phases {'bat': [[140, 101, 4], [172, 79, 4], [300, 51, 0]]}
+  phases {'bat': [[140, 101], [172, 79], [300, 51]]}
 
 Arshdeep Singh (BOWL, MI) {'T20': 211, '50-over': 21, 'first-class': 5}
   + Powerplay bowling: 2nd most wickets in T20Is since Jan 2025, 21 in 37 matches
   + Death bowling: joint 2nd most wickets in T20Is since Jan 2025, 17 in 37 matches
-  + Bowling: most wickets in T20 World Cup 2024, 14 in 7 matches
   - Middle-overs bowling: 42nd of 47 for economy in IPL 2026, 10.7 an over
+  - Bowling: 56th of 71 for economy in T20Is since Jan 2025, 9.4 an over
   last [10, '2026-11-01', '11 wickets at 10.1 an over']
   phases {'bowl': [[8.9, 38], [9.2, 14], [10.4, 34]]}
 
@@ -898,12 +896,12 @@ Corbin Bosch (AR, MI) {'50-over': 18, 'T20': 106, 'first-class': 4}
   + Bowling: 2nd of 35 for economy in MLC 2026, 6.2 an over
   + Middle-overs bowling: joint 6th most wickets in T20 World Cup 2026, 6 in 7 matches
   last [10, '2026-07-05', '117 runs at strike rate 122, 17 wickets at 7.4 an over']
-  phases {'bat': [None, [79, 83, 5], [141, 238, 14]], 'bowl': [[7.7, 18], [8.3, 32], [8.6, 32]]}
+  phases {'bat': [None, [79, 83], [141, 238]], 'bowl': [[7.7, 18], [8.3, 32], [8.6, 32]]}
 
 Divyansh Joshi (AR, MI) {'T20': 8}
   - Powerplay batting: 84th of 91 for strike rate in SMAT 2026/27, 110
   last [8, '2026-11-24', '124 runs at strike rate 143, 0 wickets at 18.9 an over']
-  phases {'bat': [[110, 68, 5], [253, 48, 0], None]}
+  phases {'bat': [[110, 68], [253, 48], None]}
 
 Jasprit Bumrah (BOWL, MI) {'T20': 261, '50-over': 92, 'first-class': 54}
   + Death bowling: 1st of 21 for economy in IPL 2026, 8.3 an over
@@ -926,7 +924,7 @@ Krish Bhagat (BAT, MI) {'T20': 10}
   ~ SMAT 2026/27: 53 runs at strike rate 118 in 7 matches
   ~ IPL 2026: 10 runs at strike rate 48 in 3 matches
   last [10, '2026-12-02', '63 runs at strike rate 95, 9 wickets at 11.1 an over']
-  phases {'bat': [None, [100, 41, 1], [87, 20, 2]]}
+  phases {'bat': [None, [100, 41], [87, 20]]}
 
 Matheesha Pathirana (BOWL, MI) {'T20': 100, '50-over': 12}
   + Death bowling: joint 4th most wickets in IPL 2025, 10 in 12 matches
@@ -941,14 +939,14 @@ Mitchell Santner (AR, MI) {'T20': 285, '50-over': 131, 'first-class': 63}
   + Death bowling: 2nd of 14 for economy in European T20 Premier League 2026, 7.0 an over
   - Wicketless games: no wicket in 7 of 13 innings bowled in IPL 2025
   last [10, '2026-11-01', '118 runs at strike rate 130, 10 wickets at 7.6 an over']
-  phases {'bat': [None, [114, 289, 7], [165, 578, 20]], 'bowl': [[8.9, 4], [7.3, 66], [9.2, 14]]}
+  phases {'bat': [None, [114, 289], [165, 578]], 'bowl': [[8.9, 4], [7.3, 66], [9.2, 14]]}
 
 Naman Dhir (BAT, MI) {'50-over': 7, 'T20': 57}
   + Death-overs batting: 2nd most runs in IPL 2025, 190 at strike rate 196
   ~ IPL 2026: 318 runs at strike rate 147 in 14 matches
   ~ SMAT 2026/27: 164 runs at strike rate 216 in 6 matches
   last [10, '2026-12-04', '260 runs at strike rate 200']
-  phases {'bat': [[152, 131, 4], [165, 397, 13], [205, 382, 14]]}
+  phases {'bat': [[152, 131], [165, 397], [205, 382]]}
 
 Navpreet Singh (BOWL, MI) {}
 
@@ -958,7 +956,7 @@ Quinton de Kock (WK, MI) {'50-over': 165, 'first-class': 54, 'T20': 435}
   + Middle-overs batting: 3rd most runs in CPL 2026, 172 at strike rate 126
   - Gets out early: out within 10 balls in 5 of 8 innings in IPL 2025
   last [10, '2026-09-16', '350 runs at strike rate 141']
-  phases {'bat': [[135, 1308, 49], [152, 983, 27], [169, 167, 8]]}
+  phases {'bat': [[135, 1308], [152, 983], [169, 167]]}
 
 Raghu Sharma (BOWL, MI) {'T20': 12}
   ~ IPL 2026: 1 wicket at 8.7 an over in 6 matches
@@ -974,23 +972,22 @@ Raj Angad Bawa (AR, MI) {'T20': 9}
   last [9, '2026-05-14', '67 runs at strike rate 129, 4 wickets at 9.6 an over']
 
 Rohit Sharma (BAT, MI) {'50-over': 291, 'first-class': 67, 'T20': 434}
-  + Middle-overs batting: 3rd of 40 for strike rate in T20 World Cup 2024, 173
-  + Batting: 2nd most runs in T20 World Cup 2024, 249 at strike rate 165
   - Gets out early: out within 10 balls in 7 of 15 innings in IPL 2025
+  ~ IPL 2026: 283 runs at strike rate 157 in 9 matches
   last [10, '2026-05-24', '291 runs at strike rate 156']
-  phases {'bat': [[152, 429, 14], [152, 258, 7], None]}
+  phases {'bat': [[152, 429], [152, 258], None]}
 
 Ryan Rickelton (WK, MI) {'50-over': 18, 'first-class': 28, 'T20': 148}
   + Middle-overs batting: 2nd of 46 for strike rate in IPL 2026, 214
   + Powerplay batting: 2nd most runs in SA20 2025/26, 170 at strike rate 134
   + Batting: 7th of 51 for strike rate in IPL 2026, 187
   last [10, '2026-08-14', '351 runs at strike rate 172']
-  phases {'bat': [[157, 1253, 35], [174, 861, 22], [183, 203, 4]]}
+  phases {'bat': [[157, 1253], [174, 861], [183, 203]]}
 
 SDNV Prasad (WK, MI) {'T20': 11}
-  + Death-overs batting: 5th most runs in SMAT 2026/27, 119 at strike rate 170
+  ~ SMAT 2026/27: 231 runs at strike rate 148 in 11 matches
   last [10, '2026-12-06', '181 runs at strike rate 147']
-  phases {'bat': [None, [130, 112, 2], [170, 119, 4]]}
+  phases {'bat': [None, [130, 112], [170, 119]]}
 
 Shardul Thakur (BOWL, MI) {'T20': 178, '50-over': 46, 'first-class': 13}
   + Regular wickets: at least one in 8 of 9 innings bowled in SMAT 2026/27
@@ -1004,28 +1001,28 @@ Sherfane Rutherford (BAT, MI) {'50-over': 30, 'T20': 298}
   + Death-overs batting: most runs in SA20 2025/26, 236 at strike rate 207
   + Middle-overs batting: joint 6th most runs in MLC 2025, 156 at strike rate 159
   last [10, '2026-12-17', '111 runs at strike rate 132']
-  phases {'bat': [[118, 106, 6], [133, 1273, 41], [183, 1272, 47]]}
+  phases {'bat': [[118, 106], [133, 1273], [183, 1272]]}
 
 Suryakumar Yadav (BAT, MI) {'T20': 341, '50-over': 37, 'first-class': 1}
   + Batting: 1st of 142 for strike rate in SMAT 2026/27, 219
   + Middle-overs batting: 2nd of 129 for strike rate in SMAT 2026/27, 226
   - Powerplay batting: 32nd of 36 for strike rate in T20Is since Jan 2025, 116
   last [10, '2026-12-04', '332 runs at strike rate 200']
-  phases {'bat': [[139, 398, 16], [167, 1347, 29], [185, 216, 13]]}
+  phases {'bat': [[139, 398], [167, 1347], [185, 216]]}
 
 Tilak Varma (BAT, MI) {'T20': 156, '50-over': 8, 'first-class': 4}
   + Death-overs batting: most runs in T20Is since Jan 2025, 455 at strike rate 190
-  + Middle-overs batting: 2nd most runs in T20Is since Jan 2025, 579 at strike rate 119
-  - Batting: 39th of 51 for strike rate in IPL 2026, 146
+  + Batting: 2nd most runs in T20Is since Jan 2025, 1193 at strike rate 142
+  - Middle-overs batting: 42nd of 46 for strike rate in IPL 2026, 117
   last [10, '2026-11-01', '221 runs at strike rate 151']
-  phases {'bat': [[129, 300, 6], [119, 983, 28], [201, 723, 21]]}
+  phases {'bat': [[129, 300], [119, 983], [201, 723]]}
 
 Will Jacks (BAT, MI) {'T20': 277, '50-over': 50, 'first-class': 55}
   + Death-overs batting: most runs in T20 World Cup 2026, 162 at strike rate 200
   + Batting: 7th of 48 for strike rate in T20 World Cup 2026, 177
   + Powerplay batting: 3rd most runs in The Hundred 2026, 147 at strike rate 156
   last [10, '2026-11-21', '276 runs at strike rate 154, 5 wickets at 9.6 an over']
-  phases {'bat': [[156, 1024, 23], [143, 789, 30], [187, 327, 14]], 'bowl': [[8.1, 15], [7.8, 23], [10.2, 7]]}
+  phases {'bat': [[156, 1024], [143, 789], [187, 327]], 'bowl': [[8.1, 15], [7.8, 23], [10.2, 7]]}
 
 Akash Deep (BOWL, PBKS) {'T20': 35, 'first-class': 12}
   - Powerplay bowling: 32nd of 32 for economy in IPL 2025, 12.1 an over
@@ -1035,7 +1032,7 @@ Akash Deep (BOWL, PBKS) {'T20': 35, 'first-class': 12}
 Aman Khan (BAT, PBKS) {'T20': 29}
   ~ SMAT 2026/27: 217 runs at strike rate 145 in 7 matches
   last [10, '2026-11-26', '240 runs at strike rate 136, 5 wickets at 9.1 an over']
-  phases {'bat': [None, [123, 123, 4], [202, 83, 2]]}
+  phases {'bat': [None, [123, 123], [202, 83]]}
 
 Azmatullah Omarzai (AR, PBKS) {'T20': 86}
   + Middle-overs batting: 3rd of 26 for strike rate in ILT20 2026/27, 146
@@ -1043,7 +1040,7 @@ Azmatullah Omarzai (AR, PBKS) {'T20': 86}
   + Death bowling: joint 2nd most wickets in ILT20 2026/27, 8 in 11 matches
   - Bowling: 30th of 33 for economy in ILT20 2025/26, 9.4 an over
   last [10, '2026-12-20', '217 runs at strike rate 133, 12 wickets at 9.0 an over']
-  phases {'bat': [[100, 69, 2], [138, 445, 14], [160, 231, 14]], 'bowl': [[8.4, 12], [8.6, 11], [11.0, 21]]}
+  phases {'bat': [[100, 69], [138, 445], [160, 231]], 'bowl': [[8.4, 12], [8.6, 11], [11.0, 21]]}
 
 Ben Dwarshuis (BOWL, PBKS) {'50-over': 28, 'first-class': 12, 'T20': 205}
   + Death bowling: joint 3rd most wickets in BBL 2025/26, 8 in 12 matches
@@ -1058,7 +1055,7 @@ Cooper Connolly (BAT, PBKS) {'50-over': 28, 'first-class': 12, 'T20': 71}
   + Batting: 3rd most runs in BBL 2024/25, 351 at strike rate 131
   - Powerplay batting: 24th of 27 for strike rate in IPL 2026, 133
   last [10, '2026-12-20', '326 runs at strike rate 151']
-  phases {'bat': [[121, 235, 8], [147, 587, 27], [189, 189, 4]], 'bowl': [[7.4, 9], [7.2, 14], [9.8, 0]]}
+  phases {'bat': [[121, 235], [147, 587], [189, 189]], 'bowl': [[7.4, 9], [7.2, 14], [9.8, 0]]}
 
 Gurnoor Singh Brar (BOWL, PBKS) {'50-over': 12, 'T20': 1, 'first-class': 1}
   ~ IPL 2023: 0 wickets at 14.0 an over in 1 match
@@ -1067,11 +1064,10 @@ Gurnoor Singh Brar (BOWL, PBKS) {'50-over': 12, 'T20': 1, 'first-class': 1}
 
 Hardik Pandya (AR, PBKS) {'50-over': 92, 'T20': 309, 'first-class': 10}
   + Death-overs batting: 2nd most runs in T20 World Cup 2026, 150 at strike rate 185
-  + Death bowling: 3rd of 14 for economy in T20 World Cup 2024, 5.5 an over
   - Bowling: 56th of 61 for economy in IPL 2026, 11.4 an over
   - Wicketless games: no wicket in 5 of 9 innings bowled in IPL 2026
   last [10, '2026-05-24', '206 runs at strike rate 138, 4 wickets at 11.4 an over']
-  phases {'bat': [None, [137, 443, 13], [175, 568, 25]], 'bowl': [[9.7, 9], [8.7, 20], [11.5, 14]]}
+  phases {'bat': [None, [137, 443], [175, 568]], 'bowl': [[9.7, 9], [8.7, 20], [11.5, 14]]}
 
 Harnoor Pannu (BAT, PBKS) {}
 
@@ -1091,27 +1087,27 @@ Marcus Stoinis (BAT, PBKS) {'50-over': 71, 'T20': 406, 'first-class': 8}
   + Powerplay bowling: 3rd of 22 for economy in MLC 2026, 6.3 an over
   + Middle-overs bowling: 4th most wickets in BBL 2025/26, 10 in 11 matches
   last [10, '2026-12-10', '258 runs at strike rate 155, 1 wicket at 9.4 an over']
-  phases {'bat': [[110, 124, 7], [126, 1082, 29], [198, 656, 31]], 'bowl': [[7.8, 11], [8.8, 39], [10.8, 27]]}
+  phases {'bat': [[110, 124], [126, 1082], [198, 656]], 'bowl': [[7.8, 11], [8.8, 39], [10.8, 27]]}
 
 Musheer Khan (BAT, PBKS) {'T20': 10}
   + Middle-overs batting: 25th of 129 for strike rate in SMAT 2026/27, 168
   ~ IPL 2025: 0 runs at strike rate 0 in 1 match
   last [10, '2026-12-04', '255 runs at strike rate 160, 5 wickets at 9.0 an over']
-  phases {'bat': [[158, 98, 3], [162, 126, 5], [163, 31, 1]]}
+  phases {'bat': [[158, 98], [162, 126], [163, 31]]}
 
 Nikhil Chaudhary (AR, PBKS) {'50-over': 11, 'first-class': 9, 'T20': 67}
   + Middle-overs bowling: joint most wickets in MLC 2026, 9 in 10 matches
   - Bowling: 29th of 35 for economy in MLC 2026, 9.6 an over
   ~ BBL 2025/26: 0 wickets at 4.8 an over, 307 runs at strike rate 154 in 12 matches
   last [10, '2026-12-20', '223 runs at strike rate 131, 4 wickets at 8.0 an over']
-  phases {'bat': [[126, 97, 1], [131, 670, 20], [153, 251, 20]], 'bowl': [[7.1, 1], [8.3, 16], [8.2, 5]]}
+  phases {'bat': [[126, 97], [131, 670], [153, 251]], 'bowl': [[7.1, 1], [8.3, 16], [8.2, 5]]}
 
 Prabhsimran Singh (WK, PBKS) {'T20': 106}
   + Middle-overs batting: 9th of 46 for strike rate in IPL 2026, 172
   + Powerplay batting: 3rd most runs in IPL 2025, 373 at strike rate 155
   + Batting: 7th most runs in IPL 2025, 599 at strike rate 162
   last [10, '2026-12-04', '303 runs at strike rate 168']
-  phases {'bat': [[161, 750, 15], [177, 472, 17], None]}
+  phases {'bat': [[161, 750], [177, 472], None]}
 
 Priyansh Arya (BAT, PBKS) {'T20': 49}
   + Batting: 3rd of 51 for strike rate in IPL 2026, 212
@@ -1119,7 +1115,7 @@ Priyansh Arya (BAT, PBKS) {'T20': 49}
   + Middle-overs batting: 2nd of 41 for strike rate in IPL 2025, 199
   - Gets out early: out within 10 balls in 6 of 13 innings in IPL 2026
   last [10, '2026-12-04', '479 runs at strike rate 194']
-  phases {'bat': [[191, 938, 27], [192, 410, 11], [286, 40, 2]]}
+  phases {'bat': [[191, 938], [192, 410], [286, 40]]}
 
 Richard Gleeson (BOWL, PBKS) {'T20': 173, '50-over': 14, 'first-class': 27}
   + Powerplay bowling: 1st of 27 for economy in PSL 2026, 5.8 an over
@@ -1133,21 +1129,21 @@ Shashank Singh (BAT, PBKS) {'T20': 87}
   - Middle-overs batting: 41st of 41 for strike rate in IPL 2025, 107
   ~ IPL 2026: 132 runs at strike rate 189 in 12 matches
   last [10, '2026-11-24', '109 runs at strike rate 151, 3 wickets at 9.8 an over']
-  phases {'bat': [None, [117, 182, 7], [192, 351, 11]]}
+  phases {'bat': [None, [117, 182], [192, 351]]}
 
 Shreyas Iyer (BAT, PBKS) {'T20': 256, '50-over': 82, 'first-class': 14}
   + Death-overs batting: 1st of 15 for strike rate in IPL 2025, 228
   + Middle-overs batting: 3rd most runs in IPL 2025, 327 at strike rate 164
   ~ IPL 2026: 498 runs at strike rate 169 in 14 matches
   last [10, '2026-12-02', '218 runs at strike rate 157']
-  phases {'bat': [[149, 326, 11], [157, 1057, 20], [209, 440, 12]]}
+  phases {'bat': [[149, 326], [157, 1057], [209, 440]]}
 
 Tejasvi Dahiya (WK, PBKS) {'T20': 12}
   + Death-overs batting: 2nd of 25 for strike rate in SMAT 2026/27, 219
   + Middle-overs batting: 3rd most runs in SMAT 2026/27, 223 at strike rate 196
   ~ IPL 2026: 12 runs at strike rate 80 in 2 matches
   last [10, '2026-12-04', '342 runs at strike rate 202']
-  phases {'bat': [None, [191, 224, 5], [195, 129, 6]]}
+  phases {'bat': [None, [191, 224], [195, 129]]}
 
 Trent Boult (BOWL, PBKS) {'T20': 306, '50-over': 111, 'first-class': 86}
   + Powerplay bowling: joint most wickets in IPL 2025, 10 in 16 matches
@@ -1160,7 +1156,7 @@ Trent Boult (BOWL, PBKS) {'T20': 306, '50-over': 111, 'first-class': 86}
 Vishnu Vinod (BAT, PBKS) {'T20': 47}
   ~ SMAT 2026/27: 138 runs at strike rate 144 in 10 matches
   last [10, '2026-12-04', '138 runs at strike rate 144']
-  phases {'bat': [[138, 18, 2], [149, 70, 3], [148, 65, 4]]}
+  phases {'bat': [[138, 18], [149, 70], [148, 65]]}
 
 Vyshak Vijaykumar (BOWL, PBKS) {'T20': 40}
   - Bowling: 50th of 61 for economy in IPL 2026, 10.6 an over
@@ -1209,7 +1205,7 @@ Devdutt Padikkal (BAT, RCB) {'T20': 116, 'first-class': 6}
   + Hard to remove early: out within 10 balls in only 2 of 15 innings in IPL 2026
   ~ IPL 2025: 247 runs at strike rate 151 in 10 matches
   last [10, '2026-05-31', '311 runs at strike rate 165']
-  phases {'bat': [[168, 308, 6], [157, 379, 15], [160, 24, 2]]}
+  phases {'bat': [[168, 308], [157, 379], [160, 24]]}
 
 Jacob Duffy (BOWL, RCB) {'T20': 137, 'first-class': 100, '50-over': 27}
   + Powerplay bowling: most wickets in T20Is since Jan 2025, 26 in 32 matches
@@ -1223,14 +1219,14 @@ Jitesh Sharma (WK, RCB) {'T20': 138}
   + Middle-overs batting: 18th of 129 for strike rate in SMAT 2026/27, 179
   + Death-overs batting: 3rd of 15 for strike rate in IPL 2025, 198
   last [10, '2026-12-06', '281 runs at strike rate 192']
-  phases {'bat': [None, [156, 369, 10], [185, 345, 12]]}
+  phases {'bat': [None, [156, 369], [185, 345]]}
 
 Jordan Cox (BAT, RCB) {'T20': 195, '50-over': 11, 'first-class': 67}
   + Middle-overs batting: most runs in The Hundred 2025, 262 at strike rate 163
   + Batting: most runs in The Hundred 2025, 367 at strike rate 174
   - Powerplay batting: 17th of 17 for strike rate in ILT20 2024/25, 95
   last [10, '2026-11-29', '162 runs at strike rate 154']
-  phases {'bat': [[122, 339, 15], [139, 938, 25], [196, 368, 15]]}
+  phases {'bat': [[122, 339], [139, 938], [196, 368]]}
 
 Josh Hazlewood (BOWL, RCB) {'50-over': 99, 'first-class': 87, 'T20': 128}
   + Powerplay bowling: 2nd of 46 for economy in T20Is since Jan 2025, 6.7 an over
@@ -1252,13 +1248,13 @@ Krunal Pandya (AR, RCB) {'T20': 217, '50-over': 10}
   - Middle-overs batting: 125th of 129 for strike rate in SMAT 2026/27, 94
   - Batting: 128th of 142 for strike rate in SMAT 2026/27, 115
   last [10, '2026-12-06', '134 runs at strike rate 115, 12 wickets at 6.4 an over']
-  phases {'bat': [[61, 11, 0], [124, 267, 5], [154, 191, 9]], 'bowl': [[6.8, 8], [7.5, 29], [11.6, 6]]}
+  phases {'bat': [[61, 11], [124, 267], [154, 191]], 'bowl': [[6.8, 8], [7.5, 29], [11.6, 6]]}
 
 Manvanth Kumar (AR, RCB) {'T20': 7}
   + Death bowling: 7th of 55 for economy in SMAT 2026/27, 6.6 an over
   + Bowling: 36th of 192 for economy in SMAT 2026/27, 7.2 an over
   last [7, '2026-11-26', '91 runs at strike rate 142, 10 wickets at 7.2 an over']
-  phases {'bat': [None, [126, 53, 3], [181, 29, 2]], 'bowl': [[9.7, 1], [7.0, 3], [6.6, 6]]}
+  phases {'bat': [None, [126, 53], [181, 29]], 'bowl': [[9.7, 1], [7.0, 3], [6.6, 6]]}
 
 Nuwan Thushara (BOWL, RCB) {'T20': 104, '50-over': 4}
   + Powerplay bowling: most wickets in LPL 2026, 7 in 9 matches
@@ -1272,7 +1268,7 @@ Phil Salt (BAT, RCB) {'T20': 360, 'first-class': 48, '50-over': 45}
   + Batting: 5th of 46 for strike rate in IPL 2025, 176
   + Powerplay batting: 4th most runs in ILT20 2025/26, 155 at strike rate 130
   last [10, '2026-12-18', '261 runs at strike rate 130']
-  phases {'bat': [[145, 1563, 50], [146, 976, 30], [168, 173, 8]]}
+  phases {'bat': [[145, 1563], [146, 976], [168, 173]]}
 
 Pratyush Kumar (BOWL, RCB) {'T20': 3}
   + Middle-overs bowling: 4th of 154 for dot balls in SMAT 2026/27, 48%
@@ -1283,7 +1279,7 @@ Rajat Patidar (BAT, RCB) {'T20': 98, '50-over': 1, 'first-class': 3}
   + Batting: 5th of 51 for strike rate in IPL 2026, 193
   ~ SMAT 2026/27: 271 runs at strike rate 177 in 7 matches
   last [10, '2026-11-26', '435 runs at strike rate 183']
-  phases {'bat': [[95, 86, 2], [170, 692, 16], [234, 306, 12]]}
+  phases {'bat': [[95, 86], [170, 692], [234, 306]]}
 
 Rasikh Dar (BOWL, RCB) {'T20': 44}
   + Death bowling: joint 2nd most wickets in IPL 2026, 10 in 12 matches
@@ -1298,14 +1294,14 @@ Romario Shepherd (AR, RCB) {'T20': 275, '50-over': 39}
   - Bowling: 59th of 61 for economy in IPL 2026, 11.9 an over
   - Middle-overs bowling: 44th of 47 for economy in IPL 2026, 11.2 an over
   last [10, '2026-12-17', '114 runs at strike rate 124, 3 wickets at 11.6 an over']
-  phases {'bat': [None, [120, 383, 14], [179, 917, 41]], 'bowl': [[9.9, 16], [9.4, 31], [10.9, 35]]}
+  phases {'bat': [None, [120, 383], [179, 917]], 'bowl': [[9.9, 16], [9.4, 31], [10.9, 35]]}
 
 Shahrukh Khan (BAT, RCB) {'T20': 102}
   - Death-overs batting: 22nd of 25 for strike rate in SMAT 2026/27, 139
   - Batting: 111th of 142 for strike rate in SMAT 2026/27, 130
   ~ IPL 2026: 43 runs at strike rate 130 in 9 matches
   last [10, '2026-11-24', '143 runs at strike rate 128, 1 wicket at 12.2 an over']
-  phases {'bat': [None, [151, 177, 5], [158, 163, 10]]}
+  phases {'bat': [None, [151, 177], [158, 163]]}
 
 Suyash Sharma (BOWL, RCB) {'T20': 55}
   + Middle-overs bowling: joint most wickets in SMAT 2026/27, 12 in 10 matches
@@ -1319,20 +1315,20 @@ Tim David (BAT, RCB) {'T20': 367, '50-over': 22}
   + Batting: 6th of 51 for strike rate in IPL 2026, 188
   + Middle-overs batting: 8th of 57 for strike rate in T20Is since Jan 2025, 177
   last [10, '2026-12-20', '163 runs at strike rate 135']
-  phases {'bat': [[175, 140, 4], [153, 1238, 33], [186, 686, 24]]}
+  phases {'bat': [[175, 140], [153, 1238], [186, 686]]}
 
 Tom Curran (AR, RCB) {'T20': 310, '50-over': 63, 'first-class': 53}
   + Powerplay bowling: most wickets in BBL 2025/26, 7 in 10 matches
   + Middle-overs bowling: 4th of 49 for economy in BBL 2025/26, 6.0 an over
   + Bowling: joint 2nd most wickets in The Hundred 2025, 12 in 9 matches
   last [10, '2026-12-13', '70 runs at strike rate 132, 12 wickets at 7.5 an over']
-  phases {'bat': [None, [126, 244, 7], [174, 606, 34]], 'bowl': [[8.5, 27], [7.6, 27], [10.9, 32]]}
+  phases {'bat': [None, [126, 244], [174, 606]], 'bowl': [[8.5, 27], [7.6, 27], [10.9, 32]]}
 
 Venkatesh Iyer (BAT, RCB) {'T20': 113, '50-over': 7, 'first-class': 3}
   ~ IPL 2026: 209 runs at strike rate 187 in 7 matches
   ~ IPL 2025: 142 runs at strike rate 139 in 11 matches
   last [10, '2026-05-31', '216 runs at strike rate 185']
-  phases {'bat': [[187, 99, 4], [133, 126, 4], [191, 126, 3]]}
+  phases {'bat': [[187, 99], [133, 126], [191, 126]]}
 
 Vicky Ostwal (BOWL, RCB) {'T20': 6}
   + Bowling: 4th of 192 for economy in SMAT 2026/27, 5.7 an over
@@ -1345,7 +1341,7 @@ Virat Kohli (BAT, RCB) {'50-over': 321, 'first-class': 123, 'T20': 400}
   + Batting: 4th most runs in IPL 2026, 675 at strike rate 166
   + Hard to remove early: out within 10 balls in only 2 of 15 innings in IPL 2025
   last [10, '2026-05-31', '428 runs at strike rate 171']
-  phases {'bat': [[166, 678, 10], [137, 550, 12], [204, 104, 2]]}
+  phases {'bat': [[166, 678], [137, 550], [204, 104]]}
 
 Yash Dayal (BOWL, RCB) {'T20': 67}
   + Middle-overs bowling: 2nd of 43 for economy in IPL 2025, 6.5 an over
@@ -1357,7 +1353,7 @@ Yash Dayal (BOWL, RCB) {'T20': 67}
 Aman Rao Perala (BAT, RR) {'T20': 6}
   ~ SMAT 2026/27: 148 runs at strike rate 151 in 6 matches
   last [6, '2026-11-26', '148 runs at strike rate 151']
-  phases {'bat': [[168, 111, 4], [116, 37, 2], None]}
+  phases {'bat': [[168, 111], [116, 37], None]}
 
 Brijesh Sharma (BOWL, RR) {'T20': 20}
   + Death bowling: joint 5th most wickets in SMAT 2026/27, 8 in 7 matches
@@ -1371,13 +1367,13 @@ Dasun Shanaka (BAT, RR) {'T20': 268, '50-over': 74, 'first-class': 9}
   + Death-overs batting: most runs in CPL 2026, 181 at strike rate 235
   - Middle-overs batting: 46th of 59 for strike rate in T20 World Cup 2026, 119
   last [10, '2026-10-13', '250 runs at strike rate 163, 4 wickets at 9.1 an over']
-  phases {'bat': [None, [130, 611, 24], [205, 968, 34]], 'bowl': [[9.6, 5], [8.4, 16], [12.0, 15]]}
+  phases {'bat': [None, [130, 611], [205, 968]], 'bowl': [[9.6, 5], [8.4, 16], [12.0, 15]]}
 
 Dhruv Jurel (WK, RR) {'T20': 68, 'first-class': 13}
   + Middle-overs batting: 5th most runs in IPL 2026, 314 at strike rate 152
   + Death-overs batting: 8th most runs in IPL 2025, 156 at strike rate 190
   last [10, '2026-05-29', '334 runs at strike rate 147']
-  phases {'bat': [[170, 150, 3], [142, 471, 15], [171, 233, 7]]}
+  phases {'bat': [[170, 150], [142, 471], [171, 233]]}
 
 Donovan Ferreira (BAT, RR) {'T20': 163, '50-over': 3}
   + Death-overs batting: 1st of 12 for strike rate in IPL 2026, 220
@@ -1385,7 +1381,7 @@ Donovan Ferreira (BAT, RR) {'T20': 163, '50-over': 3}
   + Bowling: 3rd of 35 for economy in MLC 2026, 6.6 an over
   - Middle-overs batting: 37th of 37 for strike rate in The Hundred 2026, 90
   last [10, '2026-12-13', '163 runs at strike rate 148']
-  phases {'bat': [[107, 15, 0], [136, 645, 22], [209, 905, 31]], 'bowl': [[7.7, 2], [7.7, 15], [9.4, 4]]}
+  phases {'bat': [[107, 15], [136, 645], [209, 905]], 'bowl': [[7.7, 2], [7.7, 15], [9.4, 4]]}
 
 JJ Basson (BOWL, RR) {}
 
@@ -1394,7 +1390,7 @@ James Coles (AR, RR) {'first-class': 61, '50-over': 20, 'T20': 81}
   + Middle-overs batting: 11th of 92 for strike rate in T20 Blast 2025, 165
   ~ SA20 2025/26: 5 wickets at 7.3 an over, 152 runs at strike rate 171 in 6 matches
   last [10, '2026-12-02', '119 runs at strike rate 116, 4 wickets at 8.5 an over']
-  phases {'bat': [[147, 110, 4], [137, 600, 16], [165, 242, 13]], 'bowl': [[8.8, 4], [8.2, 18], [11.1, 8]]}
+  phases {'bat': [[147, 110], [137, 600], [165, 242]], 'bowl': [[8.8, 4], [8.2, 18], [11.1, 8]]}
 
 Jofra Archer (BOWL, RR) {'T20': 221, '50-over': 55, 'first-class': 49}
   + Powerplay bowling: most wickets in T20 World Cup 2026, 8 in 8 matches
@@ -1406,7 +1402,7 @@ Jofra Archer (BOWL, RR) {'T20': 221, '50-over': 55, 'first-class': 49}
 Kodimela Himateja (BAT, RR) {'T20': 6}
   + Middle-overs batting: 4th most runs in SMAT 2026/27, 222 at strike rate 155
   last [6, '2026-11-26', '315 runs at strike rate 159']
-  phases {'bat': [[152, 61, 0], [155, 222, 4], [213, 32, 1]]}
+  phases {'bat': [[152, 61], [155, 222], [213, 32]]}
 
 Lhuan-dre Pretorius (BAT, RR) {'T20': 75, 'first-class': 3, '50-over': 5}
   + Powerplay batting: 2nd most runs in MLC 2026, 269 at strike rate 175
@@ -1414,7 +1410,7 @@ Lhuan-dre Pretorius (BAT, RR) {'T20': 75, 'first-class': 3, '50-over': 5}
   + Middle-overs batting: 4th most runs in SA20 2024/25, 152 at strike rate 160
   - Gets out early: out within 10 balls in 8 of 14 innings in T20Is since Jan 2025
   last [10, '2026-09-04', '380 runs at strike rate 177']
-  phases {'bat': [[147, 1074, 40], [165, 606, 18], [192, 140, 4]]}
+  phases {'bat': [[147, 1074], [165, 606], [192, 140]]}
 
 Manimaran Siddharth (BOWL, RR) {'T20': 19}
   + Middle-overs bowling: 11th of 154 for economy in SMAT 2026/27, 5.8 an over
@@ -1446,7 +1442,7 @@ Nandre Burger (BOWL, RR) {'T20': 82, '50-over': 12, 'first-class': 3}
 Pukhraj Mann (BAT, RR) {'T20': 9}
   ~ SMAT 2026/27: 210 runs at strike rate 158 in 7 matches
   last [9, '2026-11-26', '228 runs at strike rate 157']
-  phases {'bat': [[183, 44, 0], [150, 151, 4], None]}
+  phases {'bat': [[183, 44], [150, 151], None]}
 
 Ravi Bishnoi (BOWL, RR) {'T20': 158, '50-over': 1}
   + Powerplay bowling: 19th of 113 for economy in SMAT 2026/27, 7.0 an over
@@ -1461,13 +1457,13 @@ Ravindra Jadeja (AR, RR) {'50-over': 212, 'first-class': 90, 'T20': 338}
   - Middle-overs batting: 45th of 46 for strike rate in IPL 2026, 108
   - Death-overs batting: 12th of 12 for strike rate in IPL 2026, 141
   last [10, '2026-05-29', '235 runs at strike rate 142, 7 wickets at 8.5 an over']
-  phases {'bat': [[187, 97, 2], [111, 228, 6], [150, 242, 5]], 'bowl': [[6.5, 0], [8.4, 19], None]}
+  phases {'bat': [[187, 97], [111, 228], [150, 242]], 'bowl': [[6.5, 0], [8.4, 19], None]}
 
 Riyan Parag (AR, RR) {'T20': 134, '50-over': 1}
   + Batting: 9th of 46 for strike rate in IPL 2025, 167
   ~ IPL 2026: 2 wickets at 9.5 an over, 309 runs at strike rate 158 in 14 matches
   last [10, '2026-05-29', '264 runs at strike rate 159, 1 wicket at 9.0 an over']
-  phases {'bat': [[162, 136, 4], [163, 467, 12], [160, 99, 9]], 'bowl': [None, [8.6, 5], None]}
+  phases {'bat': [[162, 136], [163, 467], [160, 99]], 'bowl': [None, [8.6, 5], None]}
 
 Sandeep Sharma (BOWL, RR) {'T20': 174}
   + Powerplay bowling: 1st of 32 for economy in IPL 2025, 6.8 an over
@@ -1481,7 +1477,7 @@ Shubham Dubey (BAT, RR) {'T20': 38}
   ~ SMAT 2026/27: 26 runs at strike rate 113 in 7 matches
   ~ IPL 2025: 106 runs at strike rate 161 in 9 matches
   last [10, '2026-12-04', '36 runs at strike rate 95']
-  phases {'bat': [None, [87, 40, 4], [167, 159, 7]]}
+  phases {'bat': [None, [87, 40], [167, 159]]}
 
 Sushant Mishra (BOWL, RR) {'T20': 8}
   + Powerplay bowling: 21st of 113 for economy in SMAT 2026/27, 7.2 an over
@@ -1495,13 +1491,13 @@ Vaibhav Sooryavanshi (BAT, RR) {'T20': 34}
   + Batting: 1st of 51 for strike rate in IPL 2026, 237
   - Gets out early: out within 10 balls in 6 of 10 innings in T20Is since Jan 2025
   last [10, '2026-11-14', '299 runs at strike rate 186']
-  phases {'bat': [[216, 903, 16], [214, 409, 17], None]}
+  phases {'bat': [[216, 903], [214, 409], None]}
 
 Vikalp Tiwari (AR, RR) {'T20': 6}
   + Powerplay batting: 1st of 91 for strike rate in SMAT 2026/27, 253
   + Batting: 9th of 142 for strike rate in SMAT 2026/27, 191
   last [6, '2026-11-26', '237 runs at strike rate 191, 0 wickets at 10.5 an over']
-  phases {'bat': [[253, 144, 2], [146, 83, 2], None]}
+  phases {'bat': [[253, 144], [146, 83], None]}
 
 Yash Raj Punja (BOWL, RR) {'T20': 11}
   ~ IPL 2026: 9 wickets at 9.3 an over in 8 matches
@@ -1514,7 +1510,7 @@ Yashasvi Jaiswal (BAT, RR) {'T20': 119, 'first-class': 32, '50-over': 4}
   + Batting: 8th most runs in IPL 2025, 559 at strike rate 160
   - Middle-overs batting: 39th of 46 for strike rate in IPL 2026, 123
   last [10, '2026-05-29', '204 runs at strike rate 152']
-  phases {'bat': [[170, 659, 15], [126, 279, 10], [240, 48, 2]]}
+  phases {'bat': [[170, 659], [126, 279], [240, 48]]}
 
 Abhilash Shetty (BOWL, SRH) {'T20': 5}
   + Powerplay bowling: 11th of 113 for economy in SMAT 2026/27, 6.4 an over
@@ -1527,21 +1523,21 @@ Abhishek Sharma (BAT, SRH) {'T20': 200}
   + Middle-overs batting: 3rd of 46 for strike rate in IPL 2026, 202
   + Batting: most runs in T20Is since Jan 2025, 1715 at strike rate 194
   last [10, '2026-12-04', '418 runs at strike rate 215, 2 wickets at 11.3 an over']
-  phases {'bat': [[197, 2045, 50], [201, 839, 31], [189, 87, 4]], 'bowl': [[10.2, 2], [10.0, 6], [8.2, 3]]}
+  phases {'bat': [[197, 2045], [201, 839], [189, 87]], 'bowl': [[10.2, 2], [10.0, 6], [8.2, 3]]}
 
 Abishek Porel (WK, SRH) {'T20': 46}
   ~ SMAT 2026/27: 252 runs at strike rate 161 in 7 matches
   ~ IPL 2026: 108 runs at strike rate 123 in 4 matches
   ~ IPL 2025: 301 runs at strike rate 147 in 14 matches
   last [10, '2026-11-26', '330 runs at strike rate 156']
-  phases {'bat': [[153, 403, 11], [130, 228, 10], [250, 30, 2]]}
+  phases {'bat': [[153, 403], [130, 228], [250, 30]]}
 
 Aniket Verma (BAT, SRH) {'T20': 30}
   + Middle-overs batting: 4th of 41 for strike rate in IPL 2025, 170
   ~ IPL 2026: 79 runs at strike rate 146 in 10 matches
   ~ SMAT 2026/27: 38 runs at strike rate 100 in 6 matches
   last [10, '2026-11-24', '45 runs at strike rate 96']
-  phases {'bat': [[100, 17, 1], [139, 187, 9], [182, 149, 10]]}
+  phases {'bat': [[100, 17], [139, 187], [182, 149]]}
 
 Bailapudi Yeswanth (BOWL, SRH) {'T20': 11}
   + Middle-overs bowling: joint most wickets in SMAT 2026/27, 12 in 11 matches
@@ -1556,7 +1552,7 @@ Brydon Carse (AR, SRH) {'first-class': 61, 'T20': 98, '50-over': 36}
   + Bowling: joint 4th most wickets in The Hundred 2026, 12 in 9 matches
   - Middle-overs bowling: 32nd of 34 for economy in The Hundred 2026, 11.0 an over
   last [10, '2026-08-14', '24 runs at strike rate 100, 13 wickets at 9.8 an over']
-  phases {'bat': [None, [92, 24, 3], [136, 49, 7]], 'bowl': [[9.1, 15], [8.8, 12], [10.6, 3]]}
+  phases {'bat': [None, [92, 24], [136, 49]], 'bowl': [[9.1, 15], [8.8, 12], [10.6, 3]]}
 
 Eshan Malinga (BOWL, SRH) {'T20': 61, '50-over': 21, 'first-class': 1}
   + Bowling: 6th most wickets in IPL 2026, 20 in 15 matches
@@ -1577,14 +1573,14 @@ Heinrich Klaasen (WK, SRH) {'T20': 292, '50-over': 59, 'first-class': 4}
   + Death-overs batting: joint 2nd most runs in IPL 2026, 185 at strike rate 178
   + Batting: 3rd most runs in ILT20 2026/27, 408 at strike rate 138
   last [10, '2026-12-20', '347 runs at strike rate 141']
-  phases {'bat': [[82, 62, 3], [141, 1715, 40], [190, 832, 32]]}
+  phases {'bat': [[82, 62], [141, 1715], [190, 832]]}
 
 Ishan Kishan (WK, SRH) {'T20': 223, '50-over': 33, 'first-class': 4}
   + Middle-overs batting: 1st of 59 for strike rate in T20 World Cup 2026, 218
   + Batting: 3rd of 48 for strike rate in T20 World Cup 2026, 193
   + Powerplay batting: 6th of 36 for strike rate in T20Is since Jan 2025, 165
   last [10, '2026-11-01', '315 runs at strike rate 173']
-  phases {'bat': [[166, 758, 22], [174, 1096, 26], [190, 232, 9]]}
+  phases {'bat': [[166, 758], [174, 1096], [190, 232]]}
 
 Khaleel Ahmed (BOWL, SRH) {'T20': 118, '50-over': 10, 'first-class': 2}
   + Powerplay bowling: 2nd of 35 for economy in IPL 2026, 7.6 an over
@@ -1610,7 +1606,7 @@ Nitish Kumar Reddy (AR, SRH) {'50-over': 9, 'T20': 59, 'first-class': 10}
   - Middle-overs batting: 40th of 41 for strike rate in IPL 2025, 110
   ~ SMAT 2026/27: 2 wickets at 7.1 an over, 40 runs at strike rate 154 in 2 matches
   last [10, '2026-12-06', '211 runs at strike rate 172, 8 wickets at 10.0 an over']
-  phases {'bat': [[118, 66, 3], [135, 335, 11], [200, 256, 10]], 'bowl': [[9.5, 4], [9.5, 7], [12.8, 6]]}
+  phases {'bat': [[118, 66], [135, 335], [200, 256]], 'bowl': [[9.5, 4], [9.5, 7], [12.8, 6]]}
 
 Pat Cummins (BOWL, SRH) {'50-over': 94, 'first-class': 79, 'T20': 156}
   + Middle-overs bowling: 2nd of 47 for economy in IPL 2026, 6.8 an over
@@ -1632,14 +1628,14 @@ Rachin Ravindra (BAT, SRH) {'first-class': 58, 'T20': 144, '50-over': 38}
   + Bowling: joint 6th most wickets in T20 World Cup 2026, 11 in 7 matches
   - Gets out early: out within 10 balls in 4 of 8 innings in IPL 2025
   last [10, '2026-08-12', '205 runs at strike rate 167, 9 wickets at 9.2 an over']
-  phases {'bat': [[151, 616, 19], [151, 732, 33], [188, 109, 5]], 'bowl': [[9.2, 2], [8.7, 26], [6.3, 12]]}
+  phases {'bat': [[151, 616], [151, 732], [188, 109]], 'bowl': [[9.2, 2], [8.7, 26], [6.3, 12]]}
 
 Ravi Singh (BAT, SRH) {'T20': 8}
   + Batting: 6th of 142 for strike rate in SMAT 2026/27, 195
   + Middle-overs batting: 8th of 129 for strike rate in SMAT 2026/27, 194
   ~ IPL 2026: 4 runs at strike rate 200 in 1 match
   last [8, '2026-11-26', '312 runs at strike rate 195']
-  phases {'bat': [[147, 25, 1], [194, 212, 4], [221, 75, 2]]}
+  phases {'bat': [[147, 25], [194, 212], [221, 75]]}
 
 Sakib Hussain (BOWL, SRH) {'T20': 13}
   + Death bowling: 3rd of 21 for economy in IPL 2026, 8.9 an over
@@ -1652,34 +1648,34 @@ Salil Arora (WK, SRH) {'T20': 24}
   ~ IPL 2026: 156 runs at strike rate 159 in 14 matches
   ~ SMAT 2026/27: 66 runs at strike rate 112 in 10 matches
   last [10, '2026-12-04', '66 runs at strike rate 112']
-  phases {'bat': [None, [132, 119, 6], [159, 100, 5]]}
+  phases {'bat': [None, [132, 119], [159, 100]]}
 
 Shai Hope (WK, SRH) {'50-over': 148, 'T20': 228, 'first-class': 50}
-  + Middle-overs batting: 2nd most runs in CPL 2026, 182 at strike rate 106
+  + Middle-overs batting: most runs in CPL 2025, 300 at strike rate 127
   + Powerplay batting: 5th most runs in SA20 2025/26, 142 at strike rate 135
-  + Batting: most runs in CPL 2025, 491 at strike rate 127
+  - Batting: 39th of 48 for strike rate in T20 World Cup 2026, 131
   last [10, '2026-12-20', '379 runs at strike rate 165']
-  phases {'bat': [[130, 1202, 26], [127, 1400, 36], [155, 319, 11]]}
+  phases {'bat': [[130, 1202], [127, 1400], [155, 319]]}
 
 Shimron Hetmyer (BAT, SRH) {'T20': 367, 'first-class': 15, '50-over': 53}
   + Middle-overs batting: most runs in T20 World Cup 2026, 190 at strike rate 211
   + Batting: 3rd of 58 for strike rate in T20Is since Jan 2025, 190
   + Death-overs batting: 2nd most runs in CPL 2026, 130 at strike rate 250
   last [10, '2026-12-13', '216 runs at strike rate 135']
-  phases {'bat': [[144, 301, 13], [160, 1521, 47], [185, 902, 34]]}
+  phases {'bat': [[144, 301], [160, 1521], [185, 902]]}
 
 Shivang Kumar (BAT, SRH) {'T20': 20}
   + Middle-overs batting: 7th of 129 for strike rate in SMAT 2026/27, 195
   + Batting: 17th of 142 for strike rate in SMAT 2026/27, 177
   ~ IPL 2026: 53 runs at strike rate 115 in 13 matches
   last [10, '2026-11-26', '252 runs at strike rate 167, 7 wickets at 8.1 an over']
-  phases {'bat': [[157, 99, 3], [168, 131, 3], [150, 48, 6]], 'bowl': [None, [8.7, 11], [7.9, 4]]}
+  phases {'bat': [[157, 99], [168, 131], [150, 48]], 'bowl': [None, [8.7, 11], [7.9, 4]]}
 
 Smaran Ravichandran (BAT, SRH) {'T20': 13}
   ~ IPL 2026: 19 runs at strike rate 76 in 6 matches
   ~ SMAT 2026/27: 147 runs at strike rate 136 in 7 matches
   last [10, '2026-11-26', '153 runs at strike rate 134']
-  phases {'bat': [[69, 25, 2], [147, 129, 5], None]}
+  phases {'bat': [[69, 25], [147, 129], None]}
 
 T Natarajan (BOWL, SRH) {'T20': 95, 'first-class': 1, '50-over': 2}
   - Middle-overs bowling: 47th of 47 for economy in IPL 2026, 11.9 an over
