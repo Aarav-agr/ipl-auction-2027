@@ -387,6 +387,24 @@ test('awards and badges', () => {
   assert.deepEqual(awards({ rows: leaderboard({ teams, sold, caps: {}, points: { matches: [] } }), sold, start: null, today: '2027-03-01' }), {});
 });
 
+test('whole purse: no money is kept back for empty places', () => {
+  const s = { ...S, purse: 1000, squadSize: 5, overseasMax: 0, reserve: 0 }, st = E.startRound(null, s, ['a', 'b', 'c', 'd'], bases, T, 0, fixedOrder);
+  assert.equal(E.maxBidFor(st, s, 't1', 'a', P), 1000);
+  assert.equal(E.bidBlocker(st, s, 't1', 1000, P, 1), null);
+  assert.match(E.bidBlocker(st, s, 't1', 1005, P, 1), /only ₹10 Cr left/);
+  const b = { ...st, cur: E.bidCur(st.cur, s, 't1', 1000, 1, 'a') };
+  let n = E.resolveCurrent(b, { ...S, squadSize: 5 }, T, b.cur.endsAt + 1, 'a'); // closed by a phone that still has the old limit
+  assert.equal(n.purse.t1, 0); assert.equal(n.sold.a.p, 1000); assert.equal(n.cur.pid, 'b');
+  assert.match(E.bidBlocker(n, s, 't1', 50, P, n.cur.endsAt - 1), /no money left/);
+  for (const p of ['b', 'c', 'd']) n = E.resolveCurrent(n, s, T, n.cur.endsAt + 1, p); // nobody can or wants to bid
+  assert.equal(n.phase, 'nominate');
+  assert.equal(E.finish(n).phase, 'done');
+  assert.equal(E.maxBidFor(st, { ...s, reserve: undefined }, 't1', 'a', P), 920); // old databases keep the old limit
+  const v = { ...s, mode: 'verbal' };
+  assert.equal(E.hostSell(st, v, T, 't1', 1000, P, 1, 'a').purse.t1, 0);
+  assert.equal(E.hostSell(st, v, T, 't1', 1001, P, 1, 'a'), undefined);
+});
+
 test('ten teams: squads shrink to what the pool can fill', () => {
   assert.equal(E.fitSquad(30, 8, 249), 30);
   assert.equal(E.fitSquad(30, 9, 249), 27);

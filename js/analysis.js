@@ -5,7 +5,7 @@
 // proportion to how many more points each should score in a season than the last player who would
 // still get picked. So it moves with the league's purse, squad size and what has been spent.
 import { startRating } from './market.js?v=9';
-import { MIN_SLOT_RESERVE, ROLES } from './engine.js?v=9';
+import { MIN_SLOT_RESERVE, ROLES } from './engine.js?v=10';
 
 const GAMES = 14; // league matches per IPL team
 

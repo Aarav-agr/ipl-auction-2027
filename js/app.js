@@ -1,9 +1,9 @@
 import { FIREBASE_CONFIG } from './config.js';
 import { morph } from './morph.js?v=9';
-import { analyse, fairPrices, FORM } from './analysis.js?v=9';
+import { analyse, fairPrices, FORM } from './analysis.js?v=10';
 import { marketPrices } from './market.js?v=9';
 import { openDB } from './db.js?v=9';
-import * as E from './engine.js?v=9';
+import * as E from './engine.js?v=10';
 import { EMOJI, STICKERS, STICKER_RE, GIF_RE, GIF_KEY_RE, bigEmoji, stickerSrc, gifSrc, searchGifs } from './chatkit.js?v=9';
 import { leaderboard, playerTotals, capsFor, istDate, fixtureStart, fixtureDate, revealed, revealAt, resultFor, predictionBonus, headToHead, awards, badges, weekOf } from './league.js?v=9';
 
@@ -104,6 +104,7 @@ async function boot() {
   $app.addEventListener('click', onClick);
   window.addEventListener('hashchange', route);
   setInterval(tick, 250);
+  setInterval(checkRules, 5000);
   setInterval(() => { if (room && Date.now() - (stayAwake.no || 0) > 60000) stayAwake(); }, 3000);
   parallax();
   route();
@@ -465,7 +466,14 @@ function rebuild(soon) {
   if (soon && render.drawn === code) schedule(); else render();
 }
 
-const S = () => E.withDefaults(room?.meta?.settings);
+const S = () => { const s = E.withDefaults(room?.meta?.settings); return { ...s, reserve: wholePurse || db?.mode === 'local' || s.mode === 'verbal' ? 0 : E.MIN_SLOT_RESERVE }; };
+// Teams may bid their whole purse. The database checks every bid too, so the old limit (money kept
+// back for empty places) goes for everyone at the same moment: when the new rules are published.
+let wholePurse = false;
+async function checkRules() {
+  if (wholePurse || !room || !db || db.mode === 'local' || db.online === false) return;
+  try { await db.get('ruleset/wholePurse'); wholePurse = true; schedule(); } catch { /* still on the old rules */ }
+}
 const teamIds = () => Object.keys(room?.teams || {}).sort((a, b) => (room.teams[a].joined || 0) - (room.teams[b].joined || 0));
 const myTid = () => { const t = room?.member?.t; return t && room?.teams?.[t] ? t : null; };
 const isHost = () => myTid() && room.meta.hostTid === myTid();
@@ -1316,7 +1324,7 @@ function rulesList(s) {
     ${li('Bidding', s.mode === 'app' ? `each bid resets the ${s.timer}-second timer. The top bid wins when it runs out.` : 'out loud. The host records each sale.')}
     ${li('Bid steps', s.step ? `${fmt(s.step)} every time.` : '₹5 L up to ₹1 Cr, ₹10 L up to ₹2 Cr, ₹20 L up to ₹5 Cr, then ₹25 L.')}
     ${li('Order', `${{ sets: 'IPL-style sets, Marquee first', random: 'random', marquee: 'big names first', role: 'keepers, batters, all-rounders, bowlers', team: 'one IPL team at a time' }[s.order] || 'random'}.`)}
-    ${li('Reserve', `${fmt(E.MIN_SLOT_RESERVE)} stays aside for every empty place in your squad.`)}
+    ${s.reserve ? li('Reserve', `${fmt(s.reserve)} stays aside for every empty place in your squad.`) : li('Purse', 'you can bid all of it. With nothing left, you can\'t fill your empty places.')}
     ${li('Unsold', `nominated players come back at half price (min ${fmt(E.REAUCTION_FLOOR)}).`)}
     ${li('Fair price', 'only a guide: the money left, shared over the players left by the points each should score.')}
     ${li('Captain', `${s.cX}×, vice-captain ${s.vcX}×. Changes count from the next day.`)}

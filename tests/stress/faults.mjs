@@ -155,6 +155,44 @@ const T = {
     is('no clock ever ran backwards', R.bids.every((b, i) => !i || b.pid !== R.bids[i - 1].pid || b.endsAt >= R.bids[i - 1].endsAt));
     is('only the timer moved', JSON.stringify(await admin(`rooms/${code}/meta/settings`)) === JSON.stringify(s0)); await done(all, R, code);
   },
+  // The new rules are published in the middle of an auction, with bids flying and half the phones on
+  // the version from before (OLD). Then teams spend everything they have. OLDRULES=<rules file live before>.
+  async wholepurse() {
+    const rules = (f) => fetch('http://127.0.0.1:9000/.settings/rules.json?ns=demo-x', { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: fs.readFileSync(f) }).then((r) => r.json());
+    await rules(process.env.OLDRULES);
+    const old = process.env.OLD || DIR, lat = [40, 60, 100, 150, 250, 400];
+    const { h, ps, all, code } = await setup(6, { timer: 5, squadSize: 15, purse: 10, overseasMax: 0 }, (i) => ({ dir: i % 2 ? old : DIR, latency: lat[i], jitter: 40 })); const R = await referee(code); await start(h, all);
+    const ask = (p, n) => p.ev(`$('#cbid').value = '${n}'; tap($('[data-act=cbid]')); await sleep(900); return $('#toast').textContent`), limit = (p) => p.ev(`return $('#app').textContent.match(/limit on this player is ₹[\\d.]+ (Cr|L)/)?.[0] || ''`);
+    is('before publishing, everyone keeps the old limit', /7\.2 Cr/.test(await limit(h)) && /7\.2 Cr/.test(await limit(ps[1])) && /7\.2 Cr/.test(await limit(ps[0])), `${await limit(h)}`);
+    is('and more is refused', /Max you can bid/.test(await ask(ps[1], 9)));
+    for (const p of all) await p.call('bid', { every: 400, cap: 300 }); await sleep(3000);
+    const n0 = R.bids.length; await rules(`${DIR}/database.rules.json`); await sleep(7000);
+    is('bids go on while the rules are published', R.bids.length > n0, R.bids.length - n0); for (const p of all) await p.call('bid', {});
+    for (let i = 0; i < 200 && !(await cur(code))?.pid; i++) await sleep(50);
+    const purse = async () => (await admin(`rooms/${code}/state/purse`)), tid = (p) => p.ev('return Object.values(JSON.parse(w.localStorage.getItem("ipl-my-rooms")))[0].tid');
+    is('new-version phones may now bid everything, old ones are as before', !/keeping/.test(await h.ev('return $("#app").textContent')) && !/7\.2|6\.\d+ Cr/.test((await limit(ps[1])) === (await limit(ps[0])) ? 'x7.2' : ''), `${await limit(ps[1])} / ${await limit(ps[0])}`);
+    // each new-version phone, one lot after another, bids its exact purse; the host is one of them
+    const rich = [ps[1], h, ps[3]];
+    for (const p of rich) {
+      const t = await tid(p); let c = await cur(code); for (let i = 0; i < 300 && (c.bidder || c.endsAt - Date.now() < 3000); i++) { await sleep(100); c = await cur(code); }
+      const all0 = (await purse())[t]; is('one step over the purse is refused', /only/.test(await ask(p, (all0 + 5) / 100)));
+      await ask(p, all0 / 100); const now = await cur(code); is('the exact full purse is accepted', now.pid === c.pid && now.bidder === t && now.bid === all0, `${now.bid} of ${all0}`);
+      for (let i = 0; i < 200 && (await cur(code))?.pid === c.pid; i++) await sleep(100);
+      is('it sells and leaves nothing', (await purse())[t] === 0 && (await admin(`rooms/${code}/state/sold/${c.pid}`)).p === all0);
+    }
+    await sleep(300); is('a team with nothing left cannot bid', await ps[1].ev('return $(".bid").disabled && /no money left/.test($("#app").textContent)'));
+    const old1 = ps[0]; const l0 = R.lots.length; await old1.call('bid', { every: 500, cap: 100 }); await sleep(12000); await old1.call('bid', {}); is('the auction moves on, other teams still buy', R.lots.length > l0, R.lots.length - l0);
+    const st = await admin(`rooms/${code}/state`); is('no purse below zero', Object.values(st.purse).every((x) => x >= 0), Object.values(st.purse).join(' '));
+    // jump to the last player: it ends as usual with short squads and empty purses
+    await h.ev('tap($("[data-act=pause]"))'); await sleep(600); const s2 = await admin(`rooms/${code}/state`), last = s2.queue.length - 1, pid = s2.queue[last];
+    await admin(`rooms/${code}/state`, 'PATCH', { idx: last, cur: { pid, base: s2.bases[pid], bid: 0, endsAt: Date.now() + 4000, paused: false } }); for (let i = 0; i < 120 && (await admin(`rooms/${code}/state/phase`)) === 'live'; i++) await sleep(100);
+    is('it reaches the re-auction', (await admin(`rooms/${code}/state/phase`)) === 'nominate');
+    const un = Object.keys((await admin(`rooms/${code}/state/unsold`)) || {})[0]; await ps[4].ev(`tap($('[data-act=nom][data-pid="${un}"]'))`); await sleep(800); await h.ev('w.confirm = () => true; globalThis.confirm = () => true; tap($("[data-act=reauction],[data-act=again],[data-act=restart]"))'); await sleep(1500);
+    console.log('     re-auction:', await admin(`rooms/${code}/state/phase`)); await sleep(9500); for (let i = 0; i < 80 && (await admin(`rooms/${code}/state/phase`)) === 'live'; i++) await sleep(200);
+    await h.ev('globalThis.confirm = () => true; const b = $("[data-act=finish]"); if (b) tap(b)'); await sleep(1500); is('the host finishes it', (await admin(`rooms/${code}/state/phase`)) === 'done');
+    for (const p of [h, ps[0], ps[1]]) { let bad = ''; for (const t of ['squads', 'board', 'predict', 'market', 'matches', 'players', 'rules', 'chat', 'auction']) { await p.ev(`tap($('[data-tab="${t}"]'))`); await sleep(150); const x = await p.ev('return $("main").textContent'); if (!x.trim() || /NaN|undefined|Infinity|₹-/.test(x)) bad += ' ' + t; } is('every screen is fine with short squads', !bad, bad); }
+    await done(all, R, code);
+  },
   async hostcontrols() {
     const { h, ps, all, code } = await setup(8, { timer: 10 }); const R = await referee(code); await start(h, all);
     for (const p of ps) await p.call('bid', { every: 150, cap: 6000 }); let okp = 0, okr = 0, times = [];

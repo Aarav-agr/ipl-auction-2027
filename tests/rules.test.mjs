@@ -186,6 +186,9 @@ await no('a timer that is text', host.set(`${R}/meta/settings/timer`, '20'));
 { const x = await host.get(`${R}/meta/settings`); is('the other settings stay', x.timer === 25 && x.purse === settings.purse && x.squadSize === settings.squadSize && x.mode === 'app'); }
 await ok('host puts it back', host.set(`${R}/meta/settings/timer`, settings.timer));
 
+await ok('the site can see that whole-purse rules are live', bob.get('ruleset/wholePurse'));
+await no('nothing can be written there', host.set('ruleset/wholePurse', 1));
+
 // ---------- who is online ----------
 await ok('bob shows as online', bob.set(`${R}/online/${bob.uid}-abc`, B));
 await no('bob shows as online for cara', bob.set(`${R}/online/${bob.uid}-abd`, Cc));

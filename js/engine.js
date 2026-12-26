@@ -141,11 +141,12 @@ export function rolesStillNeeded(state, settings, teamId, pid, playersById) {
   return need;
 }
 
-// Most a team can bid for pid right now (keeps the reserve for empty slots).
+// Most a team can bid for pid right now: its whole purse. settings.reserve (lakh kept back for every
+// empty place) is only for a database still on rules from before Dec 26, which refuse anything more.
 export function maxBidFor(state, settings, teamId, pid, playersById) {
   const { count } = teamCounts(state, teamId, playersById);
   const purse = state?.purse?.[teamId] ?? settings.purse;
-  return Math.max(0, purse - Math.max(0, settings.squadSize - count - 1) * MIN_SLOT_RESERVE);
+  return Math.max(0, purse - Math.max(0, settings.squadSize - count - 1) * (settings.reserve ?? MIN_SLOT_RESERVE));
 }
 
 export function purseBlocker(state, settings, teamId, amount, pid, playersById) {
@@ -161,7 +162,7 @@ export function purseBlocker(state, settings, teamId, amount, pid, playersById) 
   }
   const max = maxBidFor(state, settings, teamId, pid, playersById);
   if (amount > max)
-    return `Max you can bid is ${fmt(max)} (keeping ${fmt(MIN_SLOT_RESERVE)} per empty slot)`;
+    return settings.reserve === 0 ? (max > 0 ? `You have only ${fmt(max)} left` : 'You have no money left') : `Max you can bid is ${fmt(max)} (keeping ${fmt(MIN_SLOT_RESERVE)} per empty slot)`;
   return null;
 }
 

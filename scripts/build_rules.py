@@ -102,7 +102,8 @@ def bid():
         f"   || ({step} == 0 && (({db_} < 100 && {nb} >= {db_} + 5) || ({db_} >= 100 && {db_} < 200 && {nb} >= {db_} + 10)"
         f"   || ({db_} >= 200 && {db_} < 500 && {nb} >= {db_} + 20) || ({db_} >= 500 && {nb} >= {db_} + 25))))))"
     )
-    maxbid = f"({n_me} < {sq} && ({sq} - {n_me} - 1) * 20 + {nb} <= {DS}.child('purse').child({ME}).val())"
+    # A team may spend its whole purse, even with places still empty.
+    maxbid = f"({n_me} < {sq} && {nb} <= {DS}.child('purse').child({ME}).val())"
     ovs = (f"(!{DS}.child('os').child({Dc}.child('pid').val()).exists() || {SET}.child('overseasMax').val() == 0"
            f" || {DS}.child('on').child({ME}).val() < {SET}.child('overseasMax').val())")
     ends = f"({nE} >= {dE} && {nE} >= now + {T} - 2000 && ({nE} == {dE} || {nE} <= now + {T} + 2000))"
@@ -402,7 +403,8 @@ room = {
     "$other": NO,
 }
 
-rules = {"rules": {".read": False, ".write": False, "rooms": {"$c": dict({".validate": "$c.matches(/^[A-Z0-9]{5}$/)"}, **room)}}}
+# Nothing is stored under "ruleset". Being allowed to read it tells the site which rules are live.
+rules = {"rules": {".read": False, ".write": False, "ruleset": {"wholePurse": {".read": "auth != null"}}, "rooms": {"$c": dict({".validate": "$c.matches(/^[A-Z0-9]{5}$/)"}, **room)}}}
 
 out = os.path.join(os.path.dirname(__file__), '..', 'database.rules.json')
 with open(out, 'w') as f:
