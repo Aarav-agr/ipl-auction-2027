@@ -1,16 +1,4 @@
-Traceback (most recent call last):
-  File "/home/runner/work/ipl-auction-2027/ipl-auction-2027/scripts/build_value.py", line 133, in <module>
-    main()
-    ~~~~^^
-  File "/home/runner/work/ipl-auction-2027/ipl-auction-2027/scripts/build_value.py", line 124, in main
-    assert len(value) == len(pool) and all(100 <= v <= 2500 for v in value.values()), "a value is out of range, keeping the old file"
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: a value is out of range, keeping the old file
-Traceback (most recent call last):
-  File "/home/runner/work/ipl-auction-2027/ipl-auction-2027/scripts/build_value.py", line 133, in <module>
-    main()
-    ~~~~^^
-  File "/home/runner/work/ipl-auction-2027/ipl-auction-2027/scripts/build_value.py", line 124, in main
-    assert len(value) == len(pool) and all(100 <= v <= 2500 for v in value.values()), "a value is out of range, keeping the old file"
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError: a value is out of range, keeping the old file
+points in the IPL for one elsewhere: {'IPL': 1.0, 'T20 internationals': 0.97, 'SA20': 0.97, 'The Hundred': 0.92, 'PSL': 0.88, 'ILT20': 0.87, 'CPL': 0.8, 'BBL': 0.78, 'MLC': 0.78, 'T20 Blast': 0.75, 'other internationals': 0.73, 'BPL': 0.69, 'LPL': 0.68, 'SMAT': 0.67, 'Super Smash': 0.67, 'European T20 Premier League': 0.6, 'other leagues': 0.53, 'Nepal Premier League': 0.5}
+measured on: {'BBL': (8, 0.69), 'BPL': (1, 0.59), 'CPL': (12, 0.8), 'European T20 Premier League': (6, 0.79), 'ILT20': (20, 0.91), 'LPL': (3, 0.6), 'MLC': (21, 0.77), 'PSL': (2, 1.09), 'SA20': (22, 1.04), 'SMAT': (53, 0.66), 'Super Smash': (4, 0.71), 'T20 Blast': (9, 0.82), 'T20 internationals': (66, 0.98), 'The Hundred': (24, 0.98), 'other internationals': (9, 1.03), 'other leagues': (1, 0.9)}
+points in the IPL for one elsewhere: {'IPL': 1.0, 'T20 internationals': 0.97, 'SA20': 0.97, 'The Hundred': 0.92, 'PSL': 0.88, 'ILT20': 0.87, 'CPL': 0.8, 'BBL': 0.78, 'MLC': 0.78, 'T20 Blast': 0.75, 'other internationals': 0.73, 'BPL': 0.69, 'LPL': 0.68, 'SMAT': 0.67, 'Super Smash': 0.67, 'European T20 Premier League': 0.6, 'other leagues': 0.53, 'Nepal Premier League': 0.5}
+measured on: {'BBL': (8, 0.69), 'BPL': (1, 0.59), 'CPL': (12, 0.8), 'European T20 Premier League': (6, 0.79), 'ILT20': (20, 0.91), 'LPL': (3, 0.6), 'MLC': (21, 0.77), 'PSL': (2, 1.09), 'SA20': (22, 1.04), 'SMAT': (65, 0.67), 'Super Smash': (4, 0.71), 'T20 Blast': (9, 0.82), 'T20 internationals': (66, 0.98), 'The Hundred': (24, 0.98), 'other internationals': (9, 1.03), 'other leagues': (1, 0.9)}
