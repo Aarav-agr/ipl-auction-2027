@@ -294,6 +294,10 @@ def main():
     overrides_path = os.path.join(ROOT, "data", "name_overrides.json")
     overrides = json.load(open(overrides_path)) if os.path.exists(overrides_path) else {}
     pool_by_id = {p["id"]: p for p in pool}
+    # Cricsheet's own person ids. A shared surname is never enough: Karn Sharma is not Kartik Sharma.
+    ids_path = os.path.join(ROOT, "scripts", "person_ids.json")
+    person_ids = json.load(open(ids_path, encoding="utf-8")) if os.path.exists(ids_path) else {}
+    by_person = {v[0]: k for k, v in person_ids.items() if v}
 
     matches, unmatched, history = [], {}, {}
     for hs in HISTORY_SEASONS:
@@ -314,7 +318,10 @@ def main():
             key = f"{name}|{code}"
             p = pool_by_id.get(overrides.get(key) or overrides.get(name) or "")
             if not p:
-                p = match_player(name, by_team.get(code, [])) if season == SEASON else match_player(name, pool)
+                p = pool_by_id.get(by_person.get((info.get("registry", {}).get("people") or {}).get(name), ""))
+            if not p and season == SEASON:
+                # Someone Cricsheet had no id for until now: match by name, inside his own team only.
+                p = match_player(name, [x for x in by_team.get(code, []) if not person_ids.get(x["id"])])
             role = p["role"] if p else "BAT"
             pts, bd = score_line(s, role)
             if season != SEASON:
