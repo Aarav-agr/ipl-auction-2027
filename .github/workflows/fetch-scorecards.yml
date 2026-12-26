@@ -1,0 +1,36 @@
+name: Fetch missing scorecards
+
+# A few T20 scorecards a day that Cricsheet does not have, inside Highlightly's free 100 requests.
+# They stay in this repo's private Actions cache and are never committed.
+on:
+  schedule:
+    - cron: "25 0 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/fetch_scorecards.py", ".github/workflows/fetch-scorecards.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fetch-scorecards
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/hl
+          key: hlm-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: hlm-
+      - run: python3 scripts/fetch_scorecards.py
+        env:
+          HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
+      - uses: actions/cache/save@v4
+        with:
+          path: /tmp/hl
+          key: hlm-${{ github.run_id }}-${{ github.run_attempt }}
