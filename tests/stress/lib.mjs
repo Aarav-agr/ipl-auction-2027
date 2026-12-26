@@ -5,9 +5,9 @@ export const DIR = process.env.SITE || new URL('../..', import.meta.url).pathnam
 export const NS = process.env.NS || 'demo-x';
 const A = { Authorization: 'Bearer owner' };
 export const admin = async (path, method = 'GET', body) => (await fetch(`http://127.0.0.1:9000/${path}.json?ns=${NS}`, { method, headers: A, body: body === undefined ? undefined : JSON.stringify(body) })).json();
-export async function phone(name, { raw = false, latency = 60, jitter = 40, hash, storage, files, search } = {}) {
+export async function phone(name, { raw = false, latency = 60, jitter = 40, hash, storage, files, search, dir = DIR } = {}) {
   const net = await link({ target: 9000, latency, jitter });
-  const p = fork(new URL('./phone.mjs', import.meta.url), [], { env: { ...process.env, PHONE: JSON.stringify({ port: net.port, ns: NS, dir: DIR, hash: raw ? hash : undefined, storage, files, search }) }, stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
+  const p = fork(new URL('./phone.mjs', import.meta.url), [], { env: { ...process.env, PHONE: JSON.stringify({ port: net.port, ns: NS, dir, hash: raw ? hash : undefined, storage, files, search }) }, stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
   let n = 0; const wait = new Map();
   await new Promise((res, rej) => { p.once('message', res); p.once('exit', () => rej(new Error(name + ' died'))); });
   p.on('message', (m) => { const w = wait.get(m.id); if (!w) return; wait.delete(m.id); m.err ? w[1](new Error(name + ': ' + m.err)) : w[0](m.res); });

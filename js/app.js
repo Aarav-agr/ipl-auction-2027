@@ -637,6 +637,7 @@ function viewAuction() {
         return `<div class="row"><span>${pill(q.role)} ${esc(q.name)} <span class="muted small">${q.team}${q.overseas ? ' · OS' : ''}</span></span><span class="small">${fmt(st.bases?.[pid] ?? q.base)}</span></div>`; }).join('')}</section>`;
     }
   }
+  if (ph === 'live') html += timerPick(s);
   if (ph === 'live' || ph === 'nominate') html += `<section class="card"><h3>Chat</h3>${chatBox(4, 'chatlist')}</section>`;
   if (ph === 'nominate') html += viewNominate();
   if (ph === 'done') html += `<section class="card"><h2>Auction complete</h2><p>Pick your captain and vice-captain in Squads.</p>
@@ -645,6 +646,22 @@ function viewAuction() {
   html += pursesCard();
   html += salesLog();
   return html;
+}
+
+// The host can change the bid timer during the auction. It sits outside the player's card, which is
+// swapped for a new one at every lot, so an open list doesn't shut.
+function timerPick(s) {
+  if (!isHost() || s.mode !== 'app') return '';
+  const all = [...new Set([5, 8, 10, 12, 15, 20, 25, 30, 45, 60, s.timer])].sort((a, b) => a - b);
+  return `<section class="card" data-key="tset"><div class="row" style="border:0;padding:0"><label for="tset" style="margin:0">Bid timer</label><select id="tset" style="width:130px">${all.map((t) => `<option value="${t}" ${t === s.timer ? 'selected' : ''}>${t} sec</option>`).join('')}</select></div></section>`;
+}
+// Only the timer is written, never the other settings. Bids read it from the database, so it
+// counts from the next bid; the clock already running is left alone.
+async function setTimer(el) {
+  const t = Number(el.value), c = code;
+  if (!isHost() || !Number.isInteger(t) || t < 5 || t > 60 || t === S().timer) return;
+  try { await db.set(`rooms/${c}/meta/settings/timer`, t); toast(`Bid timer is ${t} seconds from the next bid`); }
+  catch (err) { el.value = String(S().timer); toast(writeError(err)); }
 }
 
 // How long the rest should take, from the pace of the last sales (long breaks don't count).
@@ -1359,6 +1376,8 @@ function bindActions() {
       toast(fit < ns.squadSize ? `Saved. With ${n} teams, squads will be ${fit} players each` : 'Settings saved');
     } catch (err) { toast(writeError(err)); }
   };
+  const ts = document.getElementById('tset');
+  if (ts) ts.onchange = () => setTimer(ts);
   const tn = document.getElementById('topn');
   if (tn) tn.oninput = () => { const v = Math.round(Number(tn.value)); if (v >= 1 && v <= 40) { ui.topN = v; render(); } };
   const cf = document.getElementById('chatform');
@@ -1441,7 +1460,7 @@ async function placeBid(amt) {
   // phone's bid is still in time by the server's clock and gives everyone the full timer.
   const send = async () => {
     const t0 = Date.now();
-    try { return await db.transaction(`rooms/${code}/state/cur`, (c) => (c == null ? c : E.bidCur(c, s, me, amt, db.now(), pid, lag()))); }
+    try { return await db.transaction(`rooms/${code}/state/cur`, (c) => (c == null ? c : E.bidCur(c, S(), me, amt, db.now(), pid, lag()))); }
     catch { return { committed: false, refused: true }; }
     finally { trips = [...trips, Date.now() - t0].slice(-4); }
   };

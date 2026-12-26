@@ -177,6 +177,15 @@ if (uns) {
 }
 await no('bob kicks cara', bob.set(`${R}/teams/${Cc}`, null));
 
+// ---------- the bid timer can change during the auction, by the host only ----------
+await ok('host changes only the timer', host.set(`${R}/meta/settings/timer`, 25));
+await no('bob changes the timer', bob.set(`${R}/meta/settings/timer`, 5));
+await no('a timer of 4 seconds', host.set(`${R}/meta/settings/timer`, 4));
+await no('a timer of 61 seconds', host.set(`${R}/meta/settings/timer`, 61));
+await no('a timer that is text', host.set(`${R}/meta/settings/timer`, '20'));
+{ const x = await host.get(`${R}/meta/settings`); is('the other settings stay', x.timer === 25 && x.purse === settings.purse && x.squadSize === settings.squadSize && x.mode === 'app'); }
+await ok('host puts it back', host.set(`${R}/meta/settings/timer`, settings.timer));
+
 // ---------- who is online ----------
 await ok('bob shows as online', bob.set(`${R}/online/${bob.uid}-abc`, B));
 await no('bob shows as online for cara', bob.set(`${R}/online/${bob.uid}-abd`, Cc));
