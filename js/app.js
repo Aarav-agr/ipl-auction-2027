@@ -754,7 +754,7 @@ function highlights(d) {
   if (!d.n && !d.h) return '<p class="muted small nogames">No matches on record yet.</p>';
   const li = ([s, head, text]) => `<li class="${s > 0 ? 'up' : s < 0 ? 'down' : ''}"><b>${esc(head)}:</b> ${esc(text)}</li>`;
   const rows = (d.h || []).slice();
-  if (d.l && d.n > 5) rows.push([0, `Last ${d.l[0]} T20s`, d.l[2]]);
+  if (d.l && d.n > 5) rows.push([0, `Last ${d.l[0]} T20s${(new Date(DEEP.upTo) - new Date(d.l[1])) / 864e5 > 100 ? ` (to ${new Date(d.l[1]).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })})` : ''}`, d.l[2]]);
   if (d.n < 10) rows.push([0, 'Small sample', d.n ? `only ${d.n} T20${d.n > 1 ? 's' : ''} on record` : 'no T20s on record']);
   return `<ul class="hl">${rows.map(li).join('')}</ul>`;
 }
