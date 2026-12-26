@@ -1,6 +1,6 @@
 import { FIREBASE_CONFIG } from './config.js';
 import { morph } from './morph.js?v=9';
-import { analyse, fairPrices, FORM } from './analysis.js?v=10';
+import { analyse, fairPrices, FORM } from './analysis.js?v=11';
 import { marketPrices } from './market.js?v=9';
 import { openDB } from './db.js?v=9';
 import * as E from './engine.js?v=10';
@@ -94,7 +94,7 @@ async function boot() {
   PLAYERS = pj.players; IPL_TEAMS = pj.teams; SETS = pj.sets || [];
   BY_ID = Object.fromEntries(PLAYERS.map((p) => [p.id, p]));
   loadDeep();
-  await loadPoints();
+  await Promise.all([loadPoints(), loadValue()]);
   setInterval(loadPoints, 5 * 60 * 1000);
   // ?demo keeps everything on this device, so you can try things without touching the real league.
   const slow = setTimeout(() => { $app.innerHTML = '<p class="center">Still connecting. Check your internet, then reload the page.</p>'; }, 15000);
@@ -139,6 +139,11 @@ function parallax() {
 // Highlights from every ball Cricsheet has (scripts/build_analysis.py). The page works without them.
 async function loadDeep() {
   try { const r = await fetch('data/analysis.json', { cache: 'no-cache' }); if (r.ok) { DEEP = await r.json(); if (room) schedule(); } } catch { /* shown without highlights */ }
+}
+// Points each player should score, for the fair price. Read once, so prices don't shift under an open page.
+let VALUE = null;
+async function loadValue() {
+  try { const r = await fetch('data/value.json', { cache: 'no-cache', signal: AbortSignal.timeout?.(8000) }); if (r.ok) VALUE = (await r.json()).players || null; } catch { /* IPL games alone */ }
 }
 async function loadPoints() {
   try {
@@ -717,7 +722,7 @@ function bidButtons(cur) {
 // ---------- player analysis ----------
 let infoCache = { h: null, val: {} };
 function info(pid) {
-  if (infoCache.h !== POINTS.history) infoCache = { h: POINTS.history, val: analyse(PLAYERS, POINTS.history) };
+  if (infoCache.h !== POINTS.history) infoCache = { h: POINTS.history, val: analyse(PLAYERS, POINTS.history, VALUE) };
   return infoCache.val[pid];
 }
 let fairCache = { key: '', val: {} };
@@ -1327,7 +1332,8 @@ function viewPlayers() {
     return true;
   });
   const by = ui.psort || 'base', worth = (p) => fair(p.id) ?? -1, form = { up: 3, steady: 2, down: 1, few: 0, new: -1 };
-  const val = { base: (p) => p.base, fair: worth, avg: (p) => info(p.id)?.avg ?? -1, form: (p) => form[info(p.id)?.form] * 1e4 + (info(p.id)?.avg || 0) }[by];
+  const val = { base: (p) => p.base, fair: worth, avg: (p) => { const i = info(p.id); return i?.avg == null ? -1 : i.m < 5 ? i.avg / 1000 : i.avg; },   // under 5 games: below everyone with a real sample
+    form: (p) => form[info(p.id)?.form] * 1e4 + (info(p.id)?.avg || 0) }[by];
   if (by === 'name') list.sort((a, b) => a.name.localeCompare(b.name)); else list.sort((a, b) => val(b) - val(a) || a.name.localeCompare(b.name));
   return `<section class="card"><h2>Players</h2>
     <div class="filters"><input id="pq" placeholder="Search" value="${esc(ui.q || '')}">

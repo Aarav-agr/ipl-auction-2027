@@ -1,5 +1,6 @@
 // Player analysis: what a player is likely to be worth in this league, how he ranks in his role,
-// and whether he is in form. Pure functions of the last two IPL seasons (data/points.json).
+// and whether he is in form. Pure functions of data/points.json (last two IPL seasons) and data/value.json
+// (points he should score in an IPL season, from all his T20s: scripts/build_value.py).
 //
 // Fair price: every team's remaining money is shared out over the players still to come, in
 // proportion to how many more points each should score in a season than the last player who would
@@ -9,7 +10,8 @@ import { MIN_SLOT_RESERVE, ROLES } from './engine.js?v=10';
 
 const GAMES = 14; // league matches per IPL team
 
-// Expected fantasy points in a season: form rating x games he is likely to play.
+// Expected fantasy points in a season from IPL games alone: form rating x games he is likely to play.
+// Only used when data/value.json can't be loaded.
 export function expected(pid, history) {
   const a = history?.['2026']?.[pid], b = history?.['2025']?.[pid];
   const played = Math.min(1, Math.max((a?.m || 0) / GAMES, ((b?.m || 0) / GAMES) * 0.7));
@@ -17,8 +19,9 @@ export function expected(pid, history) {
 }
 
 // { pid: { exp, avg, m, rank, of, form } }
-export function analyse(players, history) {
+export function analyse(players, history, value = null) {
   const out = {};
+  const all = value && players.every((p) => Number.isFinite(value[p.id])) ? value : null;   // never mix the two scales
   for (const p of players) {
     const a = history?.['2026']?.[p.id], b = history?.['2025']?.[p.id], h = a?.m ? a : b?.m ? b : null;
     const avg = h ? h.pts / h.m : null, last = a?.last || [];
@@ -31,7 +34,7 @@ export function analyse(players, history) {
         if (l >= avg * 1.2) form = 'up'; else if (l <= avg * 0.8) form = 'down';
       }
     }
-    out[p.id] = { exp: expected(p.id, history), avg, m: h?.m || 0, form };
+    out[p.id] = { exp: all ? all[p.id] : expected(p.id, history), avg, m: h?.m || 0, form };
   }
   for (const r of ROLES) {
     const l = players.filter((p) => p.role === r).sort((x, y) => out[y.id].exp - out[x.id].exp);

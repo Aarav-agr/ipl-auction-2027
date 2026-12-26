@@ -35,12 +35,14 @@ jobs:
           python3 scripts/verify_analysis.py /tmp/all.zip /tmp/study/refs.json /tmp/hl
           # never lose a tournament because the kept scorecards went missing
           git show HEAD:data/analysis.json | python3 -c "import json,sys; a=set(json.load(sys.stdin).get('cards',[])); b=set(json.load(open('data/analysis.json')).get('cards',[])); sys.exit('missing: %s' % (a-b) if a-b else 0)"
+      - name: Work out the points behind the fair price
+        run: python3 scripts/build_value.py --zip /tmp/all.zip --cards /tmp/hl || git checkout -- data/value.json
       - name: Save them
         run: |
-          if git diff --quiet -- data/analysis.json; then exit 0; fi
+          if git diff --quiet -- data/analysis.json data/value.json; then exit 0; fi
           git config user.name "points-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/analysis.json
+          git add data/analysis.json data/value.json
           git commit -m "Update player highlights"
           git pull --rebase
           git push

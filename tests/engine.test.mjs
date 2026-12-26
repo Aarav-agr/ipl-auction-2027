@@ -446,3 +446,11 @@ test('player analysis: rank, form and fair price', () => {
   assert.ok(Math.abs(f.x + f.y + f.z - 2000) < 60); // together they use up the money left
   assert.deepEqual(fairPrices({ pids: [], info: a, purses: 100, slots: 2 }), {});
 });
+
+test('fair price uses all-T20 values when every player has one, else IPL games alone', () => {
+  const players = [{ id: 'x', role: 'BAT' }, { id: 'y', role: 'BAT' }], h = { 2026: { x: { m: 14, pts: 700 } } };
+  assert.equal(analyse(players, h, { x: 300, y: 500 }).y.exp, 500);
+  assert.equal(analyse(players, h, { x: 300, y: 500 }).y.rank, 1);
+  assert.deepEqual(analyse(players, h, { x: 300 }), analyse(players, h));
+  assert.deepEqual(analyse(players, h, null), analyse(players, h));
+});
