@@ -5,14 +5,17 @@ Reads Cricsheet's full archive, splits every T20 innings into powerplay, middle 
 adds the numbers up by tournament and season, ranks everyone who played in that tournament, and
 keeps only the few lines per player that stand out. Writes data/analysis.json.
 
-    python3 scripts/build_analysis.py --zip all_json.zip [--study folder]
+    python3 scripts/build_analysis.py --zip all_json.zip [--cards folder] [--study folder]
+
+--cards adds T20 tournaments that Cricsheet does not have, from scorecards fetched by fetch_scorecards.py.
+Those have no ball-by-ball, so they count for whole innings only, never for a phase or for dot balls. Only T20s count.
 
 Phases: the powerplay is what the scorecard says it was; death is the last quarter of the innings
 (overs 16 to 20 of 20); middle is the rest. A shortened innings is scaled the same way. Super overs
 are left out. Wides and no-balls count against the bowler; byes and leg byes do not. Run-outs are
 not the bowler's. Players are matched by Cricsheet person id (scripts/person_ids.json), never by surname.
 """
-import argparse, collections, json, os, statistics, zipfile
+import argparse, collections, json, os, re, statistics, sys, unicodedata, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FULL = {"India", "Australia", "England", "New Zealand", "South Africa", "Pakistan", "Sri Lanka",
@@ -131,12 +134,12 @@ def ordinal(n):
 
 
 def comp_label(c, s):
-    return f"{c} {s}"
+    return f"{c} {s}".replace(" together", "")
 
 
 def total(tab, disc):
     out = ZERO[disc]
-    for ph in PH:
+    for ph in PH + ("na",):          # "na": from a scorecard, phase not known
         out = tuple(x + y for x, y in zip(out, tab.get((disc, ph), ZERO[disc])))
     return out
 
@@ -147,9 +150,76 @@ def rates(disc, v):
     return {"econ": 6 * v[1] / v[0] if v[0] else None, "dot": 100 * v[3] / v[0] if v[0] else None}
 
 
+def plain_name(s):
+    return " ".join(re.sub(r"[^a-z ]", " ", unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()).split())
+
+
+def card_table(m):
+    """match_table() for a scorecard: {(source id, disc, 'na'): numbers}, everyone listed, {id: (name, team)}."""
+    m = m[0] if isinstance(m, list) else m
+    t, listed, who = {}, set(), {}
+    for s in m.get("statistics") or []:
+        team = s["team"]
+        for x in team.get("inningBatsmen") or []:
+            q = x.get("player") or {}
+            if not q.get("id"): continue
+            h = "hl" + str(q["id"]); listed.add(h); who[h] = (q["name"], team["name"])
+            how = plain_name(x.get("dismissalStatus") or "")
+            if not x.get("balls") and how in ("", "did not bat", "dnb", "absent", "absent hurt"): continue
+            out = how not in ("", "not out", "retired hurt", "retired not out", "did not bat")
+            add(t, (h, "bat", "na"), (x.get("runs") or 0, x.get("balls") or 0, x.get("fours") or 0, x.get("sixes") or 0, int(out), 0))
+        for x in team.get("inningBowlers") or []:
+            q = x.get("player") or {}
+            if not q.get("id"): continue
+            h = "hl" + str(q["id"]); listed.add(h); who.setdefault(h, (q["name"], None))
+            o, _, b = str(x.get("overs") or 0).partition(".")
+            n = 6 * int(o) + int(b[:1] or 0)
+            if n or x.get("concededRuns"): add(t, (h, "bowl", "na"), (n, x.get("concededRuns") or 0, x.get("wickets") or 0, 0))
+    return t, listed, who
+
+
+def read_cards(folder, full):
+    """[(comp, season, weight, date, teams, table, listed, who)] for every season that is downloaded whole.
+
+    full: seasons Cricsheet already covers ball by ball, which are left alone."""
+    os.environ["HL_DIR"] = folder
+    sys.path.insert(0, os.path.join(ROOT, "scripts"))
+    import fetch_scorecards as fs
+    fs.DIR, fs.MAX = folder, 0               # only what is on disk
+    out = []
+    for (league, season), (c, label, w) in fs.SEASONS:
+        if (c, label) in full: continue
+        try:
+            l = fs.matches(league, season)
+        except fs.Stop:
+            continue
+        if not l or not (all(map(fs.have, l)) or os.environ.get("CARDS_PARTIAL")): continue
+        for m in filter(fs.have, l):
+            out.append((c, label, w, m["startDate"][:10], [m["homeTeam"]["name"], m["awayTeam"]["name"]], *card_table(fs.get(f"/matches/{m['id']}"))))
+    return out
+
+
+def match_people(cards, pool, known, state):
+    """{source id: player id}. known is the checked list; anyone else needs the same full name, only one person of
+    that name in the source, and the same SMAT team as in Cricsheet. Never a surname alone."""
+    got = {"hl" + v: k for k, v in known.items() if v}
+    byname, teams = collections.defaultdict(set), collections.defaultdict(set)
+    for c, *_, who in cards:
+        for h, (n, t) in who.items():
+            byname[plain_name(n)].add(h)
+            if c == "SMAT" and t: teams[h].add(plain_name(t))
+    unsure = []
+    for p in pool:
+        if p["id"] in known or p["id"] in got.values(): continue
+        hs = byname.get(plain_name(p["name"]), set())
+        if len(hs) == 1 and teams[min(hs)] & state.get(p["id"], set()): got[min(hs)] = p["id"]
+        elif hs: unsure.append((p["name"], p["team"], sorted((h, sorted(teams[h])) for h in hs), sorted(state.get(p["id"], []))))
+    return got, unsure
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--zip", required=True); ap.add_argument("--study")
+    ap.add_argument("--zip", required=True); ap.add_argument("--study"); ap.add_argument("--cards")
     ap.add_argument("--out", default=os.path.join(ROOT, "data", "analysis.json"))
     a = ap.parse_args()
     pool = json.load(open(os.path.join(ROOT, "data/players.json"), encoding="utf-8"))["players"]
@@ -162,7 +232,8 @@ def main():
     games = collections.defaultdict(list)    # pool player -> [(date, comps, {(disc, phase): numbers}, entry)]
     apps = collections.defaultdict(collections.Counter)  # pool player -> format counts
     mtot = collections.defaultdict(lambda: collections.defaultdict(int))
-    used, used_n, lista = collections.Counter(), 0, collections.defaultdict(lambda: [0] * 9)
+    used, used_n = collections.Counter(), 0
+    state = collections.defaultdict(set)     # pool player -> his SMAT teams
     upto = ""
     z = zipfile.ZipFile(a.zip)
     for fn in z.namelist():
@@ -183,20 +254,13 @@ def main():
             used[(kind, COMPS.get(ev, (ev,))[0] if i.get("team_type") == "club" else "internationals")] += 1
         date = i["dates"][-1]
         cs = comps_of(i) if kind == "T20" else []
-        if kind == "50-over" and mine:      # only used for players with hardly any T20s
-            for inn in m.get("innings", []):
-                for o in inn.get("overs", []):
-                    for d in o["deliveries"]:
-                        ex = d.get("extras") or {}
-                        x, y = pid_of.get(reg[d["batter"]]), pid_of.get(reg[d["bowler"]])
-                        if x: lista[x][0] += d["runs"]["batter"]; lista[x][1] += "wides" not in ex
-                        if y:
-                            lista[y][2] += "wides" not in ex and "noballs" not in ex
-                            lista[y][3] += d["runs"]["batter"] + ex.get("wides", 0) + ex.get("noballs", 0)
-                            lista[y][4] += sum(w["kind"] in BOWLER for w in d.get("wickets", []))
         if kind != "T20" or not (mine or cs) or not any(x.get("overs") for x in m.get("innings", [])):
             continue
         upto = max(upto, date)
+        if cs and cs[0][0] == "SMAT":
+            for tm, ps in i["players"].items():
+                for p in ps:
+                    if reg.get(p) in pid_of: state[pid_of[reg[p]]].add(plain_name(tm))
         t, entry = match_table(m)
         for c, s, w in cs:
             k = (c, s)
@@ -214,6 +278,31 @@ def main():
         for p in mine:
             me = ids[p][0]
             games[p].append((date, [(c, s) for c, s, _ in cs], {(d, ph): v for (q, d, ph), v in t.items() if q == me}, entry.get(me)))
+
+    # ---- tournaments known only from scorecards ----
+    hid = {}
+    if a.cards:
+        cards = read_cards(a.cards, {k for k, q in meta.items() if q["n"] >= 60})
+        known = json.load(open(os.path.join(ROOT, "scripts/highlightly_ids.json"), encoding="utf-8"))
+        who, unsure = match_people(cards, pool, known, state)
+        hid = {v: k for k, v in who.items()}
+        for k in {(c[0], c[1]) for c in cards}:          # a handful of these matches may be in Cricsheet: use one source
+            for store in (T, meta, mtot): store.pop(k, None)
+            for x in [x for x in inns if x[0] == k]: del inns[x]
+            for pid in games: games[pid] = [x for x in games[pid] if k not in x[1]]
+        for c, s, w, date, teams, t, listed, names_ in cards:
+            k = (c, s); upto = max(upto, date)
+            me_of = {h: ((ids.get(who[h]) or [None])[0] or h) if h in who else h for h in listed}
+            q = meta.setdefault(k, {"w": w, "n": 0, "last": "", "teams": collections.Counter(), "cards": True})
+            q["n"] += 1; q["last"] = max(q["last"], date); q["teams"].update(teams)
+            tab = T.setdefault(k, {})
+            for (h, disc, ph), v in t.items():
+                add(tab.setdefault(me_of[h], {}), (disc, ph), v); inns[(k, me_of[h], disc, "all")] += 1
+            for h in listed:
+                mtot[k][me_of[h]] += 1
+                if h in who: games[who[h]].append((date, [k], {(d, ph): v for (x, d, ph), v in t.items() if x == h}, None))
+        print("from scorecards:", {" ".join(k): q["n"] for k, q in meta.items() if q.get("cards")}, "| players matched:", len(hid))
+        for x in unsure: print("  not sure, left out:", *x)
 
     # ---- which tournaments are ranked: recent, and finished (or nearly) ----
     ranked = {}
@@ -250,7 +339,7 @@ def main():
                     need = round(max(MIN_BAT_ALL, 10 * L)) if ph == "all" else round(max(MIN_BALLS, 5 * L))
                 qual = {p: v for p, v in rows.items() if v[nb] >= need and inns[(k, p, disc, ph)] >= MIN_INNINGS}
                 if len(qual) >= 12:
-                    for met, sign in ([("sr", -1)] if disc == "bat" else [("econ", 1), ("dot", -1)]):
+                    for met, sign in ([("sr", -1)] if disc == "bat" else [("econ", 1)] if q.get("cards") else [("econ", 1), ("dot", -1)]):
                         val = {p: rates(disc, v)[met] for p, v in qual.items()}
                         order = sorted(val.values(), key=lambda x: sign * x)
                         for p, x in val.items():
@@ -316,7 +405,7 @@ def main():
 
     for p in pool:
         pid, role = p["id"], p["role"]
-        me = ids[pid][0] if ids.get(pid) else None
+        me = ids[pid][0] if ids.get(pid) else hid.get(pid)
         g = sorted(games.get(pid, []), key=lambda x: x[0])
         recent = [x for x in g if x[0] >= SINCE]
         tab = {}
@@ -367,7 +456,7 @@ def main():
             for f in l:
                 head, text = (f["head"], f["text"]) if "head" in f else (HEAD[(f["disc"], f["ph"])], line(f))
                 lines.append([sg, head, text])
-                refs.setdefault(pid, []).append({x: (list(y) if isinstance(y, tuple) else y) for x, y in f.items()} | {"text": text})
+                refs.setdefault(pid, []).append({x: (list(y) if isinstance(y, tuple) else y) for x, y in f.items()} | {"text": text, "hid": hid.get(pid)})
         # Nothing stands out, or hardly any data: say what there is, plainly.
         def plain(tot, disc, n):
             if tot[1 if disc == "bat" else 0] < MIN_BALLS: return None
@@ -416,15 +505,12 @@ def main():
             if role in ("BOWL", "AR") or ro[0] >= 180: t["bowl"] = [[round(6 * v[1] / v[0], 1), v[2]] if v[0] >= MIN_BALLS else None for v in w]
             t = {d: v for d, v in t.items() if any(v)}
             if t: o["p"] = t
-        if nT < 10 and lista[pid][2 if role == "BOWL" else 1] >= MIN_BALLS:
-            q = lista[pid]; n5 = apps[pid]["50-over"]
-            s = f"{q[4]} wickets at {6 * q[3] / q[2]:.1f} an over" if role == "BOWL" and q[2] else f"{q[0]} runs at strike rate {100 * q[0] / max(1, q[1]):.0f}"
-            o.setdefault("h", []).append([0, "50-over cricket", f"{s} in {n5} matches"])
         if g and "h" not in o and "l" not in o:
             what = {"BOWL": "overs", "AR": "overs and balls"}.get(role, "balls")
             o["h"] = [[0, "Too little to judge", f"too few {what} in {nT} T20{'' if nT == 1 else 's'} on record"]]
         out[pid] = o
-    res = {"upTo": upto, "since": SINCE, "source": "Cricsheet (cricsheet.org)", "players": out}
+    res = {"upTo": upto, "since": SINCE, "source": "Cricsheet (cricsheet.org)" + (", Highlightly (highlightly.net)" if hid else ""),
+           "cards": sorted(" ".join(k) for k, q in meta.items() if q.get("cards")), "players": out}
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(res, f, separators=(",", ":"), ensure_ascii=False)
     print("matches with a pool player:", used_n, "| up to", upto, "| T20 player-matches:", sum(len(x) for x in games.values()))

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Checks every ranked highlight again from the raw deliveries, with code that shares nothing with build_analysis.py.
 
-    python3 scripts/verify_analysis.py all_json.zip study/refs.json
+    python3 scripts/verify_analysis.py all_json.zip study/refs.json [folder of scorecards]
 """
-import json, sys, zipfile
+import json, os, sys, zipfile
 from collections import defaultdict
 refs = json.load(open(sys.argv[2])); ids = json.load(open("scripts/person_ids.json"))
 NAMES = {"IPL": "Indian Premier League", "SMAT": "Syed Mushtaq Ali Trophy", "ILT20": "International League T20", "BBL": "Big Bash League",
@@ -56,6 +56,30 @@ for name in z.namelist():
                 rows.append([name, w, "bowl", phase, charge, 1 if fair else 0, len(credit), 1 if fair and charge == 0 else 0])
                 for c in cs: rec[c] += rows
     for c in cs: rec[(c, "in")].append((name, came))
+# Tournaments that came from scorecards replace anything read above.
+if len(sys.argv) > 3:
+    os.environ["HL_DIR"] = sys.argv[3]; sys.path.insert(0, "scripts")
+    import fetch_scorecards as fs
+    fs.MAX = 0
+    done = set(json.load(open(sys.argv[4] if len(sys.argv) > 4 else "data/analysis.json")).get("cards", []))
+    same = {f["hid"]: (ids.get(p) or [f["hid"]])[0] for p, l in refs.items() for f in l if f.get("hid")}
+    for key, (c, s, _) in fs.SEASONS:
+        if f"{c} {s}" not in done: continue
+        rec[(c, s)] = []
+        for g in fs.matches(*key):
+            if not fs.have(g): continue
+            card = fs.get(f"/matches/{g['id']}"); card = card if isinstance(card, dict) else card[0]
+            for side in card["statistics"]:
+                for b in side["team"]["inningBatsmen"]:
+                    st = (b["dismissalStatus"] or "did not bat").lower().replace("-", " ").strip()
+                    if b["balls"] or st not in ("did not bat", "dnb", "absent", "absent hurt"):
+                        i = "hl" + str(b["player"]["id"])
+                        gone = st not in ("not out", "did not bat") and not (st.startswith("retired") and st != "retired out" and st != "retired")
+                        rec[(c, s)].append([g["id"], same.get(i, i), "bat", "?", b["runs"] or 0, b["balls"] or 0, int(gone), 0])
+                for w in side["team"]["inningBowlers"]:
+                    i = "hl" + str(w["player"]["id"]); o = float(w["overs"] or 0)
+                    if o or w["concededRuns"]:
+                        rec[(c, s)].append([g["id"], same.get(i, i), "bowl", "?", w["concededRuns"] or 0, int(o) * 6 + round(o % 1 * 10), w["wickets"] or 0, 0])
 bad = n = 0
 cache = {}
 def table(c, disc, ph):
@@ -71,7 +95,7 @@ def table(c, disc, ph):
         cache[(c, disc, ph)] = t
     return cache[(c, disc, ph)]
 for pid, l in refs.items():
-    me = ids[pid][0]
+    me = ids[pid][0] if ids.get(pid) else l[0]["hid"]
     for f in l:
         c = tuple(f["k"]); n += 1
         if "head" in f:

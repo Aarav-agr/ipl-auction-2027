@@ -16,7 +16,7 @@ for d in ("/tmp/hlb","/tmp/hl"):
         if d!="/tmp/hlb": continue
         H=hl(m);sig=lambda I:{(b["r"],b["b"],b["f"],b["s"]) for i in I for b in i["bat"] if b["b"]}
         dt=datetime.date.fromisoformat(m["startDate"][:10])
-        c=max((k for k in K if abs((datetime.date.fromisoformat(k[0])-dt).days)<=1),key=lambda k:len(sig(k[1])&sig(H)))[1]
+        c=max((k for k in K if abs((datetime.date.fromisoformat(k[0])-dt).days)<=1),key=lambda k:len(sig(k[1])&sig(H)),default=(0,[]))[1]
         if len(sig(c)&sig(H))<8 or len(c)!=len(H): print("skip",m["startDate"]);continue
         for p,q in zip(H,c):
             for w,cols in (("bat",("r","b","f","s")),("bowl",("b","r","w"))):
