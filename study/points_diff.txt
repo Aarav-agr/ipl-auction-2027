@@ -1,0 +1,22 @@
+2025 138 144
+   csk-kartik-sharma OLD {'m': 6, 'pts': 292, 'r': 1, 'w': 7, 'ct': 3} NEW None
+   csk-nitish-rana OLD None NEW {'m': 11, 'pts': 475, 'r': 217, 'w': 0, 'ct': 2}
+   dc-ashwin-hebbar OLD {'m': 9, 'pts': 378, 'r': 33, 'w': 7, 'ct': 4} NEW None
+   kkr-rinku-singh OLD None NEW {'m': 13, 'pts': 506, 'r': 206, 'w': 0, 'ct': 9}
+   mi-rohit-sharma OLD None NEW {'m': 15, 'pts': 844, 'r': 418, 'w': 0, 'ct': 1}
+   rcb-rasikh-dar OLD None NEW {'m': 2, 'pts': 52, 'r': 0, 'w': 1, 'ct': 1}
+   rcb-shahrukh-khan OLD None NEW {'m': 15, 'pts': 456, 'r': 179, 'w': 1, 'ct': 5}
+   rr-shubham-dubey OLD None NEW {'m': 9, 'pts': 242, 'r': 106, 'w': 0, 'ct': 1}
+   rr-vaibhav-sooryavanshi OLD None NEW {'m': 7, 'pts': 550, 'r': 252, 'w': 0, 'ct': 0}
+   srh-rachin-ravindra OLD None NEW {'m': 8, 'pts': 365, 'r': 191, 'w': 0, 'ct': 2}
+2026 167 177
+   csk-nitish-rana OLD None NEW {'m': 9, 'pts': 506, 'r': 225, 'w': 0, 'ct': 3}
+   csk-sarfaraz-khan OLD None NEW {'m': 8, 'pts': 389, 'r': 161, 'w': 0, 'ct': 4}
+   kkr-rinku-singh OLD None NEW {'m': 14, 'pts': 665, 'r': 295, 'w': 0, 'ct': 10}
+   kkr-saurabh-dubey OLD None NEW {'m': 4, 'pts': 225, 'r': 4, 'w': 5, 'ct': 0}
+   lsg-mukul-choudhary OLD None NEW {'m': 10, 'pts': 370, 'r': 170, 'w': 0, 'ct': 3}
+   mi-rohit-sharma OLD None NEW {'m': 9, 'pts': 581, 'r': 283, 'w': 0, 'ct': 0}
+   rcb-rasikh-dar OLD None NEW {'m': 12, 'pts': 783, 'r': 3, 'w': 19, 'ct': 3}
+   rcb-shahrukh-khan OLD None NEW {'m': 9, 'pts': 129, 'r': 43, 'w': 0, 'ct': 3}
+   rr-shubham-dubey OLD None NEW {'m': 7, 'pts': 175, 'r': 81, 'w': 0, 'ct': 0}
+   rr-vaibhav-sooryavanshi OLD None NEW {'m': 16, 'pts': 1704, 'r': 776, 'w': 0, 'ct': 2}
