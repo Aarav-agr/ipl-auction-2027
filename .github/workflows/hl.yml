@@ -24,15 +24,14 @@ jobs:
           path: /tmp/hl
           key: hl-${{ github.run_id }}
           restore-keys: hl-
-      - name: Check
-        env:
-          HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
-        run: mkdir -p study && python3 hl/run.py > study/hl.txt 2>&1 || true
-      - uses: actions/cache/save@v4
-        if: always()
+      - run: mv /tmp/hl /tmp/hlb; mkdir -p /tmp/hl
+      - uses: actions/cache/restore@v4
         with:
           path: /tmp/hl
-          key: hl-${{ github.run_id }}
+          key: hlm-x
+          restore-keys: hlm-
+      - name: Check
+        run: mkdir -p study && bash hl/run.sh > study/hl.txt 2>&1 || echo FAILED >> study/hl.txt
       - name: Save summary
         run: |
           git config user.name "points-bot"
