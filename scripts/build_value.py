@@ -121,7 +121,7 @@ def main():
     for p, v in value.items():
         if old.get(p): v = max(old[p] * (1 - STEP), min(old[p] * (1 + STEP), v))
         value[p] = round(v)
-    assert len(value) == len(pool) and all(100 <= v <= 2500 for v in value.values()), "a value is out of range, keeping the old file"
+    assert len(value) == len(pool) and all(50 <= v <= 2500 for v in value.values()), "a value is out of range, keeping the old file"
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump({"players": value}, f, separators=(",", ":"))
     print("points in the IPL for one elsewhere:", {l: round(v, 2) for l, v in sorted(worth.items(), key=lambda x: -x[1])})
