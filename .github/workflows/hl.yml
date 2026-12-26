@@ -1,0 +1,41 @@
+name: Scorecard source check
+on:
+  push:
+    branches: [analysis-work]
+    paths: ["hl/**", ".github/workflows/hl.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: hl
+jobs:
+  hl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+        id: d
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/cs
+          key: cricsheet-${{ steps.d.outputs.day }}
+          restore-keys: cricsheet-
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/hl
+          key: hl-${{ github.run_id }}
+          restore-keys: hl-
+      - name: Check
+        env:
+          HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
+        run: mkdir -p study && python3 hl/run.py > study/hl.txt 2>&1 || true
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: /tmp/hl
+          key: hl-${{ github.run_id }}
+      - name: Save summary
+        run: |
+          git config user.name "points-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f study
+          git commit -m "Scorecard check results" && git push || true
