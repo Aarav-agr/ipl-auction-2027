@@ -8,6 +8,7 @@ A private auction and fantasy league site for a group of friends, in the style o
 - **Auction screen:** IPL team colours, a timer ring, SOLD and UNSOLD banners, sounds and vibration (outbid, last 3 seconds, sold), quick bids or any amount, your max bid and what your squad still needs, players coming up next, a sales log and the biggest buys.
 - **League extras:** chat with quick reactions, each team's colour and emoji badge, a second leaderboard view that counts only each team's top N scorers per match (anyone can change N), rank arrows after each match day, sharing a squad on WhatsApp, and who is online (tap the count at the top).
 - **Player analysis:** a fair price for every player (the money all teams have left, shared over the players still to come by the points each should score), his rank in his role, his form, and how often he scores 40+. Players can be sorted by any of these, and each squad shows where it ranks for strength. `js/analysis.js` has the formula.
+- **Highlights:** each player card shows a few lines on what stands out, good and bad, such as his rank for powerplay economy in one tournament. `scripts/build_analysis.py` works them out from every ball in Cricsheet's archive, by phase, match, tournament and season; `scripts/verify_analysis.py` recounts each one with separate code. The `Update player highlights` job runs both once a week. Players are matched by Cricsheet person id in `scripts/person_ids.json`; add new players there (`null` means Cricsheet has no match of theirs).
 
 Everything runs on free services, with no card needed:
 
@@ -57,7 +58,7 @@ Run the friends' auction after this, so the pool matches the real IPL squads. Th
 
 ## Points
 
-`scripts/update_points.py` downloads `ipl_json.zip` from Cricsheet, scores every IPL 2027 match and writes `data/points.json`. It also scores IPL 2026 so the auction screen can show last season's points. Players are matched by name and IPL team. Any name it can't match is listed under `unmatched` in `data/points.json`; add it to `data/name_overrides.json` as `{"Name|TEAM": "player-id"}` and the next run picks it up.
+`scripts/update_points.py` downloads `ipl_json.zip` from Cricsheet, scores every IPL 2027 match and writes `data/points.json`. It also scores IPL 2026 so the auction screen can show last season's points. Players are matched by Cricsheet person id (`scripts/person_ids.json`), and only a player without an id by name inside his own team. Any name it can't match is listed under `unmatched` in `data/points.json`; add it to `data/name_overrides.json` as `{"Name|TEAM": "player-id"}` and the next run picks it up.
 
 Cricsheet usually publishes a scorecard within a day or two of the match, so points lag by about that much.
 

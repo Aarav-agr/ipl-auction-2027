@@ -1,0 +1,974 @@
+{
+"csk-akeal-hosein": [
+"4d7f517e",
+"AJ Hosein"
+],
+"csk-anshul-kamboj": [
+"fcc21ace",
+"A Kamboj"
+],
+"csk-avesh-khan": [
+"eef2536f",
+"Avesh Khan"
+],
+"csk-ayush-mhatre": [
+"b2b4f545",
+"A Mhatre"
+],
+"csk-daksh-kamra": null,
+"csk-dewald-brevis": [
+"844e79d1",
+"D Brevis"
+],
+"csk-gurjapneet-singh": [
+"cc61ee8f",
+"Gurjapneet Singh"
+],
+"csk-jack-edwards": [
+"f787e0eb",
+"J Edwards"
+],
+"csk-jamie-overton": [
+"59559bc2",
+"J Overton"
+],
+"csk-kartik-sharma": [
+"7b679de5",
+"Kartik Sharma"
+],
+"csk-mukesh-choudhary": [
+"765a4731",
+"Mukesh Choudhary"
+],
+"csk-nathan-smith": [
+"05b1aef8",
+"NG Smith"
+],
+"csk-nitish-rana": [
+"fb2d1dda",
+"N Rana"
+],
+"csk-noor-ahmad": [
+"efc04be7",
+"Noor Ahmad"
+],
+"csk-prashant-veer": [
+"e148e6bd",
+"PR Veer"
+],
+"csk-rahul-chahar": [
+"2ed569a0",
+"RD Chahar"
+],
+"csk-ramakrishna-ghosh": [
+"dee07622",
+"RS Ghosh"
+],
+"csk-ruturaj-gaikwad": [
+"45a43fe2",
+"RD Gaikwad"
+],
+"csk-samant-jakhar": [
+"ec181c76",
+"SD Jakhar"
+],
+"csk-sanju-samson": [
+"a4cc73aa",
+"SV Samson"
+],
+"csk-sarfaraz-khan": [
+"f088b960",
+"SN Khan"
+],
+"csk-shivam-dube": [
+"a4e37e47",
+"S Dube"
+],
+"csk-shreyas-gopal": [
+"7a8bd078",
+"S Gopal"
+],
+"csk-tushar-deshpande": [
+"46a9bea1",
+"TU Deshpande"
+],
+"csk-urvil-patel": [
+"cf59b3f0",
+"Urvil Patel"
+],
+"dc-aryaman-singh-dhaliwal": [
+"29d8f4f5",
+"Aryaman Singh"
+],
+"dc-ashutosh-sharma": [
+"84d9c311",
+"Ashutosh Sharma"
+],
+"dc-ashwin-hebbar": [
+"b11d8647",
+"Ashwin Hebbar"
+],
+"dc-auqib-nabi-dar": [
+"7c3c0337",
+"Auqib Nabi"
+],
+"dc-axar-patel": [
+"2e171977",
+"AR Patel"
+],
+"dc-david-miller": [
+"d67d5f00",
+"DA Miller"
+],
+"dc-jaydev-unadkat": [
+"1e66c162",
+"JD Unadkat"
+],
+"dc-kl-rahul": [
+"b17e2f24",
+"KL Rahul"
+],
+"dc-kyle-jamieson": [
+"68c56d09",
+"KA Jamieson"
+],
+"dc-lungi-ngidi": [
+"f834dcfc",
+"L Ngidi"
+],
+"dc-madhav-tiwari": [
+"fb5f69e4",
+"M Tiwari"
+],
+"dc-mahli-beardman": [
+"b5a12740",
+"M Beardman"
+],
+"dc-mukesh-kumar": [
+"2cffab74",
+"Mukesh Kumar"
+],
+"dc-paul-walter": [
+"57590dbb",
+"PI Walter"
+],
+"dc-prithvi-shaw": [
+"8b3e9c7c",
+"PP Shaw"
+],
+"dc-rishabh-pant": [
+"919a3be2",
+"RR Pant"
+],
+"dc-sahil-parakh": [
+"926c7443",
+"SU Parakh"
+],
+"dc-sameer-rizvi": [
+"f89d3b11",
+"Sameer Rizvi"
+],
+"dc-sonny-baker": [
+"78c12883",
+"S Baker"
+],
+"dc-sukhdeep-singh-bajwa": [
+"889e817b",
+"SS Bajwa"
+],
+"dc-tripurana-vijay": [
+"51ec3919",
+"T Vijay"
+],
+"dc-tristan-stubbs": [
+"85b3fab2",
+"T Stubbs"
+],
+"dc-vipraj-nigam": [
+"5ffc0565",
+"V Nigam"
+],
+"dc-vivek-shelar": [
+"386a79ff",
+"Vivek Shelar"
+],
+"dc-zeeshan-ansari": [
+"36619795",
+"Zeeshan Ansari"
+],
+"gt-anrich-nortje": [
+"acdc62f5",
+"A Nortje"
+],
+"gt-anuj-rawat": [
+"c8f5f961",
+"Anuj Rawat"
+],
+"gt-arshad-khan": [
+"12314277",
+"Arshad Khan"
+],
+"gt-ashok-sharma": [
+"50c09020",
+"Ashok Sharma"
+],
+"gt-glenn-phillips": [
+"9a46c4e5",
+"GD Phillips"
+],
+"gt-harshal-patel": [
+"f986ca1a",
+"HV Patel"
+],
+"gt-jason-holder": [
+"0f721006",
+"JO Holder"
+],
+"gt-jayant-yadav": [
+"81049310",
+"J Yadav"
+],
+"gt-jos-buttler": [
+"99b75528",
+"JC Buttler"
+],
+"gt-kagiso-rabada": [
+"e62dd25d",
+"K Rabada"
+],
+"gt-kumar-kushagra": [
+"57ca01b3",
+"Kumar Kushagra"
+],
+"gt-manav-suthar": [
+"025c4400",
+"MJ Suthar"
+],
+"gt-md-kounain-quraishi": [
+"26d4bd85",
+"Md Kounain Quraishi"
+],
+"gt-mohammed-siraj": [
+"2f49c897",
+"Mohammed Siraj"
+],
+"gt-nishant-sindhu": [
+"3cea23da",
+"N Sindhu"
+],
+"gt-prasidh-krishna": [
+"85e0cf10",
+"M Prasidh Krishna"
+],
+"gt-rahul-tewatia": [
+"39a2dfa8",
+"R Tewatia"
+],
+"gt-rashid-khan": [
+"5f547c8b",
+"Rashid Khan"
+],
+"gt-sai-kishore": [
+"c7a995d3",
+"R Sai Kishore"
+],
+"gt-sai-sudharsan": [
+"d5130a30",
+"B Sai Sudharsan"
+],
+"gt-shubman-gill": [
+"b4b99816",
+"Shubman Gill"
+],
+"gt-suryansh-shedge": [
+"970ddd24",
+"Suryansh Shedge"
+],
+"gt-tom-banton": [
+"25f7b7d6",
+"T Banton"
+],
+"gt-washington-sundar": [
+"f19ccfad",
+"Washington Sundar"
+],
+"gt-yash-rathod": [
+"5e941faa",
+"YV Rathod"
+],
+"kkr-angkrish-raghuvanshi": [
+"d7017798",
+"A Raghuvanshi"
+],
+"kkr-anukul-roy": [
+"e4cdf230",
+"AS Roy"
+],
+"kkr-ben-stokes": [
+"e087956b",
+"BA Stokes"
+],
+"kkr-cameron-green": [
+"eaa76d3c",
+"C Green"
+],
+"kkr-dan-lawrence": [
+"4b685e2d",
+"DW Lawrence"
+],
+"kkr-finn-allen": [
+"bf74b130",
+"FH Allen"
+],
+"kkr-harshit-rana": [
+"77b1aa15",
+"Harshit Rana"
+],
+"kkr-kartik-tyagi": [
+"5d2eea49",
+"Kartik Tyagi"
+],
+"kkr-manish-pandey": [
+"93b4fc78",
+"MK Pandey"
+],
+"kkr-nehal-wadhera": [
+"d1a60072",
+"N Wadhera"
+],
+"kkr-onkar-tarmale": null,
+"kkr-prashant-solanki": [
+"c695b423",
+"PH Solanki"
+],
+"kkr-rahul-tripathi": [
+"77255a9e",
+"RA Tripathi"
+],
+"kkr-ramandeep-singh": [
+"be24ead0",
+"Ramandeep Singh"
+],
+"kkr-rinku-singh": [
+"0a509d6b",
+"RK Singh"
+],
+"kkr-rovman-powell": [
+"650d5e49",
+"R Powell"
+],
+"kkr-sairaj-patil": [
+"79b35258",
+"Sairaj Patil"
+],
+"kkr-sarthak-ranjan": [
+"d7cdefa9",
+"Sarthak Ranjan"
+],
+"kkr-saurabh-dubey": [
+"11061889",
+"SR Dubey"
+],
+"kkr-shamar-joseph": [
+"97290faf",
+"S Joseph"
+],
+"kkr-sunil-narine": [
+"9d430b40",
+"SP Narine"
+],
+"kkr-tim-seifert": [
+"4663bd23",
+"TL Seifert"
+],
+"kkr-vaibhav-arora": [
+"7c3b3b78",
+"VG Arora"
+],
+"kkr-varun-chakaravarthy": [
+"5b7ab5a9",
+"CV Varun"
+],
+"kkr-yudhvir-singh-charak": [
+"4885bbe6",
+"Yudhvir Singh"
+],
+"lsg-abdul-samad": [
+"8e514b4c",
+"Abdul Samad"
+],
+"lsg-aiden-markram": [
+"6a26221c",
+"AK Markram"
+],
+"lsg-akash-singh": [
+"b483905d",
+"Akash Singh"
+],
+"lsg-akshat-raghuwanshi": [
+"d8d67045",
+"Akshat Raghuwanshi"
+],
+"lsg-arjun-tendulkar": [
+"44aac2f0",
+"Arjun Tendulkar"
+],
+"lsg-arshin-kulkarni": [
+"2d140b79",
+"AA Kulkarni"
+],
+"lsg-ayush-badoni": [
+"872b03f7",
+"A Badoni"
+],
+"lsg-deepak-chahar": [
+"23eeb873",
+"DL Chahar"
+],
+"lsg-digvesh-rathi": [
+"13fc5c6d",
+"DS Rathi"
+],
+"lsg-dushmantha-chameera": [
+"327b58d3",
+"PVD Chameera"
+],
+"lsg-emanjot-singh-chahal": [
+"1a4900b4",
+"Emanjot Singh Chahal"
+],
+"lsg-josh-inglis": [
+"989889ff",
+"JP Inglis"
+],
+"lsg-kuldeep-yadav": [
+"8d2c70ad",
+"Kuldeep Yadav"
+],
+"lsg-mayank-yadav": [
+"b1ad996b",
+"MP Yadav"
+],
+"lsg-mohsin-khan": [
+"c33d8116",
+"Mohsin Khan"
+],
+"lsg-mukul-choudhary": [
+"1c84109e",
+"MD Choudhary"
+],
+"lsg-nicholas-pooran": [
+"3241e3fd",
+"N Pooran"
+],
+"lsg-prince-yadav": [
+"80b2fb19",
+"Prince Yadav"
+],
+"lsg-raj-limbani": [
+"04d1cdd2",
+"R Limbani"
+],
+"lsg-rohan-rana": null,
+"lsg-sam-curran": [
+"e94915e6",
+"SM Curran"
+],
+"lsg-shahbaz-ahmed": [
+"f9e6e7ef",
+"Shahbaz Ahmed"
+],
+"lsg-siddharth-joon": null,
+"lsg-spencer-johnson": [
+"83c3e8e3",
+"SH Johnson"
+],
+"lsg-uday-saharan": [
+"09919b95",
+"UP Saharan"
+],
+"mi-arshdeep-singh": [
+"244048f6",
+"Arshdeep Singh"
+],
+"mi-ashwani-kumar": [
+"d45c29b1",
+"Ashwani Kumar"
+],
+"mi-corbin-bosch": [
+"172dff15",
+"C Bosch"
+],
+"mi-divyansh-joshi": [
+"989006c5",
+"D Joshi"
+],
+"mi-jasprit-bumrah": [
+"462411b3",
+"JJ Bumrah"
+],
+"mi-jhathavedh-subramanyan": [
+"eb19d010",
+"J Subramanyan"
+],
+"mi-kartik-yadav": [
+"3f906330",
+"Kartik Yadav"
+],
+"mi-krish-bhagat": [
+"e48a4814",
+"Krish Bhagat"
+],
+"mi-matheesha-pathirana": [
+"64839cb3",
+"M Pathirana"
+],
+"mi-mitchell-santner": [
+"e4a0deae",
+"MJ Santner"
+],
+"mi-naman-dhir": [
+"fffa744b",
+"Naman Dhir"
+],
+"mi-navpreet-singh": null,
+"mi-quinton-de-kock": [
+"372455c4",
+"Q de Kock"
+],
+"mi-raghu-sharma": [
+"5b615e7c",
+"Raghu Sharma"
+],
+"mi-rahul-kumar": null,
+"mi-raj-angad-bawa": [
+"ba6b2f91",
+"RA Bawa"
+],
+"mi-rohit-sharma": [
+"740742ef",
+"RG Sharma"
+],
+"mi-ryan-rickelton": [
+"e66732f8",
+"RD Rickelton"
+],
+"mi-sdnv-prasad": [
+"5b7c8d40",
+"SDNV Prasad"
+],
+"mi-shardul-thakur": [
+"1abb78f8",
+"SN Thakur"
+],
+"mi-sherfane-rutherford": [
+"d014d5ac",
+"SE Rutherford"
+],
+"mi-suryakumar-yadav": [
+"271f83cd",
+"SA Yadav"
+],
+"mi-tilak-varma": [
+"b0482a1d",
+"Tilak Varma"
+],
+"mi-will-jacks": [
+"9caf69a1",
+"WG Jacks"
+],
+"pbks-akash-deep": [
+"0a67aec0",
+"Akash Deep"
+],
+"pbks-aman-khan": [
+"378daa89",
+"Aman Hakim Khan"
+],
+"pbks-azmatullah-omarzai": [
+"8f6dd463",
+"Azmatullah Omarzai"
+],
+"pbks-ben-dwarshuis": [
+"e1b9f3a9",
+"BJ Dwarshuis"
+],
+"pbks-cooper-connolly": [
+"fe366f34",
+"C Connolly"
+],
+"pbks-gurnoor-singh-brar": [
+"99258814",
+"Gurnoor Brar"
+],
+"pbks-hardik-pandya": [
+"dbe50b21",
+"HH Pandya"
+],
+"pbks-harnoor-pannu": null,
+"pbks-harpreet-brar": [
+"c05edf8e",
+"Harpreet Brar"
+],
+"pbks-kartik-chadha": [
+"a0b59259",
+"K Chadha"
+],
+"pbks-marcus-stoinis": [
+"d9273ee7",
+"MP Stoinis"
+],
+"pbks-musheer-khan": [
+"d621b427",
+"Musheer Khan"
+],
+"pbks-nikhil-chaudhary": [
+"1f84183a",
+"Nikhil Chaudhary"
+],
+"pbks-prabhsimran-singh": [
+"9418198b",
+"P Simran Singh"
+],
+"pbks-priyansh-arya": [
+"b5797845",
+"Priyansh Arya"
+],
+"pbks-richard-gleeson": [
+"402f8494",
+"RJ Gleeson"
+],
+"pbks-shashank-singh": [
+"26989d80",
+"Shashank Singh"
+],
+"pbks-shreyas-iyer": [
+"85ec8e33",
+"SS Iyer"
+],
+"pbks-tejasvi-dahiya": [
+"f12fe2a1",
+"T Dahiya"
+],
+"pbks-trent-boult": [
+"a818c1be",
+"TA Boult"
+],
+"pbks-vishnu-vinod": [
+"0494fa6e",
+"Vishnu Vinod"
+],
+"pbks-vyshak-vijaykumar": [
+"54e52590",
+"Vijaykumar Vyshak"
+],
+"pbks-xavier-bartlett": [
+"3b53243a",
+"XC Bartlett"
+],
+"pbks-yash-thakur": [
+"4b31f3a3",
+"Yash Thakur"
+],
+"pbks-yuzvendra-chahal": [
+"57ee1fde",
+"YS Chahal"
+],
+"rcb-abhinandan-singh": [
+"82c10dac",
+"Abhinandan Singh"
+],
+"rcb-badal-rawat": [
+"5b437ef5",
+"Badal Rawat"
+],
+"rcb-bhuvneshwar-kumar": [
+"2e81a32d",
+"B Kumar"
+],
+"rcb-devdutt-padikkal": [
+"2c25d4f5",
+"D Padikkal"
+],
+"rcb-jacob-duffy": [
+"dadbdb68",
+"JA Duffy"
+],
+"rcb-jitesh-sharma": [
+"800d2d97",
+"JM Sharma"
+],
+"rcb-jordan-cox": [
+"ff154ecd",
+"JM Cox"
+],
+"rcb-josh-hazlewood": [
+"03806cf8",
+"JR Hazlewood"
+],
+"rcb-kanishk-chouhan": [
+"4014f320",
+"K Chouhan"
+],
+"rcb-krunal-pandya": [
+"5b8c830e",
+"KH Pandya"
+],
+"rcb-manvanth-kumar": [
+"73aee6dd",
+"L Manvanth Kumar"
+],
+"rcb-nuwan-thushara": [
+"ee1b6c27",
+"N Thushara"
+],
+"rcb-phil-salt": [
+"3d284ca3",
+"PD Salt"
+],
+"rcb-pratyush-kumar": [
+"87657dc6",
+"Pratyush Kumar"
+],
+"rcb-rajat-patidar": [
+"c740ea83",
+"RM Patidar"
+],
+"rcb-rasikh-dar": [
+"b8527c3d",
+"Rasikh Salam"
+],
+"rcb-romario-shepherd": [
+"c5aef772",
+"R Shepherd"
+],
+"rcb-shahrukh-khan": [
+"7dcb9bc9",
+"M Shahrukh Khan"
+],
+"rcb-suyash-sharma": [
+"9440ef41",
+"Suyash Sharma"
+],
+"rcb-tim-david": [
+"f1f99156",
+"TH David"
+],
+"rcb-tom-curran": [
+"e86754b2",
+"TK Curran"
+],
+"rcb-venkatesh-iyer": [
+"a24be938",
+"VR Iyer"
+],
+"rcb-vicky-ostwal": [
+"996e8568",
+"VK Ostwal"
+],
+"rcb-virat-kohli": [
+"ba607b88",
+"V Kohli"
+],
+"rcb-yash-dayal": [
+"7210d461",
+"Yash Dayal"
+],
+"rr-aman-rao-perala": [
+"d25e7bb5",
+"Aman Rao"
+],
+"rr-brijesh-sharma": [
+"133bbd61",
+"Brijesh Sharma"
+],
+"rr-dasun-shanaka": [
+"3ff033bb",
+"MD Shanaka"
+],
+"rr-dhruv-jurel": [
+"bcf325d2",
+"Dhruv Jurel"
+],
+"rr-donovan-ferreira": [
+"f0af99a7",
+"D Ferreira"
+],
+"rr-jj-basson": null,
+"rr-james-coles": [
+"9c643d7b",
+"JM Coles"
+],
+"rr-jofra-archer": [
+"5574750c",
+"JC Archer"
+],
+"rr-kodimela-himateja": [
+"7bdcc4d2",
+"KM Himateja"
+],
+"rr-lhuan-dre-pretorius": [
+"60aa2db3",
+"LG Pretorius"
+],
+"rr-manimaran-siddharth": [
+"cf0ccafa",
+"M Siddharth"
+],
+"rr-mohammed-shami": [
+"8cf9814c",
+"Mohammed Shami"
+],
+"rr-nahid-rana": [
+"5318ee68",
+"Nahid Rana"
+],
+"rr-nandre-burger": [
+"465aa633",
+"N Burger"
+],
+"rr-pukhraj-mann": [
+"4a9a8c3d",
+"Pukhraj Mann"
+],
+"rr-ravi-bishnoi": [
+"df064e1a",
+"Ravi Bishnoi"
+],
+"rr-ravindra-jadeja": [
+"fe93fd9d",
+"RA Jadeja"
+],
+"rr-riyan-parag": [
+"04a418e8",
+"R Parag"
+],
+"rr-sandeep-sharma": [
+"ce820073",
+"Sandeep Sharma"
+],
+"rr-shubham-dubey": [
+"6b2ff18f",
+"SB Dubey"
+],
+"rr-sushant-mishra": [
+"92500ad5",
+"SS Mishra"
+],
+"rr-vaibhav-sooryavanshi": [
+"470f446b",
+"V Suryavanshi"
+],
+"rr-vikalp-tiwari": [
+"16e94e65",
+"Vikalp Tiwari"
+],
+"rr-yash-raj-punja": [
+"02dfebbe",
+"Yash Raj Punja"
+],
+"rr-yashasvi-jaiswal": [
+"6c19c6e5",
+"YBK Jaiswal"
+],
+"srh-abhilash-shetty": [
+"6b3fb8f8",
+"Abhilash Shetty"
+],
+"srh-abhishek-sharma": [
+"f29185a1",
+"Abhishek Sharma"
+],
+"srh-abishek-porel": [
+"ad3b6e95",
+"Abishek Porel"
+],
+"srh-aniket-verma": [
+"a3b0600d",
+"Aniket Verma"
+],
+"srh-bailapudi-yeswanth": [
+"13343b2e",
+"B Yeswanth"
+],
+"srh-brydon-carse": [
+"cad40f5e",
+"BA Carse"
+],
+"srh-eshan-malinga": [
+"5750bcb4",
+"E Malinga"
+],
+"srh-harsh-dubey": [
+"25228673",
+"Harsh Dubey"
+],
+"srh-heinrich-klaasen": [
+"235c2bb6",
+"H Klaasen"
+],
+"srh-ishan-kishan": [
+"752f7486",
+"Ishan Kishan"
+],
+"srh-khaleel-ahmed": [
+"a2f46292",
+"KK Ahmed"
+],
+"srh-krains-fuletra": [
+"49c05e35",
+"KB Fuletra"
+],
+"srh-nathan-ellis": [
+"9eb1455b",
+"NT Ellis"
+],
+"srh-nitish-kumar-reddy": [
+"aad0c365",
+"Nithish Kumar Reddy"
+],
+"srh-pat-cummins": [
+"ded9240e",
+"PJ Cummins"
+],
+"srh-praful-hinge": [
+"ece7b6b3",
+"PP Hinge"
+],
+"srh-rachin-ravindra": [
+"ba5e1069",
+"R Ravindra"
+],
+"srh-ravi-singh": [
+"548516a6",
+"Ravi Singh"
+],
+"srh-sakib-hussain": [
+"280fff14",
+"Sakib Hussain"
+],
+"srh-salil-arora": [
+"d7423da1",
+"S Arora"
+],
+"srh-shai-hope": [
+"1fc6ef83",
+"SD Hope"
+],
+"srh-shimron-hetmyer": [
+"48a1d7b7",
+"SO Hetmyer"
+],
+"srh-shivang-kumar": [
+"7b44eb3e",
+"Shivang Kumar"
+],
+"srh-smaran-ravichandran": [
+"c1e53c3f",
+"R Smaran"
+],
+"srh-t-natarajan": [
+"ce794613",
+"T Natarajan"
+]
+}

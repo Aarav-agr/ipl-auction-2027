@@ -20,7 +20,7 @@ const EMOJIS = ['🦁', '🐯', '🦅', '🐺', '🦈', '🐉', '🔥', '⚡', '
 const STEPS = [[0, 'IPL style (₹5 L to ₹25 L)'], [5, '₹5 L every time'], [10, '₹10 L every time'], [25, '₹25 L every time'], [50, '₹50 L every time']];
 const ORDERS = [['sets', 'IPL-style sets (Marquee first)'], ['random', 'Random'], ['marquee', 'Big names first'], ['role', 'By role (WK, BAT, AR, BOWL)'], ['team', 'By IPL team']];
 
-let db, PLAYERS = [], BY_ID = {}, IPL_TEAMS = {}, SETS = [], POINTS = { matches: [], history: {} }, FIXTURES = {};
+let db, PLAYERS = [], BY_ID = {}, IPL_TEAMS = {}, SETS = [], POINTS = { matches: [], history: {} }, FIXTURES = {}, DEEP = null;
 let prevChat = null;
 let room = null, code = null, unsub = null, tab = 'auction', ui = {};
 let parts = {}, loaded = new Set(), roomSubs = [], predSubs = {}, secretSub = null, secretFor = null;
@@ -93,6 +93,7 @@ async function boot() {
   const pj = await (await fetch('data/players.json')).json();
   PLAYERS = pj.players; IPL_TEAMS = pj.teams; SETS = pj.sets || [];
   BY_ID = Object.fromEntries(PLAYERS.map((p) => [p.id, p]));
+  loadDeep();
   await loadPoints();
   setInterval(loadPoints, 5 * 60 * 1000);
   // ?demo keeps everything on this device, so you can try things without touching the real league.
@@ -135,6 +136,10 @@ function parallax() {
   set();
 }
 
+// Highlights from every ball Cricsheet has (scripts/build_analysis.py). The page works without them.
+async function loadDeep() {
+  try { const r = await fetch('data/analysis.json', { cache: 'no-cache' }); if (r.ok) { DEEP = await r.json(); if (room) schedule(); } } catch { /* shown without highlights */ }
+}
 async function loadPoints() {
   try {
     const r = await fetch('data/points.json', { cache: 'no-cache' });
@@ -627,7 +632,7 @@ function viewAuction() {
       <div class="lotline small"><span>${myStars()[cur.pid] ? '⭐ ' : ''}${st.round > 1 ? 'Re-auction' : s.order === 'sets' && setName(cur.pid) ? esc(setName(cur.pid)) : 'Lot'} · ${st.idx + 1}/${st.queue.length}</span><span class="muted">${timeLeft(st)}</span></div>
       <div class="phead"><div class="avatar">${initials(p.name)}</div><div><h2 class="pname">${esc(p.name)}</h2>
         <div class="tags"><span class="ipl">${esc(p.team)}</span><span>${ROLE_NAME[p.role] || p.role}</span>${p.overseas ? '<span class="os">Overseas</span>' : ''}</div></div></div>
-      ${statsPanel(cur.pid)}
+      ${statsPanel(cur.pid, true)}
       <div class="bidline"><div><div class="muted small">${cur.bidder ? 'Highest bid' : 'Opening bid'}</div>
         <div class="big ${lead ? 'lead' : ''} ${bidPop(cur)}" data-rk="${cur.pid}${cur.bid}">${fmt(cur.bidder ? cur.bid : cur.base)}</div><div>${cur.bidder ? `${dot(cur.bidder)}${teamName(cur.bidder)}${lead ? ' <b class="you">You lead</b>' : ''}` : '<span class="muted">No bids yet</span>'}</div></div>
         ${s.mode === 'app' ? `<div class="ringwrap"><svg viewBox="0 0 100 100" class="ring"><circle cx="50" cy="50" r="44" class="trk"/><circle cx="50" cy="50" r="44" class="fg" id="ringfg"/></svg><div class="clock" id="clock">${cur.paused ? 'II' : ''}</div></div>` : '<div class="clock" id="clock"></div>'}</div>
@@ -742,11 +747,30 @@ function strength() {
   return Object.fromEntries(rows.map(([t, x], i) => [t, { pts: Math.round(x), rank: i + 1 }]));
 }
 
+// A few lines on what stands out, good and bad. Everything else stays behind "More numbers".
+const shortDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+function highlights(d, live) {
+  if (!d.n && !d.h) return ['<p class="muted small nogames">No matches on record yet.</p>', ''];
+  const li = ([s, head, text]) => `<li class="${s > 0 ? 'plus' : s < 0 ? 'minus' : ''}"><b>${esc(head)}:</b> ${esc(text)}</li>`;
+  const rows = (d.h || []).slice();
+  if (d.l && d.n > 5) rows.push([0, `Last ${d.l[0]} T20s${(new Date(DEEP.upTo) - new Date(d.l[1])) / 864e5 > 100 ? ` (to ${new Date(d.l[1]).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })})` : ''}`, d.l[2]]);
+  if (d.n < 10) rows.push([0, 'Small sample', d.n ? `only ${d.n} T20${d.n > 1 ? 's' : ''} on record` : 'no T20s on record']);
+  // On the live card four lines at most, so the bid buttons stay in reach; the rest opens with "More numbers".
+  const extra = live && rows.length > 4 ? rows.filter(([s]) => s > 0).slice(rows.filter(([s]) => s < 0).length > 1 ? 1 : 2).concat(rows.filter(([s]) => !s).slice(1)) : [];
+  const ul = (l) => (l.length ? `<ul class="hl">${l.map(li).join('')}</ul>` : '');
+  return [ul(rows.filter((r) => !extra.includes(r))), ul(extra)];
+}
+function phaseTable(p) {
+  if (!p) return '';
+  const row = (name, l, units) => l ? `<tr><th>${name}</th>${l.map((v) => `<td>${v ? `<b>${name === 'Bowling' ? v[0].toFixed(1) : v[0]}</b><span>${v[1]} ${units}</span>` : '<b>-</b>'}</td>`).join('')}</tr>` : '';
+  return `<div class="sy">All T20s since Jan 2025</div><table class="phases"><tr><th></th><td>Powerplay</td><td>Middle</td><td>Death</td></tr>${row('Batting', p.bat, 'runs')}${row('Bowling', p.bowl, 'wkts')}</table>
+    <p class="muted tiny">${[p.bat ? 'Batting is strike rate' : '', p.bowl ? 'bowling is runs an over' : ''].filter(Boolean).join(', ').replace(/^b/, 'B')}.</p>`;
+}
+
 // Recent IPL form from the last two seasons (Cricsheet scorecards, Dream11 points).
-function statsPanel(pid) {
-  const H = POINTS.history || {};
+function statsPanel(pid, live) {
+  const H = POINTS.history || {}, d = DEEP?.players?.[pid];
   const seasons = ['2026', '2025'].filter((y) => H[y]?.[pid]);
-  if (!seasons.length) return `<div class="stats">${verdict(pid)}<p class="muted small nogames">No IPL games in 2025 or 2026.</p></div>`;
   const line = (y) => {
     const h = H[y][pid], avg = Math.round(h.pts / h.m);
     const sr = h.b ? Math.round(((h.r || 0) / h.b) * 100) : null, ave = h.r && h.out ? (h.r / h.out).toFixed(1) : null;
@@ -755,11 +779,17 @@ function statsPanel(pid) {
     if (h.r || h.inn) cells.push(['Runs', h.r || 0], ['SR', sr ?? '-']);
     if (h.bb) cells.push(['Wkts', h.w || 0], ['Econ', eco]);
     return `<div class="season"><div class="sy">IPL ${y}</div><div class="cells">${cells.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
-      <div class="more muted tiny">${[h.r ? `HS ${h.hs || 0}${h.f50 ? `, ${h.f50}× 50+` : ''}${ave ? `, ave ${ave}` : ''}` : '', h.best ? `best ${h.best[0]}/${h.best[1]}` : '', h.ct ? `${h.ct} catches` : ''].filter(Boolean).join(' · ')}</div>
+      <div class="more muted tiny">${[h.r ? `HS ${h.hs || 0}${h.f50 ? `, ${h.f50}× 50+` : ''}${ave ? `, ave ${ave}` : ''}` : '', h.best ? `best ${h.best[0]}/${h.best[1]}` : '', h.ct ? `${h.ct} ${BY_ID[pid]?.role === 'WK' ? 'catches and stumpings' : h.ct > 1 ? 'catches' : 'catch'}` : ''].filter(Boolean).join(' · ')}</div>
       ${h.pcts ? `<div class="more muted tiny">40+ points in ${h.pcts[0]} of ${h.m} games${h.pcts[1] ? `, under 15 in ${h.pcts[1]}` : ''}</div>` : ''}
       ${h.last?.length ? `<div class="last"><span class="muted tiny">Last ${h.last.length}</span>${h.last.slice().reverse().map((x) => `<i style="height:${Math.max(4, Math.min(100, x))}%" title="${x}"><em>${x}</em></i>`).join('')}</div>` : ''}</div>`;
   };
-  return `<div class="stats">${verdict(pid)}${line(seasons[0])}${seasons[1] ? `<details class="prev"><summary class="tiny">IPL ${seasons[1]}</summary>${line(seasons[1])}</details>` : ''}</div>`;
+  if (!d) {   // highlights not loaded (yet)
+    if (!seasons.length) return `<div class="stats">${verdict(pid)}<p class="muted small nogames">No IPL games in 2025 or 2026.</p></div>`;
+    return `<div class="stats">${verdict(pid)}${line(seasons[0])}${seasons[1] ? `<details class="prev"><summary class="tiny">IPL ${seasons[1]}</summary>${line(seasons[1])}</details>` : ''}</div>`;
+  }
+  const [top, rest] = highlights(d, live);
+  const more = rest + phaseTable(d.p) + seasons.map(line).join('') + (d.n ? `<p class="muted tiny src">From ${d.n} T20s, up to ${shortDay(DEEP.upTo)}. Ranks leave out players with few balls. Data: Cricsheet.</p>` : '');
+  return `<div class="stats">${verdict(pid)}${top}${more ? `<details class="prev deep" data-k="pa${pid}" ${isOpen(`pa${pid}`)}><summary class="tiny">More numbers</summary>${more}</details>` : ''}</div>`;
 }
 
 function squadNeeds(t) {

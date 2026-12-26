@@ -1,0 +1,427 @@
+#!/usr/bin/env python3
+"""Player highlights for the auction, worked out from every ball Cricsheet has for them.
+
+Reads Cricsheet's full archive, splits every T20 innings into powerplay, middle and death overs,
+adds the numbers up by tournament and season, ranks everyone who played in that tournament, and
+keeps only the few lines per player that stand out. Writes data/analysis.json.
+
+    python3 scripts/build_analysis.py --zip all_json.zip [--study folder]
+
+Phases: the powerplay is what the scorecard says it was; death is the last quarter of the innings
+(overs 16 to 20 of 20); middle is the rest. A shortened innings is scaled the same way. Super overs
+are left out. Wides and no-balls count against the bowler; byes and leg byes do not. Run-outs are
+not the bowler's. Players are matched by Cricsheet person id (scripts/person_ids.json), never by surname.
+"""
+import argparse, collections, json, os, statistics, zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FULL = {"India", "Australia", "England", "New Zealand", "South Africa", "Pakistan", "Sri Lanka",
+        "Bangladesh", "West Indies", "Afghanistan", "Zimbabwe", "Ireland"}
+# Cricsheet event name -> (short name, how much it tells you about IPL cricket)
+COMPS = {
+    "Indian Premier League": ("IPL", 1.0), "Syed Mushtaq Ali Trophy": ("SMAT", .85),
+    "SA20": ("SA20", .8), "Big Bash League": ("BBL", .8), "International League T20": ("ILT20", .75),
+    "Pakistan Super League": ("PSL", .8), "Caribbean Premier League": ("CPL", .75),
+    "The Hundred Men's Competition": ("The Hundred", .75), "Major League Cricket": ("MLC", .75),
+    "Vitality Blast": ("T20 Blast", .65), "Vitality Blast Men": ("T20 Blast", .65),
+    "NatWest T20 Blast": ("T20 Blast", .65), "Bangladesh Premier League": ("BPL", .6),
+    "Lanka Premier League": ("LPL", .6), "Super Smash": ("Super Smash", .55),
+    "CSA T20 Challenge": ("CSA T20 Challenge", .55), "European T20 Premier League": ("European T20 Premier League", .5),
+    "Nepal Premier League": ("Nepal Premier League", .45),
+}
+WC = {"ICC Men's T20 World Cup": ("T20 World Cup", .95), "Men's T20 Asia Cup": ("T20 Asia Cup", .6)}
+SINCE = "2025-01-01"          # "recent" for the phase table and T20Is
+OLDEST = "2024-06-01"         # tournaments that ended before this are not ranked
+BOWLER = {"bowled", "caught", "caught and bowled", "lbw", "stumped", "hit wicket"}
+NOT_OUT = {"retired hurt", "retired not out"}
+PH = ("pp", "mid", "death")
+HEAD = {("bat", "pp"): "Powerplay batting", ("bat", "mid"): "Middle-overs batting", ("bat", "death"): "Death-overs batting",
+        ("bowl", "pp"): "Powerplay bowling", ("bowl", "mid"): "Middle-overs bowling", ("bowl", "death"): "Death bowling",
+        ("bat", "all"): "Batting", ("bowl", "all"): "Bowling"}
+# bat: runs, balls, fours, sixes, outs, dots   bowl: balls, conceded, wickets, dots
+ZERO = {"bat": (0,) * 6, "bowl": (0,) * 4}
+
+
+def innings_shape(inn, default):
+    """(powerplay full overs, extra deliveries of the next over, first death over) for one T20 innings."""
+    a, b, bpo = default, 0, None
+    pps = [p for p in inn.get("powerplays", []) if p.get("type") == "mandatory" and float(p["from"]) < 1]
+    if pps:
+        o, _, d = str(pps[0]["to"]).partition(".")
+        a, b = int(o), int(d or 0)
+        if b >= inn["_bpo"]:
+            a, b = a + 1, 0
+    size = round(20 * (a + b / inn["_bpo"]) / default)
+    t = (inn.get("target") or {}).get("overs")
+    if t:
+        size = int(float(t))
+    size = max(1, min(20, size))
+    return a, b, size - max(1, round(size / 4))
+
+
+def balls(m):
+    """Every ball of a T20 (super overs left out): innings no, batting team, phase, delivery."""
+    i = m["info"]
+    bpo = i.get("balls_per_over", 6)
+    ev = (i.get("event") or {}).get("name", "")
+    default = 5 if bpo == 5 else 4 if ev == "Big Bash League" and i["dates"][0] >= "2020-07" else 6
+    for n, inn in enumerate(m.get("innings", [])):
+        if inn.get("super_over"):
+            continue
+        inn["_bpo"] = bpo
+        a, b, death = innings_shape(inn, default)
+        for o in inn.get("overs", []):
+            k = o["over"]
+            for pos, d in enumerate(o["deliveries"], 1):
+                yield n, inn["team"], ("pp" if k < a or (k == a and pos <= b) else "death" if k >= death else "mid"), d
+
+
+def add(t, key, vals):
+    old = t.get(key)
+    t[key] = tuple(x + y for x, y in zip(old, vals)) if old else tuple(vals)
+
+
+def match_table(m):
+    """{(person id, 'bat'|'bowl', phase): numbers} for one match, plus where each batter came in."""
+    ids = m["info"]["registry"]["people"]
+    t, entry = {}, {}
+    for n, _, ph, d in balls(m):
+        ex, rb = d.get("extras") or {}, d["runs"]["batter"]
+        faced = "wides" not in ex
+        bat, bowl = ids[d["batter"]], ids[d["bowler"]]
+        entry.setdefault(bat, ph); entry.setdefault(ids[d["non_striker"]], ph)
+        nb = d["runs"].get("non_boundary")
+        add(t, (bat, "bat", ph), (rb, int(faced), int(rb == 4 and not nb), int(rb == 6 and not nb), 0, int(faced and rb == 0)))
+        cost = rb + ex.get("wides", 0) + ex.get("noballs", 0)
+        legal = faced and "noballs" not in ex
+        w = 0
+        for x in d.get("wickets", []):
+            if x["kind"] in BOWLER:
+                w += 1
+            if x["kind"] not in NOT_OUT:
+                add(t, (ids[x["player_out"]], "bat", ph), (0, 0, 0, 0, 1, 0))
+        add(t, (bowl, "bowl", ph), (int(legal), cost, w, int(legal and cost == 0)))
+    return t, entry
+
+
+def comps_of(i):
+    """The ranking tables a match belongs to: [(name, season label, weight)]."""
+    ev = (i.get("event") or {}).get("name", "")
+    if i.get("team_type") == "club":
+        c = COMPS.get(ev)
+        return [(c[0], str(i.get("season")), c[1])] if c else []
+    out = []
+    if ev in WC:
+        out.append((WC[ev][0], i["dates"][0][:4], WC[ev][1]))
+    if i["dates"][0] >= SINCE and all(t in FULL for t in i["teams"]):
+        out.append(("T20Is", "since Jan 2025", .9))
+    return out
+
+
+def ordinal(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def comp_label(c, s):
+    return f"{c} {s}"
+
+
+def total(tab, disc):
+    out = ZERO[disc]
+    for ph in PH:
+        out = tuple(x + y for x, y in zip(out, tab.get((disc, ph), ZERO[disc])))
+    return out
+
+
+def rates(disc, v):
+    if disc == "bat":
+        return {"sr": 100 * v[0] / v[1] if v[1] else None}
+    return {"econ": 6 * v[1] / v[0] if v[0] else None, "dot": 100 * v[3] / v[0] if v[0] else None}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--zip", required=True); ap.add_argument("--study")
+    ap.add_argument("--out", default=os.path.join(ROOT, "data", "analysis.json"))
+    a = ap.parse_args()
+    pool = json.load(open(os.path.join(ROOT, "data/players.json"), encoding="utf-8"))["players"]
+    ids = json.load(open(os.path.join(ROOT, "scripts/person_ids.json"), encoding="utf-8"))
+    pid_of = {v[0]: k for k, v in ids.items() if v}
+
+    T = {}                                   # (comp, season) -> {person: {(disc, phase): numbers}}
+    meta = {}                                # (comp, season) -> weight, matches, last date, team games
+    games = collections.defaultdict(list)    # pool player -> [(date, comps, {(disc, phase): numbers}, entry)]
+    apps = collections.defaultdict(collections.Counter)  # pool player -> format counts
+    mtot = collections.defaultdict(lambda: collections.defaultdict(int))
+    used, used_n, lista = collections.Counter(), 0, collections.defaultdict(lambda: [0] * 9)
+    upto = ""
+    z = zipfile.ZipFile(a.zip)
+    for fn in z.namelist():
+        if not fn.endswith(".json"):
+            continue
+        m = json.loads(z.read(fn)); i = m["info"]
+        if i.get("gender") != "male":
+            continue
+        reg = i["registry"]["people"]
+        mine = {pid_of[reg[p]] for ps in i["players"].values() for p in ps if reg.get(p) in pid_of}
+        mt = i["match_type"]
+        kind = "T20" if mt in ("T20", "IT20") else "50-over" if mt in ("ODI", "ODM") else "first-class"
+        ev = (i.get("event") or {}).get("name", "?")
+        for p in mine:
+            apps[p][kind] += 1
+        if mine:
+            used_n += 1
+            used[(kind, COMPS.get(ev, (ev,))[0] if i.get("team_type") == "club" else "internationals")] += 1
+        date = i["dates"][-1]
+        cs = comps_of(i) if kind == "T20" else []
+        if kind == "50-over" and mine:      # only used for players with hardly any T20s
+            for inn in m.get("innings", []):
+                for o in inn.get("overs", []):
+                    for d in o["deliveries"]:
+                        ex = d.get("extras") or {}
+                        x, y = pid_of.get(reg[d["batter"]]), pid_of.get(reg[d["bowler"]])
+                        if x: lista[x][0] += d["runs"]["batter"]; lista[x][1] += "wides" not in ex
+                        if y:
+                            lista[y][2] += "wides" not in ex and "noballs" not in ex
+                            lista[y][3] += d["runs"]["batter"] + ex.get("wides", 0) + ex.get("noballs", 0)
+                            lista[y][4] += sum(w["kind"] in BOWLER for w in d.get("wickets", []))
+        if kind != "T20" or not (mine or cs) or not any(x.get("overs") for x in m.get("innings", [])):
+            continue
+        upto = max(upto, date)
+        t, entry = match_table(m)
+        for c, s, w in cs:
+            k = (c, s)
+            q = meta.setdefault(k, {"w": w, "n": 0, "last": "", "teams": collections.Counter()})
+            q["n"] += 1; q["last"] = max(q["last"], date); q["teams"].update(i["teams"])
+            tab = T.setdefault(k, {})
+            for (p, disc, ph), v in t.items():
+                add(tab.setdefault(p, {}), (disc, ph), v)
+            for ps in i["players"].values():
+                for p in ps:
+                    mtot[k][reg[p]] += 1
+        for p in mine:
+            me = ids[p][0]
+            games[p].append((date, [(c, s) for c, s, _ in cs], {(d, ph): v for (q, d, ph), v in t.items() if q == me}, entry.get(me)))
+
+    # ---- which tournaments are ranked: recent, and finished (or nearly) ----
+    ranked = {}
+    seasons = collections.defaultdict(list)
+    for (c, s), q in meta.items():
+        seasons[c].append((q["last"], s, q["n"]))
+    for c, l in seasons.items():
+        l.sort()
+        for j, (last, s, n) in enumerate(l):
+            if last < OLDEST or (j and n < .6 * l[j - 1][2] and j == len(l) - 1 and c != "SMAT"):
+                continue
+            if c == "SMAT" and n < 60:       # Cricsheet has only a few matches of some seasons
+                continue
+            ranked[(c, s)] = meta[(c, s)]
+
+    # ---- rank everyone in every tournament ----
+    R = collections.defaultdict(list)        # person -> candidate facts
+    pct = collections.defaultdict(list)      # (person, disc, phase) -> [(percentile, weight)]
+    refs = {}
+    for k, q in ranked.items():
+        L = statistics.median(q["teams"].values()) if k[0] != "T20Is" else 24
+        rec = 1.0 if q["last"] >= "2026-01-01" else .75 if q["last"] >= "2025-01-01" else .35
+        for disc in ("bat", "bowl"):
+            for ph in PH + ("all",):
+                rows = {p: (total(t, disc) if ph == "all" else t.get((disc, ph))) for p, t in T[k].items()}
+                rows = {p: v for p, v in rows.items() if v}
+                nb = 1 if disc == "bat" else 0
+                if disc == "bowl":
+                    need = 6 * max(12, round(1.4 * L)) if ph == "all" else 6 * max(6, round(.7 * L))
+                else:
+                    need = round(max(80, 10 * L)) if ph == "all" else round(max(40, 5 * L))
+                qual = {p: v for p, v in rows.items() if v[nb] >= need}
+                if len(qual) >= 12:
+                    for met, sign in ([("sr", -1)] if disc == "bat" else [("econ", 1), ("dot", -1)]):
+                        val = {p: rates(disc, v)[met] for p, v in qual.items()}
+                        order = sorted(val.values(), key=lambda x: sign * x)
+                        for p, x in val.items():
+                            rank = order.index(x) + 1
+                            R[p].append(dict(k=k, disc=disc, ph=ph, met=met, val=x, rank=rank, n=len(val), need=need, w=q["w"] * rec, v=qual[p], m=mtot[k][p]))
+                            if met in ("sr", "econ"):
+                                pct[(p, disc, ph)].append((1 - (rank - .5) / len(val), qual[p][nb] * q["w"] * rec))
+                met, col = ("runs", 0) if disc == "bat" else ("wkts", 2)
+                order = sorted((v[col] for v in rows.values()), reverse=True)
+                for p, v in rows.items():
+                    rank = order.index(v[col]) + 1
+                    sr_place = next((x["rank"] / x["n"] for x in R[p] if x["k"] == k and x["disc"] == disc and x["ph"] == ph and x["met"] == "sr"), 0)
+                    if sr_place > .6:            # plenty of runs, but too slowly to call it a strength
+                        continue
+                    if rank <= (10 if k[0] in ("IPL", "SMAT") else 6) and v[col] >= (100 if disc == "bat" else 6):
+                        R[p].append(dict(k=k, disc=disc, ph=ph, met=met, val=v[col], rank=rank, tie=order.count(v[col]) > 1, n=len(rows), need=0, w=q["w"] * rec, v=v, m=mtot[k][p]))
+
+    def steady(p, disc, ph):
+        l = pct.get((p, disc, ph), [])
+        return sum(x * w for x, w in l) / sum(w for _, w in l) if l else None
+
+    # ---- habits: how often it happens, match by match ----
+    habits = collections.defaultdict(list)
+    hab_rows = collections.defaultdict(dict)
+    out, cand_dump = {}, {}
+    for p in pool:
+        pid, role = p["id"], p["role"]
+        g = sorted(games.get(pid, []), key=lambda x: x[0])
+        for k in ranked:
+            if ranked[k]["last"] < "2025-06-01":
+                continue
+            mg = [x for x in g if k in x[1]]
+            bat = [(total(x[2], "bat"), x[3]) for x in mg]
+            bat = [(v, e) for v, e in bat if v[1] or v[4]]
+            if len(bat) >= 8 and sum(e == "pp" for _, e in bat) >= .7 * len(bat):
+                hab_rows[(k, "early")][pid] = (sum(v[4] > 0 and v[1] <= 10 for v, _ in bat), len(bat))
+            bowl = [total(x[2], "bowl") for x in mg]
+            bowl = [v for v in bowl if v[0] >= 6]
+            if len(bowl) >= 8 and sum(v[0] for v in bowl) >= 15 * len(bowl):
+                hab_rows[(k, "wkt")][pid] = (sum(v[2] > 0 for v in bowl), len(bowl))
+    for (k, what), rows in hab_rows.items():
+        if len(rows) < 12:
+            continue
+        order = sorted((x / n for x, n in rows.values()), reverse=True)
+        for pid, (x, n) in rows.items():
+            pos = (order.index(x / n) + .5) / len(order)      # 0 = most often
+            habits[pid].append(dict(k=k, what=what, x=x, n=n, pos=pos, w=ranked[k]["w"] * (1 if ranked[k]["last"] >= "2026" else .75)))
+
+    def line(f):
+        c = comp_label(*f["k"])
+        r = ordinal(f["rank"])
+        if f["met"] == "sr": return f"{r} of {f['n']} for strike rate in {c}, {f['val']:.0f}"
+        if f["met"] == "econ": return f"{r} of {f['n']} for economy in {c}, {f['val']:.1f} an over"
+        if f["met"] == "dot": return f"{r} of {f['n']} for dot balls in {c}, {f['val']:.0f}%"
+        most = "most" if f["rank"] == 1 else f"{r} most"
+        if f.get("tie"): most = f"joint {most}"
+        if f["met"] == "runs":
+            return f"{most} runs in {c}, {f['val']} at strike rate {100 * f['v'][0] / max(1, f['v'][1]):.0f}"
+        return f"{most} wickets in {c}, {f['val']} in {f['m']} matches"
+
+    for p in pool:
+        pid, role = p["id"], p["role"]
+        me = ids[pid][0] if ids.get(pid) else None
+        g = sorted(games.get(pid, []), key=lambda x: x[0])
+        recent = [x for x in g if x[0] >= SINCE]
+        tab = {}
+        for x in recent:
+            for key, v in x[2].items():
+                add(tab, key, v)
+        rb, ro = total(tab, "bat"), total(tab, "bowl")
+        good, bad = [], []
+        for f in R.get(me, []):
+            d, ph = f["disc"], f["ph"]
+            rel = 1.0
+            if role == "BOWL" and d == "bat": rel = .45
+            if role in ("BAT", "WK") and d == "bowl": rel = .7 if ro[0] >= 240 else 0
+            if not rel: continue
+            st = steady(me, d, ph)
+            if f["met"] in ("runs", "wkts"):
+                ext = 1 - (f["rank"] - 1) / 20
+                if st is None or st < .4: ext -= .25
+                if ext > .5: good.append((ext * f["w"] * rel * (1 if ph != "all" else .97) + .1 * (f["rank"] <= 3), f))
+                continue
+            top = (f["rank"] - .5) / f["n"]
+            if top <= .2 and (st or 0) >= .55:
+                good.append(((1 - 1.2 * top) * f["w"] * rel * (.8 if f["met"] == "dot" else 1) + .1 * (f["rank"] <= 3), f))
+            if top >= .75 and st is not None and st <= .42 and f["met"] != "dot" and rel == 1:
+                bad.append(((1 - 1.2 * (1 - top)) * f["w"], f))
+        for h in habits.get(pid, []):
+            c = comp_label(*h["k"])
+            if h["what"] == "early" and role != "BOWL":
+                if h["pos"] <= .15: bad.append((.9 * h["w"], dict(disc="bat", ph="habit", k=h["k"], head="Gets out early", text=f"out within 10 balls in {h['x']} of {h['n']} innings in {c}")))
+                if h["pos"] >= .88: good.append((.8 * h["w"], dict(disc="bat", ph="habit", k=h["k"], head="Hard to remove early", text=f"out within 10 balls in only {h['x']} of {h['n']} innings in {c}")))
+            if h["what"] == "wkt" and role in ("BOWL", "AR"):
+                if h["pos"] <= .12: good.append((.85 * h["w"], dict(disc="bowl", ph="habit", k=h["k"], head="Regular wickets", text=f"at least one in {h['x']} of {h['n']} innings bowled in {c}")))
+                if h["pos"] >= .85: bad.append((.85 * h["w"], dict(disc="bowl", ph="habit", k=h["k"], head="Wicketless games", text=f"no wicket in {h['n'] - h['x']} of {h['n']} innings bowled in {c}")))
+
+        def pick(l, most):
+            got, seen, per = [], set(), collections.Counter()
+            for s, f in sorted(l, key=lambda x: -x[0]):
+                key = (f["disc"], f["ph"])
+                if key in seen or per[f["k"]] >= 2 or s < .42: continue
+                seen.add(key); per[f["k"]] += 1; got.append(f)
+                if len(got) == most: break
+            return got
+        gs = pick(good, 3)
+        taken = {(f["disc"], f["ph"]) for f in gs}
+        bs = pick([(s, f) for s, f in bad if (f["disc"], f["ph"]) not in taken], 2)
+        lines = []
+        for sg, l in ((1, gs), (-1, bs)):
+            for f in l:
+                head, text = (f["head"], f["text"]) if "head" in f else (HEAD[(f["disc"], f["ph"])], line(f))
+                lines.append([sg, head, text])
+                refs.setdefault(pid, []).append({x: (list(y) if isinstance(y, tuple) else y) for x, y in f.items()} | {"text": text})
+        # Nothing stands out, or hardly any data: say what there is, plainly.
+        def plain(tot, disc, n):
+            if disc == "bat": return f"{tot[0]} run{'' if tot[0] == 1 else 's'} at strike rate {100 * tot[0] / tot[1]:.0f}" if tot[1] else None
+            return f"{tot[2]} wicket{'' if tot[2] == 1 else 's'} at {6 * tot[1] / tot[0]:.1f} an over" if tot[0] else None
+        if len(lines) < 3:
+            groups = {}
+            for x in g:
+                for k in x[1]: groups.setdefault(k, []).append(x)
+            have = {tuple(f["k"]) for f in gs + bs}
+            fresh = [k for k in groups if k[0] != "T20Is" and k not in have and meta[k]["last"] >= "2025-01"]
+            big = [k for k in fresh if len(groups[k]) >= 3] or fresh
+            if not big and not lines:        # nothing recent: his latest tournament
+                big = sorted((k for k in groups if k[0] != "T20Is"), key=lambda k: meta[k]["last"])[-1:]
+            for k in sorted(big, key=lambda k: (-(meta[k]["last"] >= "2025-10"), -len(groups[k]) * meta[k]["w"])):
+                if len(lines) >= 3: continue
+                t2 = {}
+                for x in groups[k]:
+                    for key, v in x[2].items(): add(t2, key, v)
+                d1 = ["bowl", "bat"] if role in ("BOWL", "AR") else ["bat"]
+                parts = [plain(total(t2, d), d, 0) for d in d1]
+                parts = [x for x, d in zip(parts, d1) if x and (role != "BOWL" or d == "bowl" or not parts[0])]
+                if parts:
+                    nm = len(groups[k])
+                    lines.append([0, comp_label(*k), f"{', '.join(parts)} in {nm} match{'' if nm == 1 else 'es'}"])
+        nT = len(g)
+        o = {"n": nT}
+        if lines: o["h"] = lines
+        l10 = g[-10:]
+        if l10:
+            t10 = {}
+            for x in l10:
+                for key, v in x[2].items(): add(t10, key, v)
+            parts = [plain(total(t10, d), d, 0) for d in (["bowl"] if role == "BOWL" else ["bat"] if role in ("BAT", "WK") and total(t10, "bowl")[0] < 60 else ["bat", "bowl"])]
+            parts = [x for x in parts if x]
+            if parts: o["l"] = [len(l10), l10[-1][0], ", ".join(parts)]
+        if len(recent) >= 5:
+            b = [tab.get(("bat", ph), ZERO["bat"]) for ph in PH]; w = [tab.get(("bowl", ph), ZERO["bowl"]) for ph in PH]
+            t = {}
+            if role != "BOWL" and rb[1] >= 60: t["bat"] = [[round(100 * v[0] / v[1]), v[0]] if v[1] >= 12 else None for v in b]
+            if ro[0] >= 60 and (role in ("BOWL", "AR") or ro[0] >= 180): t["bowl"] = [[round(6 * v[1] / v[0], 1), v[2]] if v[0] >= 12 else None for v in w]
+            if t: o["p"] = t
+        if nT < 10 and lista[pid][1] + lista[pid][2] >= 60:
+            q = lista[pid]; n5 = apps[pid]["50-over"]
+            s = f"{q[4]} wickets at {6 * q[3] / q[2]:.1f} an over" if role == "BOWL" and q[2] else f"{q[0]} runs at strike rate {100 * q[0] / max(1, q[1]):.0f}"
+            o.setdefault("h", []).append([0, "50-over cricket", f"{s} in {n5} matches"])
+        out[pid] = o
+    res = {"upTo": upto, "since": SINCE, "source": "Cricsheet (cricsheet.org)", "players": out}
+    with open(a.out, "w", encoding="utf-8") as f:
+        json.dump(res, f, separators=(",", ":"), ensure_ascii=False)
+    print("matches with a pool player:", used_n, "| up to", upto, "| T20 player-matches:", sum(len(x) for x in games.values()))
+    if a.study:
+        os.makedirs(a.study, exist_ok=True)
+        json.dump(refs, open(os.path.join(a.study, "refs.json"), "w"), ensure_ascii=False)
+        with open(os.path.join(a.study, "report.txt"), "w") as f:
+            f.write("USED\n" + "\n".join(f"{n} {k}" for k, n in used.most_common()) + "\nRANKED\n")
+            for k, q in sorted(ranked.items()): f.write(f"{k} matches {q['n']} last {q['last']}\n")
+            for k in (("IPL", "2026"), ("IPL", "2025"), ("SMAT", "2026/27"), ("T20 World Cup", "2026")):
+                if k not in T: continue
+                for d, c in (("bat", 0), ("bowl", 2)):
+                    top = sorted(T[k].items(), key=lambda x: -total(x[1], d)[c])[:6]
+                    f.write(f"TOP {k} {d}: " + "; ".join(f"{names(p, ids)} {total(t, d)}" for p, t in top) + "\n")
+            for p in pool:
+                o = out[p["id"]]
+                f.write(f"\n{p['name']} ({p['role']}, {p['team']}) {dict(apps[p['id']])}\n")
+                for s, h, t in o.get("h", []): f.write(f"  {'+-~'[0 if s > 0 else 1 if s < 0 else 2]} {h}: {t}\n")
+                if o.get("l"): f.write(f"  last {o['l']}\n")
+                if o.get("p"): f.write(f"  phases {o['p']}\n")
+
+
+def names(p, ids):
+    return next((k for k, v in ids.items() if v and v[0] == p), p)
+
+
+if __name__ == "__main__":
+    main()

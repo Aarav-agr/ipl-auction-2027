@@ -1,0 +1,37 @@
+name: Update player highlights
+
+# Reads every ball in Cricsheet's archive again once a week, checks each highlight a second way,
+# and saves data/analysis.json. Also runs from "Run workflow" on the Actions tab.
+on:
+  schedule:
+    - cron: "10 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-points
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Work out the highlights
+        run: |
+          curl -fsSL -A ipl-friends-league -o /tmp/all.zip https://cricsheet.org/downloads/all_json.zip
+          python3 scripts/build_analysis.py --zip /tmp/all.zip --study /tmp/study
+          python3 scripts/verify_analysis.py /tmp/all.zip /tmp/study/refs.json
+      - name: Save them
+        run: |
+          if git diff --quiet -- data/analysis.json; then exit 0; fi
+          git config user.name "points-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/analysis.json
+          git commit -m "Update player highlights"
+          git push
