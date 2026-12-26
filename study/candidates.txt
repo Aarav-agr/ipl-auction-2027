@@ -1,0 +1,987 @@
+## csk-akeal-hosein Akeal Hosein BOWL OS
+  12 4d7f517e AJ Hosein m286 2022-01..2026-12 West Indies 118, Trinbago Knight Riders 51, MI Emirates 20, Quetta Gladiators 11, Melbourne Renegades 10
+## csk-anshul-kamboj Anshul Kamboj BOWL IND
+  6 fcc21ace A Kamboj m35 2022-10..2026-12 Chennai Super Kings 22, India 6, Haryana 4, Mumbai Indians 3
+## csk-avesh-khan Avesh Khan BOWL IND
+  12 eef2536f Avesh Khan m102 2022-02..2026-11 Lucknow Super Giants 42, India 32, Rajasthan Royals 15, Madhya Pradesh 13
+  6 ee8f1a6d Azam Khan m122 2022-01..2026-04 Islamabad United 41, Guyana Amazon Warriors 20, Desert Vipers 17, Barbados Royals 12, Khulna Tigers 9
+  6 d2d15439 Aayan Afzal Khan m122 2022-09..2026-12 United Arab Emirates 86, Gulf Giants 35, Dubai Capitals 1
+  6 074acfb4 Asif Khan m94 2022-03..2025-12 United Arab Emirates 88, Gulf Giants 5, MI Emirates 1
+  6 b0eaaac6 Ali Khan m91 2022-05..2026-09 United States of America 30, Los Angeles Knight Riders 24, Abu Dhabi Knight Riders 16, Trinbago Knight Riders 11, Glasgow Cosmic 9
+## csk-ayush-mhatre Ayush Mhatre BAT IND
+  6 b2b4f545 A Mhatre m13 2025-04..2026-04 Chennai Super Kings 13
+## csk-daksh-kamra Daksh Kamra BAT IND
+## csk-dewald-brevis Dewald Brevis BAT OS
+  12 844e79d1 D Brevis m179 2022-02..2026-12 South Africa 56, MI Cape Town 32, Titans 20, Chennai Super Kings 17, Pretoria Capitals 11
+## csk-gurjapneet-singh Gurjapneet Singh BOWL IND
+  12 cc61ee8f Gurjapneet Singh m15 2026-04..2026-11 Chennai Super Kings 8, Tamil Nadu 7
+  6 e93b6c95 G Singh m51 2022-05..2026-03 United States of America 37, Suriname 13, Los Angeles Knight Riders 1
+  6 4a370769 Gagandeep Singh m18 2023-06..2026-05 Bulgaria 18
+  6 f43dcdc1 Gurpreet Singh m9 2025-10..2026-04 Mexico 9
+  6 31865a5b Gurdeep Singh m9 2024-03..2026-09 Kenya 9
+## csk-jack-edwards Jack Edwards AR OS
+  12 f787e0eb J Edwards m119 2022-01..2026-12 New South Wales 50, Sydney Sixers 42, Washington Freedom 17, Australia 10
+  4 52912da9 EV Jack m42 2023-08..2026-09 Hampshire 42
+  2 b59db04f SA Edwards m126 2022-03..2026-11 Netherlands 113, Amsterdam Flames 10, Biratnagar Kings 3
+  2 4c5a72e2 R Edwards m14 2025-04..2026-09 Cayman Islands 14
+  2 5f222a64 MW Edwards m7 2022-09..2024-04 Yorkshire 4, New South Wales 3
+## csk-jamie-overton Jamie Overton AR OS
+  6 59559bc2 J Overton m196 2022-04..2026-12 Surrey 58, England 53, Adelaide Strikers 28, Manchester Originals 18, London Spirit 14
+  2 e9987a94 C Overton m163 2022-03..2026-12 Somerset 114, Southern Brave 23, Trent Rockets 9, Sunrisers Eastern Cape 6, England 5
+## csk-kartik-sharma Kartik Sharma BAT IND
+  12 7b679de5 Kartik Sharma m21 2026-03..2026-12 Chennai Super Kings 11, Rajasthan 10
+  6 119678fd KV Sharma m29 2022-10..2025-05 Royal Challengers Bengaluru 9, Railways 7, Royal Challengers Bangalore 7, Mumbai Indians 6
+  6 39ed0d2f KS Sharma m18 2022-05..2026-11 Uttar Pradesh 15, Lucknow Super Giants 3
+  6 76db10d2 KK Sharma m2 2025-05..2025-06 Slovenia 2
+  4 ce820073 Sandeep Sharma m48 2022-03..2026-11 Rajasthan Royals 38, Punjab Kings 5, Chandigarh 5
+## csk-mukesh-choudhary Mukesh Choudhary BOWL IND
+  12 765a4731 Mukesh Choudhary m31 2022-03..2026-11 Chennai Super Kings 24, Maharashtra 7
+  6 1c84109e MD Choudhary m20 2026-04..2026-12 Lucknow Super Giants 10, Rajasthan 10
+  2 0f60513c Akash Choudhary m7 2023-10..2026-11 Meghalaya 7
+  2 f21b0b6a Gourav Choudhury m6 2026-11..2026-11 Odisha 6
+  2 1730e08e Yuvraj Chaudhary m5 2026-11..2026-11 Uttarakhand 5
+## csk-nathan-smith Nathan Smith AR OS
+  6 05b1aef8 NG Smith m115 2022-01..2026-12 New Zealand 41, Wellington 27, Wellington Firebirds 17, Worcestershire 16, Surrey 14
+  6 72075ec1 L Neil-Smith m15 2023-03..2026-03 Tasmania 15
+  6 547408c8 NL Smith m4 2022-06..2022-06 Italy 4
+  6 020f24d6 NJA Smith m1 2023-12..2023-12 Philippines 1
+  4 23cca426 OF Smith m90 2022-01..2026-09 West Indies 31, Guyana Amazon Warriors 22, MI Cape Town 7, Jamaica Kingsmen 7, Punjab Kings 6
+## csk-nitish-rana Nitish Rana BAT IND
+  12 fb2d1dda N Rana m68 2022-03..2026-12 Kolkata Knight Riders 30, Delhi 12, Rajasthan Royals 11, Delhi Capitals 9, Uttar Pradesh 6
+  6 9ffb7550 Nasrulla Rana m64 2023-03..2026-10 Hong Kong 64
+  6 5318ee68 Nahid Rana m60 2023-01..2026-07 Bangladesh 30, Rangpur Riders 20, Khulna Tigers 5, Peshawar Zalmi 5
+  2 77b1aa15 Harshit Rana m69 2022-04..2026-12 Kolkata Knight Riders 33, India 30, Delhi 6
+  2 0b7363da Mehedi Hasan Rana m30 2022-01..2026-01 Chattogram Challengers 10, Noakhali Express 9, Fortune Barishal 8, Dhaka Capitals 3
+## csk-noor-ahmad Noor Ahmad BOWL OS
+  12 efc04be7 Noor Ahmad m163 2022-02..2026-12 Chennai Super Kings 28, Gujarat Titans 23, Durban's Super Giants 22, Dambulla Aura 15, Texas Super Kings 15
+  4 f6b4f746 Ahmed Faiz m85 2022-03..2026-03 Malaysia 85
+  2 8d5d991e Qais Ahmad m56 2022-01..2026-12 Kent 14, Barbados Royals 9, Abu Dhabi Knight Riders 6, Melbourne Stars 5, Minister Group Dhaka 5
+  2 8de618ab SA Ahmad m52 2022-05..2026-10 Denmark 52
+  2 056b433b Ishtiaq Ahmad m46 2022-11..2026-10 Saudi Arabia 46
+## csk-prashant-veer Prashant Veer BAT IND
+  6 e148e6bd PR Veer m14 2023-10..2026-11 Uttar Pradesh 8, Chennai Super Kings 6
+  2 aab48321 SA Veer m5 2026-11..2026-11 Maharashtra 5
+## csk-rahul-chahar Rahul Chahar BOWL IND
+  6 2ed569a0 RD Chahar m54 2022-03..2026-11 Punjab Kings 36, Rajasthan 9, Surrey 7, Sunrisers Hyderabad 1, Chennai Super Kings 1
+  4 23eeb873 DL Chahar m64 2022-01..2026-12 Mumbai Indians 22, Chennai Super Kings 18, India 15, Rajasthan 9
+## csk-ramakrishna-ghosh Ramakrishna Ghosh BAT IND
+  6 dee07622 RS Ghosh m6 2026-05..2026-11 Maharashtra 5, Chennai Super Kings 1
+  2 d4b8ea98 Sayan Ghosh m9 2024-12..2026-11 Bengal 9
+  2 02b25ee4 SS Ghosh m4 2022-10..2023-10 Tripura 4
+  2 7c8ce592 BB Ghosh m1 2022-10..2022-10 Tripura 1
+  2 3f0e3504 P Ghosh m1 2025-02..2025-02 Malta 1
+## csk-ruturaj-gaikwad Ruturaj Gaikwad BAT IND
+  6 45a43fe2 RD Gaikwad m100 2022-02..2026-11 Chennai Super Kings 63, India 34, Maharashtra 3
+  2 f9260467 D Gaikwad m2 2026-06..2026-06 Hungary 2
+## csk-samant-jakhar Samant Jakhar AR IND
+  6 ec181c76 SD Jakhar m7 2026-11..2026-11 Haryana 7
+## csk-sanju-samson Sanju Samson WK IND
+  12 a4cc73aa SV Samson m164 2022-02..2026-12 India 83, Rajasthan Royals 55, Chennai Super Kings 14, Keralam 10, Kerala 2
+  2 d11272c4 E Samson m2 2022-06..2022-07 Israel 2
+  2 2999e5b3 RSK Samson m2 2022-07..2022-09 Vanuatu 2
+## csk-sarfaraz-khan Sarfaraz Khan BAT IND
+  6 9de62878 Shadab Khan m213 2022-01..2026-12 Pakistan 80, Islamabad United 52, Desert Vipers 13, Yorkshire 12, Sussex 12
+  6 7dcb9bc9 M Shahrukh Khan m62 2022-03..2026-11 Gujarat Titans 31, Punjab Kings 22, Tamil Nadu 9
+  6 f310704c Shiraz Khan m57 2022-08..2026-12 Kuwait 57
+  6 21afb939 Shoaib Khan m54 2022-02..2024-10 Oman 54
+  6 f088b960 SN Khan m42 2022-04..2026-12 Mumbai 18, Delhi Capitals 10, Chennai Super Kings 8, India 6
+## csk-shivam-dube Shivam Dube AR IND
+  12 a4e37e47 S Dube m155 2022-03..2026-12 Chennai Super Kings 68, India 66, Mumbai 21
+## csk-shreyas-gopal Shreyas Gopal AR IND
+  12 7a8bd078 S Gopal m5 2022-05..2024-04 Mumbai Indians 3, Sunrisers Hyderabad 1, Kerala 1
+  2 e257c9a1 Thivagar Gopal m1 2022-10..2022-10 Puducherry 1
+## csk-tushar-deshpande Tushar Deshpande BOWL IND
+  6 46a9bea1 TU Deshpande m68 2022-03..2026-12 Chennai Super Kings 31, Mumbai 18, Rajasthan Royals 17, India 2
+## csk-urvil-patel Urvil Patel WK IND
+  12 cf59b3f0 Urvil Patel m23 2022-10..2026-11 Gujarat 13, Chennai Super Kings 10
+  6 415c6ccf Usman Patel m64 2022-08..2026-10 Kuwait 64
+  4 fbd4f01f AY Patel m94 2022-01..2026-12 Central Stags 31, Central Districts 26, Leicestershire 19, New Zealand 11, Glamorgan 4
+  2 2e171977 AR Patel m213 2022-03..2026-11 India 144, Delhi Capitals 68, Gujarat 1
+  2 4531f249 RK Patel m165 2022-05..2026-09 Leicestershire 163, Birmingham Phoenix 2
+## dc-aryaman-singh-dhaliwal Aryaman Singh Dhaliwal AR IND
+  4 244048f6 Arshdeep Singh m204 2022-03..2026-12 India 118, Punjab Kings 74, Punjab 7, Kent 5
+  4 612a395c S Singh m73 2022-08..2026-10 Kenya 73
+  4 1399b39c Anmolpreet Singh m31 2022-03..2026-12 Punjab 23, Sunrisers Hyderabad 6, Mumbai Indians 2
+  4 13bc54a8 U Aryaman Sunil m28 2022-06..2022-12 Singapore 28
+  4 7f122e0b Divyendra Singh m23 2022-05..2026-06 Czech Republic 23
+## dc-ashutosh-sharma Ashutosh Sharma BAT IND
+  12 84d9c311 Ashutosh Sharma m47 2023-10..2026-11 Delhi Capitals 21, Punjab Kings 11, Hampshire 7, Gujarat 5, Railways 3
+  6 f29185a1 Abhishek Sharma m156 2022-03..2026-12 Sunrisers Hyderabad 70, India 69, Punjab 17
+  6 5661ef90 A Sharma m49 2023-04..2026-11 United Arab Emirates 49
+  6 14e1fdab Amar Sharma m18 2022-05..2025-05 Malta 18
+  6 f28ae037 A Sharma m13 2025-05..2026-08 Northamptonshire 13
+## dc-ashwin-hebbar Ashwin Hebbar BAT IND
+  12 b11d8647 Ashwin Hebbar m16 2022-10..2026-12 Andhra 16
+## dc-auqib-nabi-dar Auqib Nabi Dar BOWL IND
+  6 7c3c0337 Auqib Nabi m13 2023-10..2026-11 India 5, Delhi Capitals 5, Surrey 2, Jammu & Kashmir 1
+  2 557550a4 Hamza Dar m32 2022-04..2026-08 Spain 32
+## dc-axar-patel Axar Patel AR IND
+  12 2e171977 AR Patel m213 2022-03..2026-11 India 144, Delhi Capitals 68, Gujarat 1
+  6 fbd4f01f AY Patel m94 2022-01..2026-12 Central Stags 31, Central Districts 26, Leicestershire 19, New Zealand 11, Glamorgan 4
+  6 9e76cdb3 Ansh Patel m13 2024-09..2026-08 Canada 13
+  6 a09323d8 AM Patel m11 2023-02..2026-06 Panama 11
+  6 c5147782 ARH Patel m4 2025-04..2025-04 Costa Rica 4
+## dc-david-miller David Miller BAT OS
+  12 d67d5f00 DA Miller m292 2022-01..2026-12 South Africa 84, Gujarat Titans 41, Paarl Royals 41, Barbados Royals 18, Gulf Giants 13
+  2 693af62a AH Miller m37 2022-08..2026-09 Northamptonshire 37
+  2 a877819f G Miller m1 2022-09..2022-09 Cook Islands 1
+## dc-jaydev-unadkat Jaydev Unadkat BOWL IND
+  12 1e66c162 JD Unadkat m68 2022-04..2026-11 Sunrisers Hyderabad 22, Sussex 18, Saurashtra 16, Mumbai Indians 5, India 4
+## dc-kl-rahul KL Rahul BAT IND
+  12 b17e2f24 KL Rahul m176 2022-01..2026-12 India 110, Lucknow Super Giants 38, Delhi Capitals 28
+  2 22c7586c SV Rahul m11 2026-11..2026-12 Andhra 11
+  2 70a9b353 Rahul Buddhi m10 2022-10..2026-11 Hyderabad (India) 10
+## dc-kyle-jamieson Kyle Jamieson BOWL OS
+  12 68c56d09 KA Jamieson m91 2022-01..2026-12 New Zealand 60, Canterbury 18, Punjab Kings 4, Auckland 3, Auckland Aces 2
+## dc-lungi-ngidi Lungi Ngidi BOWL OS
+  12 f834dcfc L Ngidi m149 2022-01..2026-12 South Africa 92, Paarl Royals 24, Delhi Capitals 12, Pretoria Capitals 11, Glasgow Cosmic 6
+## dc-madhav-tiwari Madhav Tiwari BAT IND
+  6 fb5f69e4 M Tiwari m5 2025-05..2026-05 Delhi Capitals 5
+  2 cab3f89a Gaurav Tiwari m26 2024-05..2026-05 Indonesia 26
+  2 97f44626 NK Tiwari m11 2022-07..2024-06 Cyprus 11
+  2 12d57ebd Abhisekh Tiwari m10 2025-11..2026-11 Janakpur Bolts 7, Pokhara Avengers 3
+  2 16e94e65 Vikalp Tiwari m6 2026-11..2026-11 Chhattisgarh 6
+## dc-mahli-beardman Mahli Beardman BOWL OS
+  6 b5a12740 M Beardman m26 2023-11..2026-12 Perth Scorchers 14, Western Australia 9, Australia 3
+## dc-mukesh-kumar Mukesh Kumar BOWL IND
+  12 2cffab74 Mukesh Kumar m74 2023-04..2026-11 Delhi Capitals 42, India 23, Bengal 8, Nottinghamshire 1
+  6 b4296080 Milind Kumar m89 2023-07..2026-10 United States of America 58, Texas Super Kings 24, Kathmandu Gorkhas 7
+  6 73aee6dd L Manvanth Kumar m7 2026-11..2026-11 Karnataka 7
+  6 404bd4e2 Mayank Kumar m7 2026-11..2026-11 Bihar 7
+  6 c1c47acd MR Kumar m6 2025-10..2026-02 United Arab Emirates 6
+## dc-paul-walter Paul Walter BAT OS
+  6 57590dbb PI Walter m199 2022-05..2026-12 Essex 123, Manchester Originals 28, Brisbane Heat 17, Sharjah Warriorz 10, Peshawar Zalmi 5
+  2 75224f22 KMA Paul m92 2022-06..2026-10 Guyana Amazon Warriors 37, West Indies 20, Durban's Super Giants 14, Jamaica Kingsmen 13, Sharjah Warriorz 4
+## dc-prithvi-shaw Prithvi Shaw BAT IND
+  12 8b3e9c7c PP Shaw m59 2022-03..2026-11 Delhi Capitals 26, Northamptonshire 17, Mumbai 9, Maharashtra 7
+  4 b82e3032 J Shaw m87 2022-04..2026-08 Gloucestershire 70, Somerset 17
+  2 b34e4b15 L Shaw m46 2024-11..2026-12 New South Wales 25, Sydney Sixers 17, Australia 4
+  2 e05dd44b V Shaw m13 2024-12..2026-03 Suriname 13
+## dc-rishabh-pant Rishabh Pant WK IND
+  12 919a3be2 RR Pant m128 2022-01..2026-12 India 73, Lucknow Super Giants 28, Delhi Capitals 27
+  2 6ac4fb9c J Pant m1 2023-10..2023-10 Luxembourg 1
+## dc-sahil-parakh Sahil Parakh BAT IND
+  6 926c7443 SU Parakh m11 2026-04..2026-11 Maharashtra 7, Delhi Capitals 4
+  4 0b74c729 S Patel m6 2025-11..2026-11 Kathmandu Gorkhas 4, Biratnagar Kings 2
+## dc-sameer-rizvi Sameer Rizvi BAT IND
+  12 f89d3b11 Sameer Rizvi m39 2022-10..2026-11 Delhi Capitals 17, Uttar Pradesh 14, Chennai Super Kings 8
+  2 72f7dff4 MS Rizvi m11 2025-08..2026-08 Kent 7, Leicestershire 4
+## dc-sonny-baker Sonny Baker BOWL OS
+  6 78c12883 S Baker m65 2022-08..2026-12 Hampshire 30, England 12, Manchester Super Giants 9, Manchester Originals 7, Somerset 4
+  2 52c442e4 JO Baker m35 2022-04..2024-04 Worcestershire 35
+  2 a12672e0 J Baker m31 2024-12..2026-09 Cayman Islands 31
+  2 10f7b52b JD Baker m5 2022-09..2022-09 Samoa 5
+## dc-sukhdeep-singh-bajwa Sukhdeep Singh Bajwa AR IND
+  6 889e817b SS Bajwa m10 2026-11..2026-12 Punjab 10
+  4 9418198b P Simran Singh m79 2022-04..2026-12 Punjab Kings 61, Punjab 18
+  4 612a395c S Singh m73 2022-08..2026-10 Kenya 73
+  4 26989d80 Shashank Singh m64 2022-04..2026-11 Punjab Kings 44, Sunrisers Hyderabad 10, Puducherry 6, Chhattisgarh 4
+  4 28c78fb3 Harpreet Singh m37 2022-10..2026-12 United Arab Emirates 25, Punjab Kings 5, Chhattisgarh 4, Madhya Pradesh 3
+## dc-tripurana-vijay Tripurana Vijay BOWL IND
+  6 51ec3919 T Vijay m6 2023-10..2026-12 Andhra 5, Delhi Capitals 1
+  2 709525fc J Vijay m8 2024-06..2025-04 Portugal 8
+## dc-tristan-stubbs Tristan Stubbs BAT OS
+  12 85b3fab2 T Stubbs m220 2022-02..2026-12 South Africa 85, Sunrisers Eastern Cape 47, Delhi Capitals 43, Hampshire 12, Manchester Originals 9
+  2 b0f332e1 L Stubbs m3 2023-06..2023-06 Croatia 3
+## dc-vipraj-nigam Vipraj Nigam BOWL IND
+  6 5ffc0565 V Nigam m20 2024-12..2026-05 Delhi Capitals 19, Uttar Pradesh 1
+## dc-vivek-shelar Vivek Shelar BOWL IND
+  12 386a79ff Vivek Shelar m5 2026-11..2026-11 Maharashtra 5
+  4 a446c7be Vivek Singh m7 2022-10..2023-10 Railways 7
+## dc-zeeshan-ansari Zeeshan Ansari BOWL IND
+  12 36619795 Zeeshan Ansari m14 2025-03..2026-11 Sunrisers Hyderabad 10, Uttar Pradesh 4
+  4 987187b9 Zeeshan Ali m91 2022-06..2026-10 Hong Kong 91
+  4 2c89dbf9 Zeeshan Ali m10 2025-07..2026-07 Estonia 10
+  4 328cca93 Zeeshan Abbas m3 2022-12..2022-12 Bahrain 3
+  4 4b345629 Zeeshan Ashraf m2 2022-02..2022-02 Lahore Qalandars 2
+## gt-anrich-nortje Anrich Nortje BOWL OS
+  12 acdc62f5 A Nortje m130 2022-04..2026-12 South Africa 52, Delhi Capitals 22, Pretoria Capitals 11, Sunrisers Eastern Cape 11, St Kitts and Nevis Patriots 10
+## gt-anuj-rawat Anuj Rawat WK IND
+  12 c8f5f961 Anuj Rawat m34 2022-03..2026-11 Royal Challengers Bangalore 17, Delhi 12, Royal Challengers Bengaluru 5
+  4 4d528d92 Anuj Raj m3 2022-10..2022-10 Bihar 3
+  2 7e435410 Shashwat Rawat m12 2024-12..2026-12 Baroda 12
+  2 cda3625c D Rawat m8 2024-04..2025-04 Costa Rica 8
+  2 5b437ef5 Badal Rawat m7 2026-11..2026-11 Puducherry 7
+## gt-arshad-khan Arshad Khan BOWL IND
+  12 12314277 Arshad Khan m29 2023-04..2026-05 Gujarat Titans 17, Mumbai Indians 6, Lucknow Super Giants 4, Madhya Pradesh 2
+  6 ee8f1a6d Azam Khan m122 2022-01..2026-04 Islamabad United 41, Guyana Amazon Warriors 20, Desert Vipers 17, Barbados Royals 12, Khulna Tigers 9
+  6 d2d15439 Aayan Afzal Khan m122 2022-09..2026-12 United Arab Emirates 86, Gulf Giants 35, Dubai Capitals 1
+  6 eef2536f Avesh Khan m102 2022-02..2026-11 Lucknow Super Giants 42, India 32, Rajasthan Royals 15, Madhya Pradesh 13
+  6 074acfb4 Asif Khan m94 2022-03..2025-12 United Arab Emirates 88, Gulf Giants 5, MI Emirates 1
+## gt-ashok-sharma Ashok Sharma BOWL IND
+  12 50c09020 Ashok Sharma m8 2026-03..2026-07 Gujarat Titans 6, India 2
+  6 f29185a1 Abhishek Sharma m156 2022-03..2026-12 Sunrisers Hyderabad 70, India 69, Punjab 17
+  6 5661ef90 A Sharma m49 2023-04..2026-11 United Arab Emirates 49
+  6 84d9c311 Ashutosh Sharma m47 2023-10..2026-11 Delhi Capitals 21, Punjab Kings 11, Hampshire 7, Gujarat 5, Railways 3
+  6 14e1fdab Amar Sharma m18 2022-05..2025-05 Malta 18
+## gt-glenn-phillips Glenn Phillips BAT OS
+  12 9a46c4e5 GD Phillips m229 2022-01..2026-12 New Zealand 134, Welsh Fire 16, Washington Freedom 15, Gloucestershire 14, Colombo Strikers 9
+  2 be0c9f5b DN Phillips m86 2022-01..2026-12 Otago Volts 28, Otago 27, Auckland Aces 12, Auckland 10, Kandy Royals 9
+  2 0df43caf JP Phillips m31 2023-07..2026-09 Gloucestershire 31
+## gt-harshal-patel Harshal Patel BOWL IND
+  6 f986ca1a HV Patel m91 2022-02..2026-11 Royal Challengers Bangalore 29, India 23, Sunrisers Hyderabad 18, Punjab Kings 14, Gujarat 4
+  6 c9a38569 Zakir Husain Patel m8 2026-08..2026-10 Zambia 8
+  6 f543b251 Het Patel m4 2022-10..2022-10 Gujarat 4
+  6 59c8c5b5 Hemang Patel m4 2022-10..2026-11 Gujarat 4
+  6 8254ea06 HP Patel m3 2022-10..2022-10 Gujarat 3
+## gt-jason-holder Jason Holder AR OS
+  12 0f721006 JO Holder m269 2022-01..2026-12 West Indies 101, Barbados Royals 33, Abu Dhabi Knight Riders 32, Los Angeles Knight Riders 20, St Kitts and Nevis Patriots 19
+  2 f7c3d426 CK Holder m3 2024-09..2024-09 Durham 3
+## gt-jayant-yadav Jayant Yadav AR IND
+  12 81049310 J Yadav m18 2022-01..2026-11 Chhattisgarh 6, Haryana 4, Middlesex 3, India 2, Warwickshire 2
+  2 271f83cd SA Yadav m211 2022-01..2026-12 India 135, Mumbai Indians 64, Mumbai 12
+  2 8d2c70ad Kuldeep Yadav m180 2022-02..2026-12 India 101, Delhi Capitals 66, Yorkshire 8, Uttar Pradesh 5
+  2 cc1e8c68 UT Yadav m60 2022-01..2026-12 Kolkata Knight Riders 20, Middlesex 10, India 8, Gujarat Titans 7, Punjab 7
+  2 a5501504 AP Yadav m60 2023-07..2026-12 Thailand 60
+## gt-jos-buttler Jos Buttler WK OS
+  12 99b75528 JC Buttler m284 2022-01..2026-09 England 129, Rajasthan Royals 42, Gujarat Titans 31, Manchester Originals 23, Paarl Royals 22
+## gt-kagiso-rabada Kagiso Rabada BOWL OS
+  12 e62dd25d K Rabada m180 2022-01..2026-12 South Africa 89, MI Cape Town 35, Punjab Kings 30, Gujarat Titans 21, MI New York 4
+## gt-kumar-kushagra Kumar Kushagra WK IND
+  12 57ca01b3 Kumar Kushagra m5 2024-04..2026-04 Delhi Capitals 4, Gujarat Titans 1
+  4 aad0c365 Nithish Kumar Reddy m74 2023-05..2026-12 Sunrisers Hyderabad 42, India 30, Andhra 2
+  4 f6d8a7ab K Kartikeya m31 2022-04..2026-11 Madhya Pradesh 15, Mumbai Indians 12, Rajasthan Royals 4
+  4 8cc37805 Kaushal Kumar m10 2023-10..2026-03 Mexico 10
+  4 d4e70d7c Kapil Kumar m5 2022-02..2023-07 Philippines 5
+## gt-manav-suthar Manav Suthar BOWL IND
+  6 025c4400 MJ Suthar m24 2022-10..2026-12 Rajasthan 11, Warwickshire 6, Gujarat Titans 5, India 2
+## gt-md-kounain-quraishi Md Kounain Quraishi AR IND
+  14 26d4bd85 Md Kounain Quraishi m7 2026-11..2026-11 Jharkhand 7
+## gt-mohammed-siraj Mohammed Siraj BOWL IND
+  12 2f49c897 Mohammed Siraj m177 2022-01..2026-12 India 101, Gujarat Titans 32, Royal Challengers Bangalore 29, Royal Challengers Bengaluru 14, Warwickshire 1
+  4 8cf9814c Mohammed Shami m110 2022-01..2026-11 India 46, Gujarat Titans 33, Lucknow Super Giants 13, Bengal 9, Sunrisers Hyderabad 9
+  4 e6409ae1 Mohammed Sameer m3 2026-06..2026-06 Bahrain 3
+  4 8dfc706f Shoaib Mohammed Khan m1 2022-10..2022-10 Andhra 1
+  4 88a4a356 Nazim Siddiqui m1 2026-11..2026-11 Jharkhand 1
+## gt-nishant-sindhu Nishant Sindhu BAT IND
+  6 3cea23da N Sindhu m19 2022-10..2026-11 Haryana 11, Gujarat Titans 8
+## gt-prasidh-krishna Prasidh Krishna BOWL IND
+  6 85e0cf10 M Prasidh Krishna m90 2022-01..2026-12 India 43, Gujarat Titans 27, Rajasthan Royals 17, Karnataka 3
+  4 1625de5c Krishna Poudel m1 2025-12..2025-12 Pokhara Avengers 1
+  2 c62a0327 N Krishna m10 2022-11..2024-10 Seychelles 10
+  2 13598ebc A Krishna m8 2022-06..2023-10 Singapore 8
+## gt-rahul-tewatia Rahul Tewatia BAT IND
+  6 39a2dfa8 R Tewatia m87 2022-03..2026-11 Gujarat Titans 76, Haryana 11
+## gt-rashid-khan Rashid Khan BOWL OS
+  12 5f547c8b Rashid Khan m198 2022-01..2026-12 Gujarat Titans 77, MI Cape Town 29, Lahore Qalandars 20, MI Emirates 18, MI New York 13
+  12 69cccff3 Rashid Khan m27 2024-03..2026-12 Kathmandu Gorkhas 15, Kathmandu Gurkhas 7, Nepal 5
+  12 1eaac48d Rashid Khan m2 2026-06..2026-06 Belgium 2
+  6 ee86a890 Rameez Khan m17 2024-06..2026-07 Romania 17
+  6 75855e23 Ratul Khan m7 2026-06..2026-08 Czech Republic 7
+## gt-sai-kishore Sai Kishore BOWL IND
+  6 c7a995d3 R Sai Kishore m48 2022-05..2026-11 Gujarat Titans 28, Tamil Nadu 10, Gloucestershire 6, India 2, Surrey 2
+## gt-sai-sudharsan Sai Sudharsan BAT IND
+  6 d5130a30 B Sai Sudharsan m75 2022-04..2026-05 Gujarat Titans 57, India 10, Surrey 5, Tamil Nadu 3
+## gt-shubman-gill Shubman Gill BAT IND
+  12 b4b99816 Shubman Gill m222 2022-03..2026-12 India 138, Gujarat Titans 76, Punjab 5, Glamorgan 3
+  6 3e6e9a5f S Gill m42 2024-09..2026-10 Kenya 42
+  6 faef026c SKS Gill m40 2022-07..2026-08 Luxembourg 40
+  2 2eb25b39 M Gill m6 2025-04..2025-09 Canada 6
+  2 b9b194d6 Altaf Gill m3 2024-10..2024-10 South Korea 3
+## gt-suryansh-shedge Suryansh Shedge BAT IND
+  12 970ddd24 Suryansh Shedge m21 2024-12..2026-12 Punjab Kings 12, Mumbai 6, India 3
+## gt-tom-banton Tom Banton BAT OS
+  12 25f7b7d6 T Banton m225 2022-01..2026-12 Somerset 96, England 50, MI Emirates 24, Trent Rockets 22, Northern Superchargers 8
+  4 f92c9151 TC Bruce m106 2022-01..2026-12 Central Stags 35, Central Districts 34, Lancashire 16, Chattogram Challengers 9, Scotland 6
+  4 21e5f325 TA Blundell m94 2022-01..2026-12 New Zealand 51, Wellington 24, Wellington Firebirds 19
+  2 67b9d235 J Banton m1 2022-06..2022-06 Worcestershire 1
+## gt-washington-sundar Washington Sundar AR IND
+  12 f19ccfad Washington Sundar m128 2022-02..2026-12 India 77, Gujarat Titans 23, Sunrisers Hyderabad 18, Lancashire 5, Tamil Nadu 3
+## gt-yash-rathod Yash Rathod AR IND
+  12 5e941faa YV Rathod m1 2026-11..2026-11 Vidarbha 1
+  4 02dfebbe Yash Raj Punja m11 2026-04..2026-11 Rajasthan Royals 8, Karnataka 3
+  2 1f943bef H Rathod m19 2023-09..2024-12 Qatar 19
+## kkr-angkrish-raghuvanshi Angkrish Raghuvanshi BAT IND
+  6 d7017798 A Raghuvanshi m47 2023-10..2026-12 Kolkata Knight Riders 35, Mumbai 12
+## kkr-anukul-roy Anukul Roy AR IND
+  12 e4cdf230 AS Roy m31 2022-05..2026-11 Kolkata Knight Riders 24, Jharkhand 7
+  6 d188300f A Roy m6 2026-06..2026-07 Netherlands 6
+  2 d1c36f5c JJ Roy m214 2022-01..2026-09 Surrey 49, England 29, Quetta Gladiators 23, Paarl Royals 22, Oval Invincibles 15
+  2 3d8348d0 Sibsankar Roy m8 2023-10..2026-11 Assam 8
+  2 b7ab7aa9 BA Roy m3 2023-10..2023-11 Assam 3
+## kkr-ben-stokes Ben Stokes AR OS
+  12 e087956b BA Stokes m99 2022-01..2026-12 England 69, Durham 23, Northern Superchargers 3, Chennai Super Kings 2, Adelaide Strikers 2
+  4 7f74b21d ACF Stokes m11 2022-05..2025-07 Guernsey 11
+  2 c573d173 MWR Stokes m37 2022-04..2026-05 Guernsey 37
+## kkr-cameron-green Cameron Green AR OS
+  12 eaa76d3c C Green m158 2022-01..2026-12 Australia 104, Mumbai Indians 16, Kolkata Knight Riders 14, Royal Challengers Bengaluru 13, Western Australia 6
+  6 19b9f399 CJ Green m228 2022-01..2026-12 Sydney Thunder 53, New South Wales 43, Lancashire 41, Jamaica Tallawahs 23, Middlesex 14
+  4 34b37279 BGF Green m144 2022-04..2026-09 Somerset 91, Leicestershire 48, Welsh Fire 5
+  2 8716233e ZE Green m124 2022-05..2026-12 Namibia 124
+  2 bf26cd81 AM Green m32 2024-08..2026-09 Leicestershire 32
+## kkr-dan-lawrence Dan Lawrence AR OS
+  12 4b685e2d DW Lawrence m202 2022-03..2026-12 Surrey 63, Essex 41, Desert Vipers 28, London Spirit 23, England 10
+  2 db620c1b JT Lawrence m2 2026-09..2026-09 Western Province 2
+## kkr-finn-allen Finn Allen BAT OS
+  6 bf74b130 FH Allen m220 2022-01..2026-12 New Zealand 82, San Francisco Unicorns 35, Perth Scorchers 21, Abu Dhabi Knight Riders 12, Quetta Gladiators 11
+  6 b52ffbbd FA Allen m105 2022-01..2026-11 Antigua and Barbuda Falcons 27, Jamaica Tallawahs 23, West Indies 17, Jaffna Kings 11, Kandy Falcons 9
+## kkr-harshit-rana Harshit Rana BOWL IND
+  12 77b1aa15 Harshit Rana m69 2022-04..2026-12 Kolkata Knight Riders 33, India 30, Delhi 6
+  6 0b7363da Mehedi Hasan Rana m30 2022-01..2026-01 Chattogram Challengers 10, Noakhali Express 9, Fortune Barishal 8, Dhaka Capitals 3
+  6 bacbb5f8 HS Rana m4 2026-11..2026-11 Rajasthan 4
+  6 9d3940b3 Himanshu Rana m4 2022-10..2023-10 Haryana 4
+  4 9ffb7550 Nasrulla Rana m64 2023-03..2026-10 Hong Kong 64
+## kkr-kartik-tyagi Kartik Tyagi BOWL IND
+  12 5d2eea49 Kartik Tyagi m28 2022-05..2026-11 Kolkata Knight Riders 14, Uttar Pradesh 8, Sunrisers Hyderabad 5, Gujarat Titans 1
+  2 d5f96736 DPS Tyagi m16 2025-04..2026-10 Singapore 16
+  2 53984f75 N Tyagi m12 2023-06..2026-08 Czech Republic 12
+  2 4a15018a Harsh Tyagi m6 2022-10..2024-12 Railways 3, Delhi 3
+## kkr-manish-pandey Manish Pandey BAT IND
+  12 93b4fc78 MK Pandey m36 2022-03..2026-11 Karnataka 10, Delhi Capitals 10, Kolkata Knight Riders 10, Lucknow Super Giants 6
+  2 ed547c49 I Pandey m45 2024-12..2026-12 Sudur Paschim Royals 28, Nepal 17
+  2 dd73b2ff AR Pandey m7 2022-10..2026-11 Railways 7
+  2 24ac7b81 ASK Pandey m4 2026-11..2026-11 Chhattisgarh 4
+  2 f691e227 Akash Pandey m3 2023-10..2023-10 Railways 3
+## kkr-nehal-wadhera Nehal Wadhera BAT IND
+  6 d1a60072 N Wadhera m56 2023-04..2026-11 Punjab Kings 25, Mumbai Indians 20, Himachal Pradesh 7, Punjab 4
+## kkr-onkar-tarmale Onkar Tarmale BOWL IND
+## kkr-prashant-solanki Prashant Solanki BOWL IND
+  6 c695b423 PH Solanki m9 2022-05..2026-11 Maharashtra 6, Chennai Super Kings 2, Mumbai 1
+  4 5b2a1532 Prashant Singh m6 2026-11..2026-11 Bihar 6
+  4 0a15f357 Prashant Shukla m4 2023-05..2024-07 Sweden 4
+  2 2e802011 Vishnu Solanki m14 2022-10..2026-12 Baroda 14
+  2 ce2fa609 S Solanki m3 2023-10..2023-10 Madhya Pradesh 3
+## kkr-rahul-tripathi Rahul Tripathi BAT IND
+  6 77255a9e RA Tripathi m47 2022-03..2026-11 Sunrisers Hyderabad 33, India 5, Chennai Super Kings 5, Goa 2, Maharashtra 2
+  2 cbba9e4e A Tripathi m11 2024-12..2025-12 Kathmandu Gorkhas 8, Janakpur Bolts 3
+  2 07160156 A Tripathi m6 2024-04..2025-04 Mexico 6
+  2 cd3dd36e K Tripathi m2 2022-10..2022-10 Madhya Pradesh 2
+## kkr-ramandeep-singh Ramandeep Singh BAT IND
+  12 be24ead0 Ramandeep Singh m64 2022-04..2026-12 Kolkata Knight Riders 33, Punjab 24, Mumbai Indians 5, India 2
+  6 0a509d6b RK Singh m116 2022-04..2026-07 Kolkata Knight Riders 62, India 46, Uttar Pradesh 8
+  6 f80682f8 Ravinderpal Singh m37 2022-02..2025-06 Canada 37
+  6 30b93df1 Rupesh Singh m16 2025-06..2026-11 Biratnagar Kings 6, Janakpur Bolts 6, Nepal 4
+  6 548516a6 Ravi Singh m8 2026-05..2026-11 Railways 7, Rajasthan Royals 1
+## kkr-rinku-singh Rinku Singh BAT IND
+  12 0a509d6b RK Singh m116 2022-04..2026-07 Kolkata Knight Riders 62, India 46, Uttar Pradesh 8
+  6 be24ead0 Ramandeep Singh m64 2022-04..2026-12 Kolkata Knight Riders 33, Punjab 24, Mumbai Indians 5, India 2
+  6 f80682f8 Ravinderpal Singh m37 2022-02..2025-06 Canada 37
+  6 30b93df1 Rupesh Singh m16 2025-06..2026-11 Biratnagar Kings 6, Janakpur Bolts 6, Nepal 4
+  6 548516a6 Ravi Singh m8 2026-05..2026-11 Railways 7, Rajasthan Royals 1
+## kkr-rovman-powell Rovman Powell BAT OS
+  6 650d5e49 R Powell m300 2022-01..2026-12 West Indies 105, Dubai Capitals 54, Barbados Royals 30, Peshawar Zalmi 19, Los Angeles Knight Riders 19
+## kkr-sairaj-patil Sairaj Patil AR IND
+  12 79b35258 Sairaj Patil m10 2022-10..2026-12 Mumbai 10
+  2 0474fd64 KB Patil m15 2024-12..2026-04 Mexico 15
+  2 d3da1c8e RA Patil m5 2022-11..2026-11 Karnataka 5
+  2 e48f748b Abhilash Patil m1 2024-10..2024-10 Mexico 1
+## kkr-sarthak-ranjan Sarthak Ranjan BAT IND
+  12 d7cdefa9 Sarthak Ranjan m3 2026-11..2026-11 Delhi 3
+  2 25c0ad45 P Ranjan m2 2026-11..2026-11 Jharkhand 2
+## kkr-saurabh-dubey Saurabh Dubey BOWL IND
+  6 6b2ff18f SB Dubey m33 2022-10..2026-12 Rajasthan Royals 20, Vidarbha 13
+  6 11061889 SR Dubey m11 2026-05..2026-12 Vidarbha 7, Kolkata Knight Riders 4
+  4 a4e37e47 S Dube m155 2022-03..2026-12 Chennai Super Kings 68, India 66, Mumbai 21
+  4 38f548aa Saurabh Das m6 2026-11..2026-11 Tripura 6
+  2 25228673 Harsh Dubey m17 2022-10..2026-12 Sunrisers Hyderabad 11, Vidarbha 6
+## kkr-shamar-joseph Shamar Joseph BOWL OS
+  6 97290faf S Joseph m82 2023-09..2026-11 West Indies 54, Guyana Amazon Warriors 26, Lucknow Super Giants 1, Gulf Giants 1
+  6 537d02f3 Sijomon Joseph m2 2022-10..2023-11 Kerala 2
+  4 b0946605 AS Joseph m238 2022-01..2026-12 West Indies 122, St Lucia Kings 38, Gujarat Titans 16, Gulf Giants 13, Antigua and Barbuda Falcons 10
+  2 4fafd79a TK Joseph m24 2022-09..2026-09 Ghana 24
+  2 b18ba97a M Joseph m1 2024-03..2024-03 South Africa 1
+## kkr-sunil-narine Sunil Narine BOWL OS
+  12 9d430b40 SP Narine m258 2022-02..2026-12 Kolkata Knight Riders 67, Abu Dhabi Knight Riders 53, Trinbago Knight Riders 49, Surrey 29, Los Angeles Knight Riders 28
+  2 d9a634ef Sunil m1 2025-06..2025-06 Cayman Islands 1
+## kkr-tim-seifert Tim Seifert WK OS
+  6 4663bd23 TL Seifert m240 2022-01..2026-12 New Zealand 58, Northern Districts 35, St Lucia Kings 27, Melbourne Renegades 20, Sharjah Warriorz 18
+  4 13c35c9e TG Southee m129 2022-01..2025-12 New Zealand 78, Sharjah Warriorz 16, Birmingham Phoenix 15, Kolkata Knight Riders 11, Northern Districts 8
+## kkr-vaibhav-arora Vaibhav Arora BOWL IND
+  6 7c3b3b78 VG Arora m48 2022-04..2026-05 Kolkata Knight Riders 38, Punjab Kings 5, Himachal Pradesh 5
+  2 39e9f0c9 B Arora m31 2022-05..2024-08 Malta 31
+  2 d7423da1 S Arora m24 2026-03..2026-12 Sunrisers Hyderabad 14, Punjab 10
+  2 c2f8f36e Puneet Arora m6 2023-10..2024-12 Mexico 6
+## kkr-varun-chakaravarthy Varun Chakaravarthy BOWL IND
+  4 5b7ab5a9 CV Varun m114 2022-03..2026-11 Kolkata Knight Riders 63, India 47, Tamil Nadu 4
+## kkr-yudhvir-singh-charak Yudhvir Singh Charak BOWL IND
+  4 8d2c70ad Kuldeep Yadav m180 2022-02..2026-12 India 101, Delhi Capitals 66, Yorkshire 8, Uttar Pradesh 5
+  4 4885bbe6 Yudhvir Singh m17 2023-04..2026-11 Jammu & Kashmir 8, Lucknow Super Giants 5, Rajasthan Royals 4
+  4 7adc2d68 Yash Singh m6 2023-05..2023-07 Malta 6
+  4 30829ea2 Yuvraj Singh m6 2022-10..2023-10 Railways 6
+  4 1a4900b4 Emanjot Singh Chahal m4 2026-11..2026-12 Punjab 4
+## lsg-abdul-samad Abdul Samad BAT IND
+  12 8e514b4c Abdul Samad m57 2022-03..2026-11 Sunrisers Hyderabad 27, Lucknow Super Giants 21, Jammu & Kashmir 9
+  12 8e554b6b Abdul Samad m30 2025-03..2026-10 Peshawar Zalmi 16, Pakistan 14
+  12 21dbacff Abdul Samad m19 2024-05..2026-05 Japan 19
+  4 62a99934 Abdul Gaffar Saqlain m12 2025-12..2026-07 Rajshahi Warriors 9, Bangladesh 3
+  4 d52b13a6 Abdul Shakoor m11 2022-05..2023-07 Romania 11
+## lsg-aiden-markram Aiden Markram BAT OS
+  12 6a26221c AK Markram m246 2022-01..2026-12 South Africa 133, Sunrisers Hyderabad 38, Sunrisers Eastern Cape 36, Lucknow Super Giants 25, Durban's Super Giants 8
+## lsg-akash-singh Akash Singh BOWL IND
+  12 b483905d Akash Singh m17 2022-10..2026-05 Chennai Super Kings 6, Lucknow Super Giants 5, Nagaland 4, Baroda 2
+  6 244048f6 Arshdeep Singh m204 2022-03..2026-12 India 118, Punjab Kings 74, Punjab 7, Kent 5
+  6 612a395c S Singh m73 2022-08..2026-10 Kenya 73
+  6 1399b39c Anmolpreet Singh m31 2022-03..2026-12 Punjab 23, Sunrisers Hyderabad 6, Mumbai Indians 2
+  6 d0d32c30 Amandeep Singh m15 2022-06..2025-04 Portugal 15
+## lsg-akshat-raghuwanshi Akshat Raghuwanshi BAT IND
+  12 d8d67045 Akshat Raghuwanshi m11 2022-10..2026-11 Madhya Pradesh 8, Lucknow Super Giants 3
+## lsg-arjun-tendulkar Arjun Tendulkar BOWL IND
+  12 44aac2f0 Arjun Tendulkar m11 2022-10..2026-05 Goa 5, Mumbai Indians 5, Lucknow Super Giants 1
+## lsg-arshin-kulkarni Arshin Kulkarni BAT IND
+  6 2d140b79 AA Kulkarni m11 2024-04..2026-11 Maharashtra 7, Lucknow Super Giants 4
+  2 d2a989fc DS Kulkarni m5 2022-10..2023-10 Mumbai 5
+## lsg-ayush-badoni Ayush Badoni BAT IND
+  12 872b03f7 A Badoni m80 2022-03..2026-12 Lucknow Super Giants 66, Delhi 14
+## lsg-deepak-chahar Deepak Chahar BOWL IND
+  6 23eeb873 DL Chahar m64 2022-01..2026-12 Mumbai Indians 22, Chennai Super Kings 18, India 15, Rajasthan 9
+  6 2ed569a0 RD Chahar m54 2022-03..2026-11 Punjab Kings 36, Rajasthan 9, Surrey 7, Sunrisers Hyderabad 1, Chennai Super Kings 1
+## lsg-digvesh-rathi Digvesh Rathi BOWL IND
+  6 13fc5c6d DS Rathi m33 2025-03..2026-12 Lucknow Super Giants 23, Delhi 10
+## lsg-dushmantha-chameera Dushmantha Chameera BOWL OS
+  12 327b58d3 PVD Chameera m137 2022-01..2026-12 Sri Lanka 65, Dubai Capitals 22, Lucknow Super Giants 12, Nondescripts Cricket Club 12, Delhi Capitals 8
+## lsg-emanjot-singh-chahal Emanjot Singh Chahal AR IND
+  14 1a4900b4 Emanjot Singh Chahal m4 2026-11..2026-12 Punjab 4
+  4 57ee1fde YS Chahal m159 2022-01..2026-11 India 46, Rajasthan Royals 46, Punjab Kings 29, Northamptonshire 26, Haryana 10
+  4 82585454 Ekansh Singh m38 2024-07..2026-09 Kent 38
+  4 e7fe505b Chandan Kumar Singh m2 2026-11..2026-11 Arunachal Pradesh 2
+## lsg-josh-inglis Josh Inglis WK OS
+  12 989889ff JP Inglis m186 2022-01..2026-12 Australia 101, Perth Scorchers 37, Western Australia 21, Punjab Kings 12, San Francisco Unicorns 9
+  6 06da3abc Jack Inglis m1 2023-10..2023-10 Chile 1
+## lsg-kuldeep-yadav Kuldeep Yadav BOWL IND
+  12 8d2c70ad Kuldeep Yadav m180 2022-02..2026-12 India 101, Delhi Capitals 66, Yorkshire 8, Uttar Pradesh 5
+  6 030f3089 K Yadav m9 2023-04..2026-11 Mizoram 7, Rajasthan Royals 2
+  6 ac23a41b Kunal Yadav m1 2026-11..2026-11 Railways 1
+  6 3f906330 Kartik Yadav m1 2026-11..2026-11 Uttar Pradesh 1
+  2 271f83cd SA Yadav m211 2022-01..2026-12 India 135, Mumbai Indians 64, Mumbai 12
+## lsg-mayank-yadav Mayank Yadav BOWL IND
+  6 b1ad996b MP Yadav m32 2022-10..2026-11 India 12, Delhi 10, Lucknow Super Giants 10
+  6 c6355538 Mayan Yadav m13 2024-12..2026-11 Janakpur Bolts 12, Nepal 1
+  6 721906a8 Mangesh Yadav m1 2026-11..2026-11 Madhya Pradesh 1
+  2 271f83cd SA Yadav m211 2022-01..2026-12 India 135, Mumbai Indians 64, Mumbai 12
+  2 8d2c70ad Kuldeep Yadav m180 2022-02..2026-12 India 101, Delhi Capitals 66, Yorkshire 8, Uttar Pradesh 5
+## lsg-mohsin-khan Mohsin Khan BOWL IND
+  12 c33d8116 Mohsin Khan m40 2022-03..2026-11 Lucknow Super Giants 31, Uttar Pradesh 9
+  6 44d6a8b8 Ayan Khan m68 2022-02..2024-10 Oman 68
+  6 7dcb9bc9 M Shahrukh Khan m62 2022-03..2026-11 Gujarat Titans 31, Punjab Kings 22, Tamil Nadu 9
+  6 d7bfcc0b Mehran Khan m30 2023-09..2024-12 Oman 30
+  6 6f14ddcb Maaz Khan m24 2022-11..2026-10 Lesotho 24
+## lsg-mukul-choudhary Mukul Choudhary BAT IND
+  6 765a4731 Mukesh Choudhary m31 2022-03..2026-11 Chennai Super Kings 24, Maharashtra 7
+  6 1c84109e MD Choudhary m20 2026-04..2026-12 Lucknow Super Giants 10, Rajasthan 10
+  2 0f60513c Akash Choudhary m7 2023-10..2026-11 Meghalaya 7
+  2 f21b0b6a Gourav Choudhury m6 2026-11..2026-11 Odisha 6
+  2 1730e08e Yuvraj Chaudhary m5 2026-11..2026-11 Uttarakhand 5
+## lsg-nicholas-pooran Nicholas Pooran WK OS
+  12 3241e3fd N Pooran m333 2022-01..2026-12 West Indies 86, Lucknow Super Giants 57, Trinbago Knight Riders 53, MI Emirates 51, MI New York 39
+  2 d83c2dbe K Pooran m11 2026-08..2026-10 St Lucia Kings 8, West Indies 3
+## lsg-prince-yadav Prince Yadav BOWL IND
+  12 80b2fb19 Prince Yadav m39 2024-12..2026-12 Lucknow Super Giants 20, India 14, Delhi 5
+  6 a5501504 AP Yadav m60 2023-07..2026-12 Thailand 60
+  6 a8307bfc PM Yadav m4 2026-11..2026-11 Chhattisgarh 4
+  6 eafd2271 Pardeep Yadav m1 2024-12..2024-12 Chandigarh 1
+  6 638ecd0d Pappu Yadav m1 2025-12..2025-12 Janakpur Bolts 1
+## lsg-raj-limbani Raj Limbani BOWL IND
+  6 04d1cdd2 R Limbani m11 2026-11..2026-12 Baroda 11
+## lsg-rohan-rana Rohan Rana AR IND
+  4 9ffb7550 Nasrulla Rana m64 2023-03..2026-10 Hong Kong 64
+  4 baf0fc26 R Rohan m25 2022-06..2025-03 Singapore 25
+  2 77b1aa15 Harshit Rana m69 2022-04..2026-12 Kolkata Knight Riders 33, India 30, Delhi 6
+  2 fb2d1dda N Rana m68 2022-03..2026-12 Kolkata Knight Riders 30, Delhi 12, Rajasthan Royals 11, Delhi Capitals 9, Uttar Pradesh 6
+  2 5318ee68 Nahid Rana m60 2023-01..2026-07 Bangladesh 30, Rangpur Riders 20, Khulna Tigers 5, Peshawar Zalmi 5
+## lsg-sam-curran Sam Curran AR OS
+  12 e94915e6 SM Curran m296 2022-04..2026-12 England 107, Surrey 65, Oval Invincibles 35, Punjab Kings 27, Desert Vipers 27
+  2 e86754b2 TK Curran m164 2022-07..2026-12 Surrey 59, Oval Invincibles 28, Desert Vipers 21, Melbourne Stars 16, Edinburgh Castle Rockers 9
+  2 1786a21b BJ Curran m42 2022-04..2026-10 Zimbabwe 26, Northamptonshire 16
+## lsg-shahbaz-ahmed Shahbaz Ahmed AR IND
+  12 f9e6e7ef Shahbaz Ahmed m58 2022-03..2026-11 Royal Challengers Bangalore 26, Sunrisers Hyderabad 16, Lucknow Super Giants 8, India 4, Bengal 4
+  6 4db71b2e Sohail Ahmed m99 2022-11..2026-12 Bahrain 99
+  6 e29e9c12 Shakeel Ahmed m76 2023-09..2026-11 Oman 76
+  6 a2f46292 KK Ahmed m60 2022-03..2026-04 Delhi Capitals 33, Chennai Super Kings 19, India 4, Rajasthan 2, Essex 2
+  6 2254ab79 Sarfraz Ahmed m30 2022-01..2024-03 Quetta Gladiators 24, Pakistan 5, B-Love Kandy 1
+## lsg-siddharth-joon Siddharth Joon WK IND
+## lsg-spencer-johnson Spencer Johnson BOWL OS
+  6 83c3e8e3 SH Johnson m105 2023-01..2026-12 Brisbane Heat 31, Australia 22, Oval Invincibles 12, South Australia 11, Los Angeles Knight Riders 9
+  4 5355e20a Johnson Singh m4 2022-10..2023-10 Manipur 4
+  2 a28a7fba A Johnson m61 2022-11..2026-10 Canada 61
+  2 a573ad7a LC Johnson m46 2022-01..2026-01 Otago 37, Otago Volts 9
+  2 917f66da TM Johnson m46 2022-01..2026-12 Wellington 19, Wellington Firebirds 12, Otago Volts 8, Otago 7
+## lsg-uday-saharan Uday Saharan BAT IND
+  6 09919b95 UP Saharan m10 2026-11..2026-12 Punjab 10
+## mi-arshdeep-singh Arshdeep Singh BOWL IND
+  12 244048f6 Arshdeep Singh m204 2022-03..2026-12 India 118, Punjab Kings 74, Punjab 7, Kent 5
+  6 612a395c S Singh m73 2022-08..2026-10 Kenya 73
+  6 1399b39c Anmolpreet Singh m31 2022-03..2026-12 Punjab 23, Sunrisers Hyderabad 6, Mumbai Indians 2
+  6 b483905d Akash Singh m17 2022-10..2026-05 Chennai Super Kings 6, Lucknow Super Giants 5, Nagaland 4, Baroda 2
+  6 d0d32c30 Amandeep Singh m15 2022-06..2025-04 Portugal 15
+## mi-ashwani-kumar Ashwani Kumar BOWL IND
+  12 d45c29b1 Ashwani Kumar m12 2022-10..2026-04 Mumbai Indians 10, Punjab 2
+  6 e23da78c NK Aneesh Kumar m29 2022-07..2026-05 Switzerland 29
+  6 2feb5b8d Akhil Kumar m27 2024-08..2026-12 Canada 27
+  6 c80b4969 Ajay Kumar m17 2025-12..2026-05 Abu Dhabi Knight Riders 12, United Arab Emirates 5
+  6 9765545f Ankit Kumar m10 2023-10..2026-11 Haryana 10
+## mi-corbin-bosch Corbin Bosch AR OS
+  12 172dff15 C Bosch m113 2022-02..2026-12 South Africa 44, MI Cape Town 17, Titans 11, Barbados Royals 10, St Kitts and Nevis Patriots 9
+  4 036b8660 BKB Corbin m15 2023-02..2025-06 Cayman Islands 15
+  2 28d6c44d E Bosch m87 2022-02..2026-12 Pretoria Capitals 29, Middlesex 14, Dolphins 13, South Africa 10, Barbados Royals 8
+## mi-divyansh-joshi Divyansh Joshi AR IND
+  6 989006c5 D Joshi m8 2022-10..2026-11 Uttar Pradesh 8
+  2 58c71b70 N Joshi m16 2024-12..2026-11 Biratnagar Kings 10, Pokhara Avengers 6
+  2 a323465c RR Joshi m7 2022-02..2024-08 Canada 7
+  2 3689dd34 JM Joshi m6 2026-11..2026-11 Uttarakhand 6
+  2 2123f6e8 Piyush Joshi m3 2022-10..2022-10 Uttarakhand 3
+## mi-jasprit-bumrah Jasprit Bumrah BOWL IND
+  12 462411b3 JJ Bumrah m148 2022-01..2026-12 India 96, Mumbai Indians 52
+## mi-jhathavedh-subramanyan Jhathavedh Subramanyan BOWL IND
+  6 eb19d010 J Subramanyan m1 2026-11..2026-11 Tamil Nadu 1
+## mi-kartik-yadav Kartik Yadav AR IND
+  12 3f906330 Kartik Yadav m1 2026-11..2026-11 Uttar Pradesh 1
+  6 8d2c70ad Kuldeep Yadav m180 2022-02..2026-12 India 101, Delhi Capitals 66, Yorkshire 8, Uttar Pradesh 5
+  6 030f3089 K Yadav m9 2023-04..2026-11 Mizoram 7, Rajasthan Royals 2
+  6 ac23a41b Kunal Yadav m1 2026-11..2026-11 Railways 1
+  2 271f83cd SA Yadav m211 2022-01..2026-12 India 135, Mumbai Indians 64, Mumbai 12
+## mi-krish-bhagat Krish Bhagat BAT IND
+  12 e48a4814 Krish Bhagat m10 2026-04..2026-12 Punjab 7, Mumbai Indians 3
+## mi-matheesha-pathirana Matheesha Pathirana BOWL OS
+  6 64839cb3 M Pathirana m112 2022-05..2026-05 Sri Lanka 34, Chennai Super Kings 32, Colombo Strikers 17, Desert Vipers 11, Nondescripts Cricket Club 8
+  2 f4000a7d SN Pathirana m16 2022-07..2026-05 Cyprus 16
+  2 dd4ab4fd S Pathirana m8 2024-05..2024-08 Kandy Customs Cricket Club 8
+## mi-mitchell-santner Mitchell Santner AR OS
+  12 e4a0deae MJ Santner m256 2022-01..2026-11 New Zealand 144, Northern Districts 22, Mumbai Indians 17, Chennai Super Kings 12, Worcestershire 12
+  4 3fb19989 MA Starc m135 2022-01..2026-12 Australia 97, Delhi Capitals 18, Kolkata Knight Riders 13, Sydney Sixers 5, New South Wales 2
+  4 86b4bf88 MJ Swepson m129 2022-01..2026-12 Queensland 69, Brisbane Heat 36, Melbourne Stars 11, Australia 9, Glamorgan 4
+## mi-naman-dhir Naman Dhir BAT IND
+  12 fffa744b Naman Dhir m64 2023-10..2026-12 Mumbai Indians 37, India 17, Punjab 10
+## mi-navpreet-singh Navpreet Singh BOWL IND
+  6 cf719840 Nirmaljit Singh m14 2025-12..2026-12 Cambodia 14
+  6 7ba6ef29 MN Singh m7 2026-11..2026-11 Mizoram 7
+  6 a3350945 Anunay Singh m1 2022-10..2022-10 Bihar 1
+  2 244048f6 Arshdeep Singh m204 2022-03..2026-12 India 118, Punjab Kings 74, Punjab 7, Kent 5
+  2 0bf15e52 Harmeet Singh m125 2023-07..2026-11 United States of America 61, Seattle Orcas 31, Sudur Paschim Royals 14, Sharjah Warriorz 10, Janakpur Bolts 7
+## mi-quinton-de-kock Quinton de Kock WK OS
+  14 372455c4 Q de Kock m270 2022-01..2026-12 South Africa 89, Durban's Super Giants 31, Lucknow Super Giants 30, Barbados Royals 28, MI New York 22
+## mi-raghu-sharma Raghu Sharma BOWL IND
+  12 5b615e7c Raghu Sharma m9 2026-05..2026-12 Mumbai Indians 6, Punjab 3
+  6 740742ef RG Sharma m195 2022-02..2026-12 India 127, Mumbai Indians 68
+  6 2278c4ca R Sharma m16 2024-02..2026-12 Singapore 16
+  6 a1cbdeeb Rohit Sharma m7 2026-06..2026-10 Indonesia 7
+  6 69c6ed39 Reyansh Sharma m5 2026-10..2026-10 Hong Kong 5
+## mi-rahul-kumar Rahul Kumar BAT IND
+  6 1a3cc554 RK Paudel m185 2022-03..2026-12 Nepal 161, Lumbini Lions 24
+  6 aba0f4a9 R Kumar m17 2024-12..2026-11 Chitwan Rhinos 17
+  6 43462314 Rohit Kumar m17 2022-07..2026-07 Romania 17
+  6 2df874e6 R Kumar m11 2022-05..2024-05 Romania 11
+  6 999a84f9 Rohit Kumar m7 2026-11..2026-11 Himachal Pradesh 7
+## mi-raj-angad-bawa Raj Angad Bawa AR IND
+  6 ba6b2f91 RA Bawa m9 2022-03..2026-05 Mumbai Indians 6, Punjab Kings 2, Chandigarh 1
+  4 b665b8cf P Raj Bahadur m5 2026-11..2026-11 Services 5
+  4 2df87089 RR Biswa m5 2026-11..2026-11 Meghalaya 5
+  4 4d528d92 Anuj Raj m3 2022-10..2022-10 Bihar 3
+  2 8ca63417 MY Bawa m8 2025-10..2026-08 Panama 8
+## mi-rohit-sharma Rohit Sharma BAT IND
+  12 740742ef RG Sharma m195 2022-02..2026-12 India 127, Mumbai Indians 68
+  12 a1cbdeeb Rohit Sharma m7 2026-06..2026-10 Indonesia 7
+  6 2278c4ca R Sharma m16 2024-02..2026-12 Singapore 16
+  6 5b615e7c Raghu Sharma m9 2026-05..2026-12 Mumbai Indians 6, Punjab 3
+  6 69c6ed39 Reyansh Sharma m5 2026-10..2026-10 Hong Kong 5
+## mi-ryan-rickelton Ryan Rickelton WK OS
+  12 e66732f8 RD Rickelton m160 2022-04..2026-12 South Africa 67, MI Cape Town 35, Mumbai Indians 26, Sunrisers Leeds 9, Lions 7
+## mi-sdnv-prasad SDNV Prasad WK IND
+  12 5b7c8d40 SDNV Prasad m11 2026-11..2026-12 Andhra 11
+## mi-shardul-thakur Shardul Thakur BOWL IND
+  12 1abb78f8 SN Thakur m105 2022-01..2026-12 India 40, Delhi Capitals 14, Mumbai 12, Kolkata Knight Riders 11, Lucknow Super Giants 10
+  6 a073f2ff S Thakur m3 2023-07..2023-07 Romania 3
+  2 4b31f3a3 Yash Thakur m36 2022-10..2026-12 Lucknow Super Giants 19, Vidarbha 10, India 4, Punjab Kings 3
+  2 2d9451cc MK Thakur m25 2024-02..2026-10 Thailand 25
+  2 93720584 G Thakur m13 2023-07..2024-08 Malta 13
+## mi-sherfane-rutherford Sherfane Rutherford BAT OS
+  12 d014d5ac SE Rutherford m253 2022-01..2026-12 West Indies 84, Desert Vipers 30, St Kitts and Nevis Patriots 21, Gujarat Titans 13, Barbados Tridents 11
+  2 0605de92 HD Rutherford m41 2022-01..2024-01 Otago 22, Otago Volts 11, Leicestershire 8
+## mi-suryakumar-yadav Suryakumar Yadav BAT IND
+  6 271f83cd SA Yadav m211 2022-01..2026-12 India 135, Mumbai Indians 64, Mumbai 12
+  6 8d2c70ad Kuldeep Yadav m180 2022-02..2026-12 India 101, Delhi Capitals 66, Yorkshire 8, Uttar Pradesh 5
+  6 ef342bdb Santosh Yadav m15 2025-11..2026-11 Kathmandu Gorkhas 14, Nepal 1
+  6 24d3786e Siddarth Yadav m3 2026-11..2026-11 Uttar Pradesh 3
+  6 33ffc3dd R Sanjay Yadav m2 2022-05..2023-10 Mumbai Indians 1, Tamil Nadu 1
+## mi-tilak-varma Tilak Varma BAT IND
+  12 b0482a1d Tilak Varma m155 2022-03..2026-11 India 75, Mumbai Indians 68, Hampshire 7, Hyderabad (India) 5
+  2 36459128 PA Varma m6 2026-11..2026-11 Hyderabad (India) 6
+  2 5438ffba K Bhagath Varma m2 2022-10..2022-10 Hyderabad (India) 2
+  2 28a6977a AM Varma m2 2025-08..2025-08 Northamptonshire 2
+## mi-will-jacks Will Jacks BAT OS
+  12 9caf69a1 WG Jacks m282 2022-01..2026-11 England 91, Surrey 77, Oval Invincibles 34, Pretoria Capitals 26, Mumbai Indians 20
+## pbks-akash-deep Akash Deep BOWL IND
+  12 0a67aec0 Akash Deep m27 2022-03..2026-12 India 12, Royal Challengers Bangalore 7, Lucknow Super Giants 6, Bengal 1, Royal Challengers Bengaluru 1
+  4 f10e94c4 AD Nath m26 2022-10..2026-12 United Arab Emirates 24, Uttar Pradesh 2
+## pbks-aman-khan Aman Khan BAT IND
+  12 378daa89 Aman Hakim Khan m25 2022-04..2026-11 Delhi Capitals 11, Puducherry 7, Mumbai 6, Kolkata Knight Riders 1
+  6 ee8f1a6d Azam Khan m122 2022-01..2026-04 Islamabad United 41, Guyana Amazon Warriors 20, Desert Vipers 17, Barbados Royals 12, Khulna Tigers 9
+  6 d2d15439 Aayan Afzal Khan m122 2022-09..2026-12 United Arab Emirates 86, Gulf Giants 35, Dubai Capitals 1
+  6 eef2536f Avesh Khan m102 2022-02..2026-11 Lucknow Super Giants 42, India 32, Rajasthan Royals 15, Madhya Pradesh 13
+  6 074acfb4 Asif Khan m94 2022-03..2025-12 United Arab Emirates 88, Gulf Giants 5, MI Emirates 1
+## pbks-azmatullah-omarzai Azmatullah Omarzai AR OS
+  12 8f6dd463 Azmatullah Omarzai m86 2022-02..2026-12 Gulf Giants 21, Rangpur Riders 17, Punjab Kings 13, Jaffna Kings 9, Gujarat Titans 7
+## pbks-ben-dwarshuis Ben Dwarshuis BOWL OS
+  12 e1b9f3a9 BJ Dwarshuis m155 2022-01..2026-12 Sydney Sixers 57, New South Wales 30, Australia 24, Worcestershire 13, Durham 8
+  4 5f26f677 BM Duckett m203 2022-01..2026-12 England 109, Nottinghamshire 39, Birmingham Phoenix 22, Trent Rockets 9, Welsh Fire 8
+  4 272d796e BR Dunk m14 2022-01..2025-01 Dubai Capitals 12, Lahore Qalandars 2
+## pbks-cooper-connolly Cooper Connolly BAT OS
+  6 fe366f34 C Connolly m111 2023-01..2026-12 Perth Scorchers 39, Australia 37, Western Australia 17, Punjab Kings 14, San Francisco Unicorns 4
+## pbks-gurnoor-singh-brar Gurnoor Singh Brar BOWL IND
+  6 99258814 Gurnoor Brar m14 2023-04..2026-12 India 13, Punjab Kings 1
+  4 c05edf8e Harpreet Brar m63 2022-03..2026-11 Punjab Kings 41, Punjab 22
+  4 e93b6c95 G Singh m51 2022-05..2026-03 United States of America 37, Suriname 13, Los Angeles Knight Riders 1
+  4 28c78fb3 Harpreet Singh m37 2022-10..2026-12 United Arab Emirates 25, Punjab Kings 5, Chhattisgarh 4, Madhya Pradesh 3
+  4 5b351aff Pratik Singh Bais m30 2023-10..2026-08 Mexico 30
+## pbks-hardik-pandya Hardik Pandya AR IND
+  12 dbe50b21 HH Pandya m185 2022-03..2026-05 India 113, Mumbai Indians 39, Gujarat Titans 31, Baroda 2
+  6 5b8c830e KH Pandya m99 2022-03..2026-12 Lucknow Super Giants 43, Royal Challengers Bengaluru 31, Baroda 20, Warwickshire 5
+## pbks-harnoor-pannu Harnoor Pannu BAT IND
+## pbks-harpreet-brar Harpreet Brar BOWL IND
+  12 c05edf8e Harpreet Brar m63 2022-03..2026-11 Punjab Kings 41, Punjab 22
+  4 28c78fb3 Harpreet Singh m37 2022-10..2026-12 United Arab Emirates 25, Punjab Kings 5, Chhattisgarh 4, Madhya Pradesh 3
+  2 99258814 Gurnoor Brar m14 2023-04..2026-12 India 13, Punjab Kings 1
+  2 45d0af7e R Brar m4 2024-06..2024-06 Cyprus 4
+## pbks-kartik-chadha Kartik Chadha BOWL IND
+  6 a0b59259 K Chadha m3 2026-11..2026-11 Punjab 3
+  2 93a77ad4 M Chadha m14 2024-11..2025-06 Cambodia 14
+## pbks-marcus-stoinis Marcus Stoinis BAT OS
+  12 d9273ee7 MP Stoinis m262 2022-01..2026-12 Australia 75, Melbourne Stars 44, Lucknow Super Giants 40, Punjab Kings 27, Texas Super Kings 16
+## pbks-musheer-khan Musheer Khan BAT IND
+  12 d621b427 Musheer Khan m10 2025-05..2026-12 Mumbai 9, Punjab Kings 1
+  6 44d6a8b8 Ayan Khan m68 2022-02..2024-10 Oman 68
+  6 7dcb9bc9 M Shahrukh Khan m62 2022-03..2026-11 Gujarat Titans 31, Punjab Kings 22, Tamil Nadu 9
+  6 c33d8116 Mohsin Khan m40 2022-03..2026-11 Lucknow Super Giants 31, Uttar Pradesh 9
+  6 d7bfcc0b Mehran Khan m30 2023-09..2024-12 Oman 30
+## pbks-nikhil-chaudhary Nikhil Chaudhary AR OS
+  12 1f84183a Nikhil Chaudhary m81 2023-12..2026-12 Hobart Hurricanes 34, Tasmania 20, Washington Freedom 10, Australia 8, Southern Brave 7
+  2 465fd722 A Chaudhary m14 2023-10..2026-12 Singapore 14
+  2 e53af640 Shivam Chaudhary m11 2022-10..2026-11 Railways 11
+  2 24c1844e S Chaudhary m9 2022-05..2025-06 Czech Republic 9
+  2 2b5d1312 Rishabh Chaudhary m7 2026-11..2026-11 Bengal 7
+## pbks-prabhsimran-singh Prabhsimran Singh WK IND
+  12 9418198b P Simran Singh m79 2022-04..2026-12 Punjab Kings 61, Punjab 18
+  6 78fcc740 Pavandeep Singh m82 2022-03..2026-10 Malaysia 82
+  6 d2e67105 Pargat Singh m60 2022-11..2026-08 Canada 60
+  6 f9900488 P Prafullomani m8 2022-10..2026-11 Manipur 8
+  6 f9f21866 Pratham Singh m7 2022-10..2023-10 Railways 7
+## pbks-priyansh-arya Priyansh Arya BAT IND
+  12 b5797845 Priyansh Arya m47 2023-10..2026-12 Punjab Kings 31, Delhi 16
+## pbks-richard-gleeson Richard Gleeson BOWL OS
+  12 402f8494 RJ Gleeson m122 2022-05..2026-12 Lancashire 16, Birmingham Bears 13, Sunrisers Eastern Cape 13, London Spirit 11, Gulf Giants 10
+## pbks-shashank-singh Shashank Singh BAT IND
+  12 26989d80 Shashank Singh m64 2022-04..2026-11 Punjab Kings 44, Sunrisers Hyderabad 10, Puducherry 6, Chhattisgarh 4
+  12 df962d7e Shashank Singh m1 2026-11..2026-11 Bengal 1
+  6 9418198b P Simran Singh m79 2022-04..2026-12 Punjab Kings 61, Punjab 18
+  6 612a395c S Singh m73 2022-08..2026-10 Kenya 73
+  6 c9945bdf Simi Singh m32 2022-02..2023-09 Leinster Lightning 18, Ireland 14
+## pbks-shreyas-iyer Shreyas Iyer BAT IND
+  12 85ec8e33 SS Iyer m183 2022-01..2026-12 India 114, Punjab Kings 32, Kolkata Knight Riders 28, Mumbai 9
+  2 a24be938 VR Iyer m81 2022-01..2026-05 Kolkata Knight Riders 51, India 8, Lancashire 8, Madhya Pradesh 7, Royal Challengers Bengaluru 7
+  2 43247512 Vinay Iyer m2 2022-10..2022-10 Japan 2
+## pbks-tejasvi-dahiya Tejasvi Dahiya WK IND
+  6 f12fe2a1 T Dahiya m12 2026-05..2026-12 Delhi 10, Kolkata Knight Riders 2
+  2 c10c625d PA Dahiya m1 2022-10..2022-10 Haryana 1
+## pbks-trent-boult Trent Boult BOWL OS
+  12 a818c1be TA Boult m220 2022-01..2026-12 New Zealand 41, Rajasthan Royals 41, MI New York 37, MI Emirates 22, MI Cape Town 21
+## pbks-vishnu-vinod Vishnu Vinod BAT IND
+  12 0494fa6e Vishnu Vinod m16 2022-10..2026-12 Keralam 10, Mumbai Indians 3, Kerala 2, Punjab Kings 1
+  4 8f77af6b Vinod Kumar m1 2023-11..2023-11 Kerala 1
+  2 033e9d59 Arjun Vinod m27 2022-07..2026-05 Switzerland 27
+  2 8a99caa9 Ashwin Vinod m25 2022-07..2026-06 Switzerland 25
+## pbks-vyshak-vijaykumar Vyshak Vijaykumar BOWL IND
+  4 54e52590 Vijaykumar Vyshak m34 2022-11..2026-11 Punjab Kings 15, Karnataka 8, Royal Challengers Bangalore 7, Royal Challengers Bengaluru 4
+## pbks-xavier-bartlett Xavier Bartlett BOWL OS
+  12 3b53243a XC Bartlett m141 2022-01..2026-11 Brisbane Heat 38, Australia 37, Queensland 25, San Francisco Unicorns 20, Punjab Kings 13
+  2 e2caec46 GA Bartlett m105 2022-06..2026-09 Northamptonshire 73, Somerset 32
+  2 6b7f9d9d John Bartlett m2 2023-10..2023-10 Chile 2
+## pbks-yash-thakur Yash Thakur BOWL IND
+  12 4b31f3a3 Yash Thakur m36 2022-10..2026-12 Lucknow Super Giants 19, Vidarbha 10, India 4, Punjab Kings 3
+  4 f992c8da Yash Talati m1 2022-09..2022-09 Kenya 1
+  2 1abb78f8 SN Thakur m105 2022-01..2026-12 India 40, Delhi Capitals 14, Mumbai 12, Kolkata Knight Riders 11, Lucknow Super Giants 10
+  2 2d9451cc MK Thakur m25 2024-02..2026-10 Thailand 25
+  2 93720584 G Thakur m13 2023-07..2024-08 Malta 13
+## pbks-yuzvendra-chahal Yuzvendra Chahal BOWL IND
+  12 57ee1fde YS Chahal m159 2022-01..2026-11 India 46, Rajasthan Royals 46, Punjab Kings 29, Northamptonshire 26, Haryana 10
+  2 1a4900b4 Emanjot Singh Chahal m4 2026-11..2026-12 Punjab 4
+## rcb-abhinandan-singh Abhinandan Singh BOWL IND
+  12 82c10dac Abhinandan Singh m4 2026-03..2026-11 Royal Challengers Bengaluru 3, Uttar Pradesh 1
+  6 244048f6 Arshdeep Singh m204 2022-03..2026-12 India 118, Punjab Kings 74, Punjab 7, Kent 5
+  6 612a395c S Singh m73 2022-08..2026-10 Kenya 73
+  6 1399b39c Anmolpreet Singh m31 2022-03..2026-12 Punjab 23, Sunrisers Hyderabad 6, Mumbai Indians 2
+  6 b483905d Akash Singh m17 2022-10..2026-05 Chennai Super Kings 6, Lucknow Super Giants 5, Nagaland 4, Baroda 2
+## rcb-badal-rawat Badal Rawat BOWL IND
+  12 5b437ef5 Badal Rawat m7 2026-11..2026-11 Puducherry 7
+  2 c8f5f961 Anuj Rawat m34 2022-03..2026-11 Royal Challengers Bangalore 17, Delhi 12, Royal Challengers Bengaluru 5
+  2 7e435410 Shashwat Rawat m12 2024-12..2026-12 Baroda 12
+  2 cda3625c D Rawat m8 2024-04..2025-04 Costa Rica 8
+  2 2b801189 Mayank Rawat m5 2024-12..2026-11 Delhi 4, Mumbai Indians 1
+## rcb-bhuvneshwar-kumar Bhuvneshwar Kumar BOWL IND
+  12 2e81a32d B Kumar m124 2022-01..2026-11 Sunrisers Hyderabad 44, India 38, Royal Challengers Bengaluru 30, Uttar Pradesh 12
+  6 c821e504 Bipin Kumar m10 2023-09..2025-04 Qatar 10
+  6 85e6ccde Babul Kumar m2 2022-10..2022-10 Bihar 2
+  6 95b9b36c Biki Kumar m1 2026-11..2026-11 Arunachal Pradesh 1
+  4 601398c4 Bikramkumar Das m8 2022-10..2026-11 Tripura 8
+## rcb-devdutt-padikkal Devdutt Padikkal BAT IND
+  12 2c25d4f5 D Padikkal m70 2022-03..2026-12 Rajasthan Royals 28, Royal Challengers Bengaluru 26, Lucknow Super Giants 7, India 6, Karnataka 3
+## rcb-jacob-duffy Jacob Duffy BOWL OS
+  6 dadbdb68 JA Duffy m153 2022-01..2026-12 New Zealand 81, Otago Volts 21, Otago 21, Worcestershire 13, Northern Superchargers 7
+## rcb-jitesh-sharma Jitesh Sharma WK IND
+  6 800d2d97 JM Sharma m100 2022-04..2026-12 Punjab Kings 40, Royal Challengers Bengaluru 31, India 13, Baroda 10, Vidarbha 6
+  4 ce820073 Sandeep Sharma m48 2022-03..2026-11 Rajasthan Royals 38, Punjab Kings 5, Chandigarh 5
+  4 119678fd KV Sharma m29 2022-10..2025-05 Royal Challengers Bengaluru 9, Railways 7, Royal Challengers Bangalore 7, Mumbai Indians 6
+  2 740742ef RG Sharma m195 2022-02..2026-12 India 127, Mumbai Indians 68
+  2 f29185a1 Abhishek Sharma m156 2022-03..2026-12 Sunrisers Hyderabad 70, India 69, Punjab 17
+## rcb-jordan-cox Jordan Cox BAT OS
+  6 ff154ecd JM Cox m223 2022-04..2026-12 Kent 50, Essex 43, England 29, Oval Invincibles 29, Gulf Giants 22
+  4 ffe699c0 CJ Jordan m223 2022-01..2026-12 Surrey 57, Southern Brave 31, Hobart Hurricanes 31, England 25, Gulf Giants 24
+  2 324a6ee1 OB Cox m155 2022-04..2026-09 Leicestershire 105, Worcestershire 47, Trent Rockets 3
+## rcb-josh-hazlewood Josh Hazlewood BOWL OS
+  12 03806cf8 JR Hazlewood m143 2022-02..2026-10 Australia 101, Royal Challengers Bengaluru 25, Royal Challengers Bangalore 15, New South Wales 2
+## rcb-kanishk-chouhan Kanishk Chouhan BOWL IND
+  6 4014f320 K Chouhan m5 2026-11..2026-11 Haryana 5
+  2 a64608ec Rishabh Chouhan m3 2023-10..2023-10 Madhya Pradesh 3
+## rcb-krunal-pandya Krunal Pandya AR IND
+  6 5b8c830e KH Pandya m99 2022-03..2026-12 Lucknow Super Giants 43, Royal Challengers Bengaluru 31, Baroda 20, Warwickshire 5
+  2 dbe50b21 HH Pandya m185 2022-03..2026-05 India 113, Mumbai Indians 39, Gujarat Titans 31, Baroda 2
+## rcb-manvanth-kumar Manvanth Kumar AR IND
+  6 b4296080 Milind Kumar m89 2023-07..2026-10 United States of America 58, Texas Super Kings 24, Kathmandu Gorkhas 7
+  6 2cffab74 Mukesh Kumar m74 2023-04..2026-11 Delhi Capitals 42, India 23, Bengal 8, Nottinghamshire 1
+  6 73aee6dd L Manvanth Kumar m7 2026-11..2026-11 Karnataka 7
+  6 404bd4e2 Mayank Kumar m7 2026-11..2026-11 Bihar 7
+  6 c1c47acd MR Kumar m6 2025-10..2026-02 United Arab Emirates 6
+## rcb-nuwan-thushara Nuwan Thushara BOWL OS
+  6 ee1b6c27 N Thushara m95 2022-02..2026-10 Sri Lanka 32, Colombo Cricket Club 12, Galle Gladiators 9, Kandy Royals 9, Jaffna Kings 7
+## rcb-phil-salt Phil Salt BAT OS
+  6 3d284ca3 PD Salt m289 2022-01..2026-12 England 99, Lancashire 55, Manchester Originals 36, Pretoria Capitals 20, Royal Challengers Bengaluru 19
+## rcb-pratyush-kumar Pratyush Kumar BOWL IND
+  12 87657dc6 Pratyush Kumar m3 2026-11..2026-11 Jharkhand 3
+  6 8998a68f Sumit Kumar m15 2022-10..2026-11 Haryana 11, Delhi Capitals 4
+  6 e6b3c3cc Parveen Kumar m14 2024-04..2025-05 Canada 14
+  6 7a27bee5 Parvindar Kumar m10 2023-09..2024-04 Kuwait 10
+  6 cca2aa1a Pankaj Kumar m7 2026-11..2026-11 Jharkhand 7
+## rcb-rajat-patidar Rajat Patidar BAT IND
+  12 c740ea83 RM Patidar m73 2022-04..2026-11 Royal Challengers Bengaluru 45, Madhya Pradesh 16, Royal Challengers Bangalore 8, India 4
+  2 6b71b6d0 PG Patidar m3 2026-11..2026-12 Baroda 3
+  2 7ae8e7a3 SM Patidar m2 2022-10..2022-10 Madhya Pradesh 2
+## rcb-rasikh-dar Rasikh Dar BOWL IND
+  2 557550a4 Hamza Dar m32 2022-04..2026-08 Spain 32
+  2 7c3c0337 Auqib Nabi m13 2023-10..2026-11 India 5, Delhi Capitals 5, Surrey 2, Jammu & Kashmir 1
+## rcb-romario-shepherd Romario Shepherd AR OS
+  6 c5aef772 R Shepherd m271 2022-01..2026-12 West Indies 111, Guyana Amazon Warriors 57, MI Emirates 30, Royal Challengers Bengaluru 23, Joburg Super Kings 17
+## rcb-shahrukh-khan Shahrukh Khan BAT IND
+  12 7dcb9bc9 M Shahrukh Khan m62 2022-03..2026-11 Gujarat Titans 31, Punjab Kings 22, Tamil Nadu 9
+  6 9de62878 Shadab Khan m213 2022-01..2026-12 Pakistan 80, Islamabad United 52, Desert Vipers 13, Yorkshire 12, Sussex 12
+  6 f310704c Shiraz Khan m57 2022-08..2026-12 Kuwait 57
+  6 21afb939 Shoaib Khan m54 2022-02..2024-10 Oman 54
+  6 f088b960 SN Khan m42 2022-04..2026-12 Mumbai 18, Delhi Capitals 10, Chennai Super Kings 8, India 6
+## rcb-suyash-sharma Suyash Sharma BOWL IND
+  12 9440ef41 Suyash Sharma m55 2023-04..2026-12 Royal Challengers Bengaluru 26, Delhi 16, Kolkata Knight Riders 13
+  6 ce820073 Sandeep Sharma m48 2022-03..2026-11 Rajasthan Royals 38, Punjab Kings 5, Chandigarh 5
+  6 cec44e08 SM Sharma m25 2023-01..2025-05 United Arab Emirates 14, Gulf Giants 11
+  6 5bdeeed4 Shivam Sharma m21 2025-04..2026-12 Canada 21
+  6 0ebaa16a SS Sharma m17 2023-10..2026-12 Baroda 17
+## rcb-tim-david Tim David BAT OS
+  12 f1f99156 TH David m303 2022-01..2026-12 Australia 68, Hobart Hurricanes 49, Mumbai Indians 37, Royal Challengers Bengaluru 28, Lancashire 17
+## rcb-tom-curran Tom Curran AR OS
+  12 e86754b2 TK Curran m164 2022-07..2026-12 Surrey 59, Oval Invincibles 28, Desert Vipers 21, Melbourne Stars 16, Edinburgh Castle Rockers 9
+  4 2318ba22 TLW Cooper m26 2022-01..2023-04 Netherlands 24, Brisbane Heat 2
+  4 859d95bb TL O'Connell m4 2022-01..2024-12 Melbourne Stars 3, Chittagong Kings 1
+  2 e94915e6 SM Curran m296 2022-04..2026-12 England 107, Surrey 65, Oval Invincibles 35, Punjab Kings 27, Desert Vipers 27
+  2 1786a21b BJ Curran m42 2022-04..2026-10 Zimbabwe 26, Northamptonshire 16
+## rcb-venkatesh-iyer Venkatesh Iyer BAT IND
+  12 a24be938 VR Iyer m81 2022-01..2026-05 Kolkata Knight Riders 51, India 8, Lancashire 8, Madhya Pradesh 7, Royal Challengers Bengaluru 7
+  6 43247512 Vinay Iyer m2 2022-10..2022-10 Japan 2
+  2 85ec8e33 SS Iyer m183 2022-01..2026-12 India 114, Punjab Kings 32, Kolkata Knight Riders 28, Mumbai 9
+## rcb-vicky-ostwal Vicky Ostwal BOWL IND
+  6 996e8568 VK Ostwal m6 2026-11..2026-11 Maharashtra 6
+## rcb-virat-kohli Virat Kohli BAT IND
+  12 ba607b88 V Kohli m196 2022-01..2026-12 India 120, Royal Challengers Bengaluru 46, Royal Challengers Bangalore 30
+  2 40caa465 T Kohli m3 2022-10..2022-10 Mizoram 3
+## rcb-yash-dayal Yash Dayal BOWL IND
+  12 7210d461 Yash Dayal m55 2022-04..2026-11 Royal Challengers Bengaluru 29, Gujarat Titans 14, Uttar Pradesh 12
+  6 990f1424 YP Dayal m14 2024-12..2026-03 Suriname 14
+## rr-aman-rao-perala Aman Rao Perala BAT IND
+  4 c57f5c4c AA Rao m9 2025-05..2026-08 Gloucestershire 9
+  4 d25e7bb5 Aman Rao m6 2026-11..2026-11 Hyderabad (India) 6
+  4 13dd2a4b Pankaj Rao m1 2022-10..2022-10 Chhattisgarh 1
+## rr-brijesh-sharma Brijesh Sharma BOWL IND
+  12 133bbd61 Brijesh Sharma m20 2026-03..2026-11 Rajasthan Royals 13, Jammu & Kashmir 7
+  6 947ceca5 BP Sharma m15 2024-12..2026-11 Karnali Yaks 15
+  6 2314745e Bharat Sharma m3 2022-10..2022-10 Puducherry 3
+  4 ce820073 Sandeep Sharma m48 2022-03..2026-11 Rajasthan Royals 38, Punjab Kings 5, Chandigarh 5
+  4 119678fd KV Sharma m29 2022-10..2025-05 Royal Challengers Bengaluru 9, Railways 7, Royal Challengers Bangalore 7, Mumbai Indians 6
+## rr-dasun-shanaka Dasun Shanaka BAT OS
+  12 3ff033bb MD Shanaka m229 2022-01..2026-12 Sri Lanka 114, Dubai Capitals 33, Seattle Orcas 12, Galle Gallants 11, Galle Titans 10
+## rr-dhruv-jurel Dhruv Jurel WK IND
+  12 bcf325d2 Dhruv Jurel m79 2023-04..2026-12 Rajasthan Royals 57, India 17, Uttar Pradesh 5
+## rr-donovan-ferreira Donovan Ferreira BAT OS
+  12 f0af99a7 D Ferreira m165 2022-02..2026-12 Joburg Super Kings 40, Titans 27, South Africa 22, Texas Super Kings 19, Oval Invincibles 18
+## rr-jj-basson JJ Basson BOWL OS
+  2 fb8389e6 L Basson m1 2026-04..2026-04 Namibia 1
+## rr-james-coles James Coles AR OS
+  6 9c643d7b JM Coles m152 2022-04..2026-12 Sussex 118, Southern Brave 16, London Spirit 8, Sunrisers Eastern Cape 6, England 4
+## rr-jofra-archer Jofra Archer BOWL OS
+  12 5574750c JC Archer m139 2023-01..2026-12 England 77, Rajasthan Royals 28, Southern Brave 21, MI Cape Town 6, Mumbai Indians 5
+  2 1bcdaf62 MW Archer m1 2026-01..2026-01 Melbourne Renegades 1
+## rr-kodimela-himateja Kodimela Himateja BAT IND
+  6 7bdcc4d2 KM Himateja m6 2026-11..2026-11 Hyderabad (India) 6
+## rr-lhuan-dre-pretorius Lhuan-dre Pretorius BAT OS
+  14 60aa2db3 LG Pretorius m83 2024-09..2026-12 South Africa 25, Paarl Royals 24, San Francisco Unicorns 12, Titans 8, London Spirit 8
+  6 11614d87 D Pretorius m138 2022-01..2026-09 Guyana Amazon Warriors 49, Durban's Super Giants 21, South Africa 13, Galle Marvels 10, North West 7
+  2 54c2b697 M Pretorius m88 2022-02..2026-09 Somerset 40, Knights 12, Pretoria Capitals 12, Jamaica Tallawahs 10, Durham 9
+  2 8ff85f5c R Pretorius m41 2022-05..2026-07 Northern Knights 41
+## rr-manimaran-siddharth Manimaran Siddharth BOWL IND
+  6 cf0ccafa M Siddharth m14 2024-03..2026-11 Lucknow Super Giants 9, Tamil Nadu 5
+  2 80de053e B Siddharth m9 2024-10..2026-05 Oman 9
+  2 330bc788 Krishnamurthy Siddharth m2 2023-10..2023-10 Goa 2
+## rr-mohammed-shami Mohammed Shami BOWL IND
+  12 8cf9814c Mohammed Shami m110 2022-01..2026-11 India 46, Gujarat Titans 33, Lucknow Super Giants 13, Bengal 9, Sunrisers Hyderabad 9
+  4 2f49c897 Mohammed Siraj m177 2022-01..2026-12 India 101, Gujarat Titans 32, Royal Challengers Bangalore 29, Royal Challengers Bengaluru 14, Warwickshire 1
+  4 e6409ae1 Mohammed Sameer m3 2026-06..2026-06 Bahrain 3
+  4 8dfc706f Shoaib Mohammed Khan m1 2022-10..2022-10 Andhra 1
+  4 88a4a356 Nazim Siddiqui m1 2026-11..2026-11 Jharkhand 1
+## rr-nahid-rana Nahid Rana BOWL OS
+  12 5318ee68 Nahid Rana m60 2023-01..2026-07 Bangladesh 30, Rangpur Riders 20, Khulna Tigers 5, Peshawar Zalmi 5
+  6 fb2d1dda N Rana m68 2022-03..2026-12 Kolkata Knight Riders 30, Delhi 12, Rajasthan Royals 11, Delhi Capitals 9, Uttar Pradesh 6
+  6 9ffb7550 Nasrulla Rana m64 2023-03..2026-10 Hong Kong 64
+  2 77b1aa15 Harshit Rana m69 2022-04..2026-12 Kolkata Knight Riders 33, India 30, Delhi 6
+  2 0b7363da Mehedi Hasan Rana m30 2022-01..2026-01 Chattogram Challengers 10, Noakhali Express 9, Fortune Barishal 8, Dhaka Capitals 3
+## rr-nandre-burger Nandre Burger BOWL OS
+  6 465aa633 N Burger m84 2022-10..2026-06 Joburg Super Kings 23, South Africa 23, Rajasthan Royals 18, Texas Super Kings 8, Western Province 5
+## rr-pukhraj-mann Pukhraj Mann BAT IND
+  12 4a9a8c3d Pukhraj Mann m9 2022-10..2026-11 Himachal Pradesh 7, Punjab 2
+  2 4b9c5074 A Mann m2 2025-11..2025-11 Northern Districts 2
+  2 6eb146d2 Gurkeerat Singh m1 2023-10..2023-10 Punjab 1
+## rr-ravi-bishnoi Ravi Bishnoi BOWL IND
+  12 df064e1a Ravi Bishnoi m123 2022-02..2026-11 Lucknow Super Giants 54, India 49, Gujarat 9, Rajasthan Royals 9, Rajasthan 2
+  6 eaadb041 Raman Bishnoi m2 2026-11..2026-11 Chandigarh 2
+  4 7ca5e05d RS Bopara m118 2022-01..2026-11 Northamptonshire 31, Sussex 27, Chitwan Rhinos 22, London Spirit 13, Colombo Stars 10
+  4 99fdf8c9 RB Bishnoi Jr m2 2023-10..2023-10 Meghalaya 2
+  2 e793a8ed Chaitanya Bishnoi m6 2022-10..2023-07 San Francisco Unicorns 5, Haryana 1
+## rr-ravindra-jadeja Ravindra Jadeja AR IND
+  12 fe93fd9d RA Jadeja m166 2022-02..2026-12 India 98, Chennai Super Kings 54, Rajasthan Royals 14
+  2 d330f9b9 Dharmendrasinh Jadeja m13 2022-10..2026-11 Saurashtra 9, Chhattisgarh 4
+  2 d30c6f81 Vishvaraj Jadeja m13 2022-10..2026-11 Saurashtra 13
+  2 c0c4b2e9 Aditya Jadeja m3 2023-10..2023-10 Saurashtra 3
+## rr-riyan-parag Riyan Parag AR IND
+  12 04a418e8 R Parag m83 2022-03..2026-05 Rajasthan Royals 67, India 10, Assam 6
+## rr-sandeep-sharma Sandeep Sharma BOWL IND
+  12 ce820073 Sandeep Sharma m48 2022-03..2026-11 Rajasthan Royals 38, Punjab Kings 5, Chandigarh 5
+  6 9440ef41 Suyash Sharma m55 2023-04..2026-12 Royal Challengers Bengaluru 26, Delhi 16, Kolkata Knight Riders 13
+  6 cec44e08 SM Sharma m25 2023-01..2025-05 United Arab Emirates 14, Gulf Giants 11
+  6 5bdeeed4 Shivam Sharma m21 2025-04..2026-12 Canada 21
+  6 0ebaa16a SS Sharma m17 2023-10..2026-12 Baroda 17
+## rr-shubham-dubey Shubham Dubey BAT IND
+  12 6b2ff18f SB Dubey m33 2022-10..2026-12 Rajasthan Royals 20, Vidarbha 13
+  6 11061889 SR Dubey m11 2026-05..2026-12 Vidarbha 7, Kolkata Knight Riders 4
+  4 a4e37e47 S Dube m155 2022-03..2026-12 Chennai Super Kings 68, India 66, Mumbai 21
+  2 25228673 Harsh Dubey m17 2022-10..2026-12 Sunrisers Hyderabad 11, Vidarbha 6
+  2 ed5a5510 P Dubey m8 2023-05..2026-11 Karnataka 6, Delhi Capitals 1, Punjab Kings 1
+## rr-sushant-mishra Sushant Mishra BOWL IND
+  6 92500ad5 SS Mishra m8 2026-05..2026-11 Jharkhand 6, Rajasthan Royals 2
+  4 3fa5672e P Mishra m44 2022-05..2026-08 Bulgaria 44
+  2 6b19d823 A Mishra m12 2022-10..2024-04 Lucknow Super Giants 8, Haryana 4
+  2 507dd87f Gaurav Mishra m12 2022-05..2023-07 Romania 12
+  2 43e2e8c3 Neeraj Mishra m7 2025-06..2026-06 Czech Republic 7
+## rr-vaibhav-sooryavanshi Vaibhav Sooryavanshi BAT IND
+## rr-vikalp-tiwari Vikalp Tiwari AR IND
+  12 16e94e65 Vikalp Tiwari m6 2026-11..2026-11 Chhattisgarh 6
+  2 cab3f89a Gaurav Tiwari m26 2024-05..2026-05 Indonesia 26
+  2 97f44626 NK Tiwari m11 2022-07..2024-06 Cyprus 11
+  2 12d57ebd Abhisekh Tiwari m10 2025-11..2026-11 Janakpur Bolts 7, Pokhara Avengers 3
+  2 fb5f69e4 M Tiwari m5 2025-05..2026-05 Delhi Capitals 5
+## rr-yash-raj-punja Yash Raj Punja BOWL IND
+  14 02dfebbe Yash Raj Punja m11 2026-04..2026-11 Rajasthan Royals 8, Karnataka 3
+  4 b665b8cf P Raj Bahadur m5 2026-11..2026-11 Services 5
+  4 8d280b24 Prithvi Raj m4 2026-11..2026-11 Bihar 4
+  4 cfa4bd2b Y Prithvi Raj m1 2023-10..2023-10 Andhra 1
+  4 5e941faa YV Rathod m1 2026-11..2026-11 Vidarbha 1
+## rr-yashasvi-jaiswal Yashasvi Jaiswal BAT IND
+  6 6c19c6e5 YBK Jaiswal m134 2022-03..2026-12 Rajasthan Royals 69, India 56, Mumbai 9
+  2 355c487c TB Jaiswal m5 2026-11..2026-11 Uttarakhand 5
+  2 763abbaf Mickil Jaiswal m3 2022-10..2022-10 Hyderabad (India) 3
+  2 297b2240 AV Jaiswal m1 2023-10..2023-10 Arunachal Pradesh 1
+## srh-abhilash-shetty Abhilash Shetty BOWL IND
+  12 6b3fb8f8 Abhilash Shetty m5 2026-11..2026-11 Karnataka 5
+  6 d0bec581 AR Shetty m25 2025-08..2026-09 Lancashire 25
+  6 94759472 Adhitya Shetty m2 2023-06..2024-02 United Arab Emirates 1, Abu Dhabi Knight Riders 1
+  2 65cfc56b DK Shetty m27 2023-11..2026-10 Indonesia 27
+  2 dd968a7b Naveena Shetty m10 2025-11..2025-12 Bahrain 10
+## srh-abhishek-sharma Abhishek Sharma BAT IND
+  12 f29185a1 Abhishek Sharma m156 2022-03..2026-12 Sunrisers Hyderabad 70, India 69, Punjab 17
+  6 5661ef90 A Sharma m49 2023-04..2026-11 United Arab Emirates 49
+  6 84d9c311 Ashutosh Sharma m47 2023-10..2026-11 Delhi Capitals 21, Punjab Kings 11, Hampshire 7, Gujarat 5, Railways 3
+  6 14e1fdab Amar Sharma m18 2022-05..2025-05 Malta 18
+  6 f28ae037 A Sharma m13 2025-05..2026-08 Northamptonshire 13
+## srh-abishek-porel Abishek Porel WK IND
+  12 ad3b6e95 Abishek Porel m46 2023-04..2026-11 Delhi Capitals 36, Bengal 10
+  2 fdf7491e IC Porel m1 2023-10..2023-10 Bengal 1
+## srh-aniket-verma Aniket Verma BAT IND
+  12 a3b0600d Aniket Verma m30 2025-03..2026-11 Sunrisers Hyderabad 24, Madhya Pradesh 6
+  6 8e9a5d20 A Verma m4 2022-01..2022-01 Northern Districts 4
+  2 26b6a4e9 SL Verma m30 2022-10..2026-12 Uganda 22, Himachal Pradesh 5, Pokhara Avengers 3
+  2 38c0d699 Nakul Verma m2 2023-10..2023-10 Meghalaya 2
+## srh-bailapudi-yeswanth Bailapudi Yeswanth BOWL IND
+  6 13343b2e B Yeswanth m11 2026-11..2026-12 Andhra 11
+## srh-brydon-carse Brydon Carse AR OS
+  6 cad40f5e BA Carse m118 2022-05..2026-09 England 55, Durham 38, Sunrisers Eastern Cape 9, Sunrisers Leeds 9, Northern Superchargers 7
+## srh-eshan-malinga Eshan Malinga BOWL OS
+  6 5750bcb4 E Malinga m83 2024-06..2026-10 Sri Lanka 30, Sunrisers Hyderabad 22, Bloomfield Cricket and Athletic Club 14, Galle Gallants 10, Ragama Cricket Club 3
+  2 79eb117d LN Malinga m16 2022-12..2026-02 Ragama Cricket Club 11, Nugegoda Sports Welfare Club 4, Galle Gladiators 1
+## srh-harsh-dubey Harsh Dubey BOWL IND
+  12 25228673 Harsh Dubey m17 2022-10..2026-12 Sunrisers Hyderabad 11, Vidarbha 6
+  4 a4e37e47 S Dube m155 2022-03..2026-12 Chennai Super Kings 68, India 66, Mumbai 21
+  2 6b2ff18f SB Dubey m33 2022-10..2026-12 Rajasthan Royals 20, Vidarbha 13
+  2 11061889 SR Dubey m11 2026-05..2026-12 Vidarbha 7, Kolkata Knight Riders 4
+  2 ed5a5510 P Dubey m8 2023-05..2026-11 Karnataka 6, Delhi Capitals 1, Punjab Kings 1
+## srh-heinrich-klaasen Heinrich Klaasen WK OS
+  12 235c2bb6 H Klaasen m255 2022-02..2026-12 South Africa 67, Sunrisers Hyderabad 57, Durban's Super Giants 40, Seattle Orcas 24, Titans 14
+## srh-ishan-kishan Ishan Kishan WK IND
+  12 752f7486 Ishan Kishan m169 2022-02..2026-12 India 94, Mumbai Indians 44, Sunrisers Hyderabad 29, Nottinghamshire 2
+  4 ca82673d L Kishan Singha m9 2022-10..2026-11 Manipur 9
+## srh-khaleel-ahmed Khaleel Ahmed BOWL IND
+  6 5dbdecf1 Khaled Ahmed m73 2022-01..2026-12 Bangladesh 23, Fortune Barishal 17, Chittagong Kings 14, Sylhet Titans 9, Khulna Tigers 7
+  6 a2f46292 KK Ahmed m60 2022-03..2026-04 Delhi Capitals 33, Chennai Super Kings 19, India 4, Rajasthan 2, Essex 2
+  6 723ca856 Khizer Ahmed m40 2022-04..2026-07 Norway 40
+  6 2619e00c Kasir Ahmed m7 2025-08..2026-07 Hungary 7
+  6 0ad1b607 Khalil Ahmed m3 2026-04..2026-04 Quetta Gladiators 3
+## srh-krains-fuletra Krains Fuletra BOWL IND
+  6 49c05e35 KB Fuletra m7 2026-11..2026-11 Saurashtra 7
+## srh-nathan-ellis Nathan Ellis BOWL OS
+  12 9eb1455b NT Ellis m195 2022-01..2026-09 Australia 63, Hobart Hurricanes 44, Hampshire 29, London Spirit 22, Tasmania 14
+## srh-nitish-kumar-reddy Nitish Kumar Reddy AR IND
+  8 aad0c365 Nithish Kumar Reddy m74 2023-05..2026-12 Sunrisers Hyderabad 42, India 30, Andhra 2
+  6 0e694d74 K Revanth Reddy m2 2026-11..2026-11 Andhra 2
+  6 9ff77e41 P Nitesh Reddy m1 2022-10..2022-10 Hyderabad (India) 1
+  4 1a3cc554 RK Paudel m185 2022-03..2026-12 Nepal 161, Lumbini Lions 24
+  4 fb2d1dda N Rana m68 2022-03..2026-12 Kolkata Knight Riders 30, Delhi 12, Rajasthan Royals 11, Delhi Capitals 9, Uttar Pradesh 6
+## srh-pat-cummins Pat Cummins BOWL OS
+  12 ded9240e PJ Cummins m131 2022-01..2026-12 Australia 81, Sunrisers Hyderabad 38, San Francisco Unicorns 6, Kolkata Knight Riders 5, New South Wales 1
+  2 92aa28fe ML Cummins m1 2025-01..2025-01 Durbar Rajshahi 1
+## srh-praful-hinge Praful Hinge BOWL IND
+  6 ece7b6b3 PP Hinge m9 2026-04..2026-11 Sunrisers Hyderabad 7, Vidarbha 2
+## srh-rachin-ravindra Rachin Ravindra BAT OS
+  12 ba5e1069 R Ravindra m193 2022-01..2026-12 New Zealand 108, Washington Freedom 24, Wellington 18, Chennai Super Kings 18, Wellington Firebirds 12
+## srh-ravi-singh Ravi Singh BAT IND
+  12 548516a6 Ravi Singh m8 2026-05..2026-11 Railways 7, Rajasthan Royals 1
+  6 0a509d6b RK Singh m116 2022-04..2026-07 Kolkata Knight Riders 62, India 46, Uttar Pradesh 8
+  6 be24ead0 Ramandeep Singh m64 2022-04..2026-12 Kolkata Knight Riders 33, Punjab 24, Mumbai Indians 5, India 2
+  6 f80682f8 Ravinderpal Singh m37 2022-02..2025-06 Canada 37
+  6 30b93df1 Rupesh Singh m16 2025-06..2026-11 Biratnagar Kings 6, Janakpur Bolts 6, Nepal 4
+## srh-sakib-hussain Sakib Hussain BOWL IND
+  12 280fff14 Sakib Hussain m13 2022-10..2026-05 Sunrisers Hyderabad 11, Bihar 2
+  6 6ec13131 Shah Abrar Hussain m34 2023-11..2026-12 Cambodia 34
+  6 d300d274 Saim Hussain m16 2022-05..2023-06 Bulgaria 16
+  6 d3395043 Shamyl Hussain m11 2026-03..2026-04 Quetta Gladiators 9, Pakistan 2
+  6 846ced82 Syed Hussain m1 2026-11..2026-11 Manipur 1
+## srh-salil-arora Salil Arora WK IND
+  12 d7423da1 S Arora m24 2026-03..2026-12 Sunrisers Hyderabad 14, Punjab 10
+  2 7c3b3b78 VG Arora m48 2022-04..2026-05 Kolkata Knight Riders 38, Punjab Kings 5, Himachal Pradesh 5
+  2 39e9f0c9 B Arora m31 2022-05..2024-08 Malta 31
+  2 c2f8f36e Puneet Arora m6 2023-10..2024-12 Mexico 6
+## srh-shai-hope Shai Hope WK OS
+  12 1fc6ef83 SD Hope m268 2022-01..2026-12 West Indies 144, Guyana Amazon Warriors 59, Dubai Capitals 12, Khulna Tigers 11, Pretoria Capitals 11
+  2 526a3073 BM Hope m43 2022-03..2026-12 Tasmania 43
+## srh-shimron-hetmyer Shimron Hetmyer BAT OS
+  6 48a1d7b7 SO Hetmyer m260 2022-03..2026-12 Rajasthan Royals 63, Guyana Amazon Warriors 61, West Indies 57, Gulf Giants 32, Seattle Orcas 20
+## srh-shivang-kumar Shivang Kumar BAT IND
+  12 7b44eb3e Shivang Kumar m20 2026-04..2026-11 Sunrisers Hyderabad 13, Madhya Pradesh 7
+  6 b76b2d25 Sachin Kumar m17 2022-08..2024-11 Bahrain 14, Bihar 3
+  6 8998a68f Sumit Kumar m15 2022-10..2026-11 Haryana 11, Delhi Capitals 4
+  6 bb9d73d8 Suraj Kumar m8 2022-03..2023-07 Oman 8
+  6 a8b0d073 SR Kumar m7 2026-11..2026-11 Jammu & Kashmir 7
+## srh-smaran-ravichandran Smaran Ravichandran BAT IND
+  6 9f2be73d S Ravichandran m51 2022-10..2026-05 Japan 51
+  4 c1e53c3f R Smaran m13 2026-05..2026-11 Karnataka 7, Sunrisers Hyderabad 6
+## srh-t-natarajan T Natarajan BOWL IND
+  12 ce794613 T Natarajan m53 2022-03..2026-05 Sunrisers Hyderabad 37, Delhi Capitals 13, Tamil Nadu 3
