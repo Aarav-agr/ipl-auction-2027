@@ -1,21 +1,17 @@
-SMAT theirs 134 ours 133
-IPL theirs 73 ours 74
-{'SMAT matches': 20, 'totals': 50, 'bat lines': 427, 'bowl lines': 292, 'matches with a difference': 6, 'bat lines differ': 1, 'bowl lines differ': 1, 'IPL matches': 5, 'totals differ': 10, 'bowl unpaired theirs': 1, 'bowl unpaired ours': 1, 'bat unpaired theirs': 1, 'bat unpaired ours': 1}
-ids linked 416 to two people 0 missing id False
-('2026-11-26', 'bat', 'Maxwell Swaminathan', 'M Swaminathan', [0, 1, 0, 0], [0, 0, 0, 0])
-('2026-11-26', 'bowl', 'Janmejay Joshi', 'JM Joshi', [24, 50, 1], [23, 50, 1])
-('2026-05-31', 'Gujarat Titans', 'total', None, None, 155, 8)
-('2026-05-31', 'Royal Challengers Bangalore', 'total', None, None, 161, 5)
-('2026-05-29', 'Rajasthan Royals', 'total', None, None, 214, 6)
-('2026-05-29', 'Gujarat Titans', 'total', None, None, 219, 3)
-('2026-05-27', 'Rajasthan Royals', 'total', None, None, 243, 8)
-('2026-05-27', 'Sunrisers Hyderabad', 'total', None, None, 196, 10)
-('2026-05-24', 'Delhi Capitals', 'total', None, None, 203, 5)
-('2026-05-24', 'bowl', 'only theirs', 'Varun Chakravarthy', 35, 24, None)
-('2026-05-24', 'bowl', 'only ours', 'CV Varun', 35, 24)
-('2026-05-24', 'Kolkata Knight Riders', 'total', None, None, 163, 10)
-('2026-05-24', 'bat', 'only theirs', 'Varun Chakravarthy', 5, 5, 'caught')
-('2026-05-24', 'bat', 'only ours', 'CV Varun', 5, 5)
-('2026-05-24', 'Rajasthan Royals', 'total', None, None, 205, 8)
-('2026-05-24', 'Mumbai Indians', 'total', None, None, 175, 9)
-used 25 left 57
+== 3
+usage: build_analysis.py [-h] --zip ZIP [--study STUDY] [--out OUT]
+build_analysis.py: error: unrecognized arguments: --cards /tmp/hl
+== 4
+usage: build_analysis.py [-h] --zip ZIP [--study STUDY] [--out OUT]
+build_analysis.py: error: unrecognized arguments: --cards /tmp/hl
+== 2
+Traceback (most recent call last):
+  File "/home/runner/work/ipl-auction-2027/ipl-auction-2027/hl/fake.py", line 5, in <module>
+    import fetch_scorecards as fs, cards
+ModuleNotFoundError: No module named 'fetch_scorecards'
+== 1
+Traceback (most recent call last):
+  File "/home/runner/work/ipl-auction-2027/ipl-auction-2027/hl/link.py", line 19, in <module>
+    c=max((k for k in K if abs((datetime.date.fromisoformat(k[0])-dt).days)<=1),key=lambda k:len(sig(k[1])&sig(H)))[1]
+      ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: max() iterable argument is empty
