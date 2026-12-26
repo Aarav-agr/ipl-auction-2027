@@ -754,7 +754,7 @@ function highlights(d, live) {
   const li = ([s, head, text]) => `<li class="${s > 0 ? 'plus' : s < 0 ? 'minus' : ''}"><b>${esc(head)}:</b> ${esc(text)}</li>`;
   const rows = (d.h || []).slice();
   if (d.l && d.n > 5) rows.push([0, `Last ${d.l[0]} T20s${(new Date(DEEP.upTo) - new Date(d.l[1])) / 864e5 > 100 ? ` (to ${new Date(d.l[1]).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })})` : ''}`, d.l[2]]);
-  if (d.n < 10) rows.push([0, 'Small sample', d.n ? `only ${d.n} T20${d.n > 1 ? 's' : ''} on record` : 'no T20s on record']);
+  if (d.n < 10 && rows[0]?.[1] !== 'Too little to judge') rows.push([0, 'Small sample', d.n ? `only ${d.n} T20${d.n > 1 ? 's' : ''} on record` : 'no T20s on record']);
   // On the live card four lines at most, so the bid buttons stay in reach; the rest opens with "More numbers".
   const extra = live && rows.length > 4 ? rows.filter(([s]) => s > 0).slice(rows.filter(([s]) => s < 0).length > 1 ? 1 : 2).concat(rows.filter(([s]) => !s).slice(1)) : [];
   const ul = (l) => (l.length ? `<ul class="hl">${l.map(li).join('')}</ul>` : '');
@@ -773,11 +773,11 @@ function statsPanel(pid, live) {
   const seasons = ['2026', '2025'].filter((y) => H[y]?.[pid]);
   const line = (y) => {
     const h = H[y][pid], avg = Math.round(h.pts / h.m);
-    const sr = h.b ? Math.round(((h.r || 0) / h.b) * 100) : null, ave = h.r && h.out ? (h.r / h.out).toFixed(1) : null;
-    const eco = h.bb ? (((h.c || 0) / h.bb) * 6).toFixed(1) : null;
+    const sr = h.b >= 60 ? Math.round(((h.r || 0) / h.b) * 100) : null, ave = h.r && h.out ? (h.r / h.out).toFixed(1) : null;
+    const eco = h.bb >= 60 ? (((h.c || 0) / h.bb) * 6).toFixed(1) : null;
     const cells = [['Games', h.m], ['Avg pts', avg]];
     if (h.r || h.inn) cells.push(['Runs', h.r || 0], ['SR', sr ?? '-']);
-    if (h.bb) cells.push(['Wkts', h.w || 0], ['Econ', eco]);
+    if (h.bb) cells.push(['Wkts', h.w || 0], ['Econ', eco ?? '-']);
     return `<div class="season"><div class="sy">IPL ${y}</div><div class="cells">${cells.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div>
       <div class="more muted tiny">${[h.r ? `HS ${h.hs || 0}${h.f50 ? `, ${h.f50}× 50+` : ''}${ave ? `, ave ${ave}` : ''}` : '', h.best ? `best ${h.best[0]}/${h.best[1]}` : '', h.ct ? `${h.ct} ${BY_ID[pid]?.role === 'WK' ? 'catches and stumpings' : h.ct > 1 ? 'catches' : 'catch'}` : ''].filter(Boolean).join(' · ')}</div>
       ${h.pcts ? `<div class="more muted tiny">40+ points in ${h.pcts[0]} of ${h.m} games${h.pcts[1] ? `, under 15 in ${h.pcts[1]}` : ''}</div>` : ''}
@@ -788,7 +788,7 @@ function statsPanel(pid, live) {
     return `<div class="stats">${verdict(pid)}${line(seasons[0])}${seasons[1] ? `<details class="prev"><summary class="tiny">IPL ${seasons[1]}</summary>${line(seasons[1])}</details>` : ''}</div>`;
   }
   const [top, rest] = highlights(d, live);
-  const more = rest + phaseTable(d.p) + seasons.map(line).join('') + (d.n ? `<p class="muted tiny src">From ${d.n} T20s, up to ${shortDay(DEEP.upTo)}. Ranks leave out players with few balls. Data: Cricsheet.</p>` : '');
+  const more = rest + phaseTable(d.p) + seasons.map(line).join('') + (d.n ? `<p class="muted tiny src">From ${d.n} T20s, up to ${shortDay(DEEP.upTo)}. Ranks and rates need at least 10 overs bowled or 60 balls faced. Data: Cricsheet.</p>` : '');
   return `<div class="stats">${verdict(pid)}${top}${more ? `<details class="prev deep" data-k="pa${pid}" ${isOpen(`pa${pid}`)}><summary class="tiny">More numbers</summary>${more}</details>` : ''}</div>`;
 }
 

@@ -17,6 +17,7 @@ def which(info):
     for c, s in need:
         if c == "T20Is": ok = info["team_type"] == "international" and info["dates"][0] > "2024-12-31" and set(info["teams"]) <= set(BIG12)
         elif c in ("T20 World Cup", "T20 Asia Cup"): ok = info["team_type"] == "international" and e == NAMES[c] and info["dates"][0].startswith(s)
+        elif "together" in s: ok = e == NAMES[c] and str(info["season"]) in s.split()[:3:2]
         elif c == "T20 Blast": ok = "Blast" in e and str(info["season"]) == s
         else: ok = info["team_type"] == "club" and e == NAMES.get(c, c) and str(info["season"]) == s
         if ok: out.append((c, s))
@@ -63,6 +64,10 @@ def table(c, disc, ph):
         for _, p, d, h, *v in rec[c]:
             if d == disc and (ph == "all" or h == ph):
                 for i in range(4): t[p][i] += v[i]
+        games = defaultdict(set)
+        for mid, p, d, h, *v in rec[c]:
+            if d == disc and (ph == "all" or h == ph): games[p].add(mid)
+        for p in t: t[p].append(len(games[p]))
         cache[(c, disc, ph)] = t
     return cache[(c, disc, ph)]
 for pid, l in refs.items():
@@ -79,16 +84,17 @@ for pid, l in refs.items():
             else:
                 g = [v for v in per.values() if v[1] >= 6]; k = len(g); x = sum(v[2] > 0 for v in g)
                 if "no wicket" in f["text"]: x = k - x
-            ok = f"{x} of {k} innings" in f["text"]
+            ok = f"{x} of {k} innings" in f["text"] and k >= 10
         else:
             t = table(c, f["disc"], f["ph"]); met = f["met"]
             if met in ("runs", "wkts"):
                 i = 0 if met == "runs" else 2; val = t[me][i]; rank = 1 + sum(v[i] > val for v in t.values()); size = len(t)
             else:
                 val_of = {"sr": lambda v: -100 * v[0] / v[1], "econ": lambda v: 6 * v[0] / v[1], "dot": lambda v: -100 * v[3] / v[1]}[met]
-                q = {p: val_of(v) for p, v in t.items() if v[1] >= f["need"]}
+                q = {p: val_of(v) for p, v in t.items() if v[1] >= f["need"] and v[4] >= 5}
                 val = q.get(me); rank = 1 + sum(x < val - 1e-9 for x in q.values()) if val is not None else None; size = len(q); val = abs(val or 0)
-            ok = abs(val - f["val"]) < 1e-6 and rank == f["rank"] and (met in ("runs", "wkts") or size == f["n"])
+            floor = 60 if f["disc"] == "bat" or f["ph"] != "all" else 72
+            ok = abs(val - f["val"]) < 1e-6 and rank == f["rank"] and (met in ("runs", "wkts") or size == f["n"]) and t[me][1] >= f["need"] >= floor and t[me][4] >= 5
         if not ok:
             bad += 1
             if bad < 15: print("MISMATCH", pid, f["text"], locals().get("val"), locals().get("rank"))

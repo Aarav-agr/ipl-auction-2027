@@ -33,6 +33,11 @@ WC = {"ICC Men's T20 World Cup": ("T20 World Cup", .95), "Men's T20 Asia Cup": (
 SINCE = "2025-01-01"          # "recent" for the phase table and T20Is
 OLDEST = "2024-06-01"         # tournaments that ended before this are not ranked
 BOWLER = {"bowled", "caught", "caught and bowled", "lbw", "stumped", "hit wicket"}
+# Minimums, so that one good (or bad) match never earns a line. A tournament can ask for more.
+MIN_BALLS = 60                # 10 overs bowled, or 60 balls faced, behind every rate and rank
+MIN_BAT_ALL = 100             # balls faced for a rank over the whole innings
+MIN_INNINGS = 5               # and spread over at least this many innings
+MIN_HABIT = 10                # innings behind "how often" lines
 NOT_OUT = {"retired hurt", "retired not out"}
 PH = ("pp", "mid", "death")
 HEAD = {("bat", "pp"): "Powerplay batting", ("bat", "mid"): "Middle-overs batting", ("bat", "death"): "Death-overs batting",
@@ -109,7 +114,10 @@ def comps_of(i):
     ev = (i.get("event") or {}).get("name", "")
     if i.get("team_type") == "club":
         c = COMPS.get(ev)
-        return [(c[0], str(i.get("season")), c[1])] if c else []
+        out = [(c[0], str(i.get("season")), c[1])] if c else []
+        if c and c[0] == "IPL" and str(i.get("season")) in ("2025", "2026"):
+            out.append(("IPL", "2025 and 2026 together", .95))   # enough overs for phases a single season can't settle
+        return out
     out = []
     if ev in WC:
         out.append((WC[ev][0], i["dates"][0][:4], WC[ev][1]))
@@ -123,7 +131,7 @@ def ordinal(n):
 
 
 def comp_label(c, s):
-    return f"{c} {s}"
+    return f"{c} {s}".replace(" together", "")
 
 
 def total(tab, disc):
@@ -149,6 +157,7 @@ def main():
     pid_of = {v[0]: k for k, v in ids.items() if v}
 
     T = {}                                   # (comp, season) -> {person: {(disc, phase): numbers}}
+    inns = collections.Counter()             # (comp, person, disc, phase) -> innings
     meta = {}                                # (comp, season) -> weight, matches, last date, team games
     games = collections.defaultdict(list)    # pool player -> [(date, comps, {(disc, phase): numbers}, entry)]
     apps = collections.defaultdict(collections.Counter)  # pool player -> format counts
@@ -196,6 +205,9 @@ def main():
             tab = T.setdefault(k, {})
             for (p, disc, ph), v in t.items():
                 add(tab.setdefault(p, {}), (disc, ph), v)
+                inns[(k, p, disc, ph)] += 1
+            for p, disc in {(p, disc) for p, disc, _ in t}:
+                inns[(k, p, disc, "all")] += 1
             for ps in i["players"].values():
                 for p in ps:
                     mtot[k][reg[p]] += 1
@@ -207,11 +219,14 @@ def main():
     ranked = {}
     seasons = collections.defaultdict(list)
     for (c, s), q in meta.items():
-        seasons[c].append((q["last"], s, q["n"]))
+        if "together" in s:
+            ranked[(c, s)] = q
+        else:
+            seasons[c].append((q["last"], s, q["n"]))
     for c, l in seasons.items():
         l.sort()
         for j, (last, s, n) in enumerate(l):
-            if last < OLDEST or (j and n < .6 * l[j - 1][2] and j == len(l) - 1 and c != "SMAT"):
+            if "together" not in s and (last < OLDEST or (j and n < .6 * l[j - 1][2] and j == len(l) - 1 and c != "SMAT")):
                 continue
             if c == "SMAT" and n < 60:       # Cricsheet has only a few matches of some seasons
                 continue
@@ -230,10 +245,10 @@ def main():
                 rows = {p: v for p, v in rows.items() if v}
                 nb = 1 if disc == "bat" else 0
                 if disc == "bowl":
-                    need = 6 * max(12, round(1.4 * L)) if ph == "all" else 6 * max(6, round(.7 * L))
+                    need = 6 * max(12, round(1.4 * L)) if ph == "all" else max(MIN_BALLS, 6 * round(.7 * L))
                 else:
-                    need = round(max(80, 10 * L)) if ph == "all" else round(max(40, 5 * L))
-                qual = {p: v for p, v in rows.items() if v[nb] >= need}
+                    need = round(max(MIN_BAT_ALL, 10 * L)) if ph == "all" else round(max(MIN_BALLS, 5 * L))
+                qual = {p: v for p, v in rows.items() if v[nb] >= need and inns[(k, p, disc, ph)] >= MIN_INNINGS}
                 if len(qual) >= 12:
                     for met, sign in ([("sr", -1)] if disc == "bat" else [("econ", 1), ("dot", -1)]):
                         val = {p: rates(disc, v)[met] for p, v in qual.items()}
@@ -247,11 +262,13 @@ def main():
                 order = sorted((v[col] for v in rows.values()), reverse=True)
                 for p, v in rows.items():
                     rank = order.index(v[col]) + 1
+                    if p not in qual:
+                        continue
                     sr_place = next((x["rank"] / x["n"] for x in R[p] if x["k"] == k and x["disc"] == disc and x["ph"] == ph and x["met"] == "sr"), 0)
                     if sr_place > .6:            # plenty of runs, but too slowly to call it a strength
                         continue
                     if rank <= (10 if k[0] in ("IPL", "SMAT") else 6) and v[col] >= (100 if disc == "bat" else 6):
-                        R[p].append(dict(k=k, disc=disc, ph=ph, met=met, val=v[col], rank=rank, tie=order.count(v[col]) > 1, n=len(rows), need=0, w=q["w"] * rec, v=v, m=mtot[k][p]))
+                        R[p].append(dict(k=k, disc=disc, ph=ph, met=met, val=v[col], rank=rank, tie=order.count(v[col]) > 1, n=len(rows), need=need, w=q["w"] * rec, v=v, m=mtot[k][p]))
 
     def steady(p, disc, ph):
         l = pct.get((p, disc, ph), [])
@@ -270,11 +287,11 @@ def main():
             mg = [x for x in g if k in x[1]]
             bat = [(total(x[2], "bat"), x[3]) for x in mg]
             bat = [(v, e) for v, e in bat if v[1] or v[4]]
-            if len(bat) >= 8 and sum(e == "pp" for _, e in bat) >= .7 * len(bat):
+            if len(bat) >= MIN_HABIT and sum(e == "pp" for _, e in bat) >= .7 * len(bat):
                 hab_rows[(k, "early")][pid] = (sum(v[4] > 0 and v[1] <= 10 for v, _ in bat), len(bat))
             bowl = [total(x[2], "bowl") for x in mg]
             bowl = [v for v in bowl if v[0] >= 6]
-            if len(bowl) >= 8 and sum(v[0] for v in bowl) >= 15 * len(bowl):
+            if len(bowl) >= MIN_HABIT and sum(v[0] for v in bowl) >= 15 * len(bowl):
                 hab_rows[(k, "wkt")][pid] = (sum(v[2] > 0 for v in bowl), len(bowl))
     for (k, what), rows in hab_rows.items():
         if len(rows) < 12:
@@ -287,9 +304,10 @@ def main():
     def line(f):
         c = comp_label(*f["k"])
         r = ordinal(f["rank"])
-        if f["met"] == "sr": return f"{r} of {f['n']} for strike rate in {c}, {f['val']:.0f}"
-        if f["met"] == "econ": return f"{r} of {f['n']} for economy in {c}, {f['val']:.1f} an over"
-        if f["met"] == "dot": return f"{r} of {f['n']} for dot balls in {c}, {f['val']:.0f}%"
+        least = f"(min {f['need'] // 6} overs)" if f["disc"] == "bowl" else f"(min {f['need']} balls)"
+        if f["met"] == "sr": return f"{r} of {f['n']} for strike rate in {c}, {f['val']:.0f} {least}"
+        if f["met"] == "econ": return f"{r} of {f['n']} for economy in {c}, {f['val']:.1f} an over {least}"
+        if f["met"] == "dot": return f"{r} of {f['n']} for dot balls in {c}, {f['val']:.0f}% {least}"
         most = "most" if f["rank"] == 1 else f"{r} most"
         if f.get("tie"): most = f"joint {most}"
         if f["met"] == "runs":
@@ -352,17 +370,18 @@ def main():
                 refs.setdefault(pid, []).append({x: (list(y) if isinstance(y, tuple) else y) for x, y in f.items()} | {"text": text})
         # Nothing stands out, or hardly any data: say what there is, plainly.
         def plain(tot, disc, n):
-            if disc == "bat": return f"{tot[0]} run{'' if tot[0] == 1 else 's'} at strike rate {100 * tot[0] / tot[1]:.0f}" if tot[1] else None
-            return f"{tot[2]} wicket{'' if tot[2] == 1 else 's'} at {6 * tot[1] / tot[0]:.1f} an over" if tot[0] else None
+            if tot[1 if disc == "bat" else 0] < MIN_BALLS: return None
+            if disc == "bat": return f"{tot[0]} run{'' if tot[0] == 1 else 's'} at strike rate {100 * tot[0] / tot[1]:.0f}"
+            return f"{tot[2]} wicket{'' if tot[2] == 1 else 's'} at {6 * tot[1] / tot[0]:.1f} an over"
         if len(lines) < 3:
             groups = {}
             for x in g:
                 for k in x[1]: groups.setdefault(k, []).append(x)
             have = {tuple(f["k"]) for f in gs + bs}
-            fresh = [k for k in groups if k[0] != "T20Is" and k not in have and meta[k]["last"] >= "2025-01"]
+            fresh = [k for k in groups if k[0] != "T20Is" and "together" not in k[1] and k not in have and meta[k]["last"] >= "2025-01"]
             big = [k for k in fresh if len(groups[k]) >= 3] or fresh
             if not big and not lines:        # nothing recent: his latest tournament
-                big = sorted((k for k in groups if k[0] != "T20Is"), key=lambda k: meta[k]["last"])[-1:]
+                big = sorted((k for k in groups if k[0] != "T20Is" and "together" not in k[1]), key=lambda k: meta[k]["last"])[-1:]
             for k in sorted(big, key=lambda k: (-(meta[k]["last"] >= "2025-10"), -len(groups[k]) * meta[k]["w"])):
                 if len(lines) >= 3: continue
                 t2 = {}
@@ -370,10 +389,15 @@ def main():
                     for key, v in x[2].items(): add(t2, key, v)
                 d1 = ["bowl", "bat"] if role in ("BOWL", "AR") else ["bat"]
                 parts = [plain(total(t2, d), d, 0) for d in d1]
-                parts = [x for x, d in zip(parts, d1) if x and (role != "BOWL" or d == "bowl" or not parts[0])]
+                parts = [x for x, d in zip(parts, d1) if x and (role != "BOWL" or d == "bowl")]
                 if parts:
                     nm = len(groups[k])
                     lines.append([0, comp_label(*k), f"{', '.join(parts)} in {nm} match{'' if nm == 1 else 'es'}"])
+            # Too little in any one tournament: put his T20s since Jan 2025 together.
+            if not lines:
+                parts = [plain(t, d, 0) for t, d in ((rb, "bat"), (ro, "bowl")) if role == "AR" or (d == "bowl") == (role == "BOWL")]
+                parts = [x for x in parts if x]
+                if parts: lines.append([0, "All T20s since Jan 2025", f"{', '.join(parts)} in {len(recent)} matches"])
         nT = len(g)
         o = {"n": nT}
         if lines: o["h"] = lines
@@ -382,19 +406,23 @@ def main():
             t10 = {}
             for x in l10:
                 for key, v in x[2].items(): add(t10, key, v)
-            parts = [plain(total(t10, d), d, 0) for d in (["bowl"] if role == "BOWL" else ["bat"] if role in ("BAT", "WK") and total(t10, "bowl")[0] < 60 else ["bat", "bowl"])]
+            parts = [plain(total(t10, d), d, 0) for d in (["bowl"] if role == "BOWL" else ["bat"] if role in ("BAT", "WK") and total(t10, "bowl")[0] < MIN_BALLS else ["bat", "bowl"])]
             parts = [x for x in parts if x]
             if parts: o["l"] = [len(l10), l10[-1][0], ", ".join(parts)]
         if len(recent) >= 5:
             b = [tab.get(("bat", ph), ZERO["bat"]) for ph in PH]; w = [tab.get(("bowl", ph), ZERO["bowl"]) for ph in PH]
             t = {}
-            if role != "BOWL" and rb[1] >= 60: t["bat"] = [[round(100 * v[0] / v[1]), v[0]] if v[1] >= 12 else None for v in b]
-            if ro[0] >= 60 and (role in ("BOWL", "AR") or ro[0] >= 180): t["bowl"] = [[round(6 * v[1] / v[0], 1), v[2]] if v[0] >= 12 else None for v in w]
+            if role != "BOWL": t["bat"] = [[round(100 * v[0] / v[1]), v[0]] if v[1] >= MIN_BALLS else None for v in b]
+            if role in ("BOWL", "AR") or ro[0] >= 180: t["bowl"] = [[round(6 * v[1] / v[0], 1), v[2]] if v[0] >= MIN_BALLS else None for v in w]
+            t = {d: v for d, v in t.items() if any(v)}
             if t: o["p"] = t
-        if nT < 10 and lista[pid][1] + lista[pid][2] >= 60:
+        if nT < 10 and lista[pid][2 if role == "BOWL" else 1] >= MIN_BALLS:
             q = lista[pid]; n5 = apps[pid]["50-over"]
             s = f"{q[4]} wickets at {6 * q[3] / q[2]:.1f} an over" if role == "BOWL" and q[2] else f"{q[0]} runs at strike rate {100 * q[0] / max(1, q[1]):.0f}"
             o.setdefault("h", []).append([0, "50-over cricket", f"{s} in {n5} matches"])
+        if g and "h" not in o and "l" not in o:
+            what = {"BOWL": "overs", "AR": "overs and balls"}.get(role, "balls")
+            o["h"] = [[0, "Too little to judge", f"too few {what} in {nT} T20{'' if nT == 1 else 's'} on record"]]
         out[pid] = o
     res = {"upTo": upto, "since": SINCE, "source": "Cricsheet (cricsheet.org)", "players": out}
     with open(a.out, "w", encoding="utf-8") as f:
