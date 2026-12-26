@@ -1,29 +1,21 @@
-53748557 Australia A in India bilateral [2026]
-53748837 Australia Under-19s in India bilateral [2026]
-53918867 Jharkhand Premier League domestic [2026]
-53923592 Madhya Pradesh Premier League domestic [2026]
-53980852 Maharaja T20 Trophy domestic [2026]
-53994012 Sri Lanka Women Under-19s in India bilateral [2026]
-54125367 Irani Cup domestic [2026]
-54125402 Duleep Trophy domestic [2026]
-54128377 Ranji Trophy domestic [2026]
-54128412 Syed Mushtaq Ali Trophy domestic [2026]
-54128447 Vijay Hazare Trophy domestic [2026]
-54187317 Tamil Nadu Premier League domestic [2026]
-54320737 Australia A Women in India bilateral [2026]
-54399557 England Women Under-19s in India bilateral [2026]
-54536092 WPL domestic [2027]
-54753792 England A Women in India bilateral [2026]
-54766987 Indian Street Premier League domestic [2026]
-54769822 India Women's Under-19s T20 Tri-Series multinational [2026]
-50604087 Syed Mushtaq Ali Trophy 2024 135 2024-11-23 2024-12-15 {'Finished': 133, 'Abandoned': 2} {'T20'}
-50747482 IPL 2025 75 2025-03-22 2025-06-03 {'Finished': 71, 'Abandoned': 1, 'In play': 1, 'Postponed': 2} {'T20'}
-52118852 Tamil Nadu Premier League 2025 32 2025-06-05 2025-07-06 {'Finished': 32} {'T20'}
-52233512 Syed Mushtaq Ali Trophy 2025 141 2025-11-26 2025-12-18 {'Finished': 141} {'T20'}
-52875307 IPL 2026 74 2026-03-28 2026-05-31 {'Finished': 73, 'Postponed': 1} {'T20'}
-53918867 Jharkhand Premier League 2026 27 2026-06-10 2026-06-23 {'Finished': 26, 'Postponed': 1} {'T20'}
-53923592 Madhya Pradesh Premier League 2026 48 2026-06-03 2026-06-26 {'Finished': 44, 'Postponed': 2, 'Abandoned': 2} {'T20'}
-53980852 Maharaja T20 Trophy 2026 34 2026-06-20 2026-07-12 {'Finished': 32, 'Postponed': 2} {'T20'}
-54128412 Syed Mushtaq Ali Trophy 2026 141 2026-11-14 2026-12-06 {'Finished': 134, 'Abandoned': 7} {'T20'}
-54187317 Tamil Nadu Premier League 2026 32 2026-08-04 2026-08-28 {'Finished': 30, 'Postponed': 2} {'T20'}
-requests used now 14 left today 82
+SMAT theirs 134 ours 133
+IPL theirs 73 ours 74
+{'SMAT matches': 20, 'totals': 50, 'bat lines': 427, 'bowl lines': 292, 'matches with a difference': 6, 'bat lines differ': 1, 'bowl lines differ': 1, 'IPL matches': 5, 'totals differ': 10, 'bowl unpaired theirs': 1, 'bowl unpaired ours': 1, 'bat unpaired theirs': 1, 'bat unpaired ours': 1}
+ids linked 416 to two people 0 missing id False
+('2026-11-26', 'bat', 'Maxwell Swaminathan', 'M Swaminathan', [0, 1, 0, 0], [0, 0, 0, 0])
+('2026-11-26', 'bowl', 'Janmejay Joshi', 'JM Joshi', [24, 50, 1], [23, 50, 1])
+('2026-05-31', 'Gujarat Titans', 'total', None, None, 155, 8)
+('2026-05-31', 'Royal Challengers Bangalore', 'total', None, None, 161, 5)
+('2026-05-29', 'Rajasthan Royals', 'total', None, None, 214, 6)
+('2026-05-29', 'Gujarat Titans', 'total', None, None, 219, 3)
+('2026-05-27', 'Rajasthan Royals', 'total', None, None, 243, 8)
+('2026-05-27', 'Sunrisers Hyderabad', 'total', None, None, 196, 10)
+('2026-05-24', 'Delhi Capitals', 'total', None, None, 203, 5)
+('2026-05-24', 'bowl', 'only theirs', 'Varun Chakravarthy', 35, 24, None)
+('2026-05-24', 'bowl', 'only ours', 'CV Varun', 35, 24)
+('2026-05-24', 'Kolkata Knight Riders', 'total', None, None, 163, 10)
+('2026-05-24', 'bat', 'only theirs', 'Varun Chakravarthy', 5, 5, 'caught')
+('2026-05-24', 'bat', 'only ours', 'CV Varun', 5, 5)
+('2026-05-24', 'Rajasthan Royals', 'total', None, None, 205, 8)
+('2026-05-24', 'Mumbai Indians', 'total', None, None, 175, 9)
+used 25 left 57
