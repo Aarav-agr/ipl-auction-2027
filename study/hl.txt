@@ -5,8 +5,8 @@ matches with a pool player: 9221 | up to 2026-12-21 | T20 player-matches: 28758
 checked 469 highlights, 0 mismatches
 == 4
 from scorecards: {'SMAT 2025/26': 49} | players matched: 171
-without a usable id: ['Aditya Verma', 'Anshuman', 'Gaurav Chaudhary', 'Kunwar Pathak', 'Lamabam Singh', 'TNR Mohith', 'Vaibhav Suryavanshi', 'Vidush']
-matches with a pool player: 9221 | up to 2026-12-21 | T20 player-matches: 29030
+without a usable id: ['Aditya Verma', 'Anshuman', 'Gaurav Chaudhary', 'Kunwar Pathak', 'Lamabam Singh', 'TNR Mohith', 'Vidush']
+matches with a pool player: 9221 | up to 2026-12-21 | T20 player-matches: 29031
 checked 469 highlights, 0 mismatches
 == 5
 2025-12-18 Jharkhand 255 0 261 0
