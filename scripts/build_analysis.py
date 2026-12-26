@@ -156,7 +156,6 @@ def plain_name(s):
 
 def card_table(m):
     """match_table() for a scorecard: {(source id, disc, 'na'): numbers}, everyone listed, {id: (name, team)}."""
-    m = m[0] if isinstance(m, list) else m
     t, listed, who = {}, set(), {}
     for s in m.get("statistics") or []:
         team = s["team"]
@@ -194,8 +193,8 @@ def read_cards(folder, full):
         except fs.Stop:
             continue
         if not l or not (all(map(fs.have, l)) or os.environ.get("CARDS_PARTIAL")): continue
-        for m in filter(fs.have, l):
-            out.append((c, label, w, m["startDate"][:10], [m["homeTeam"]["name"], m["awayTeam"]["name"]], *card_table(fs.get(f"/matches/{m['id']}"))))
+        for m, card in fs.season_cards(league, season):
+            out.append((c, label, w, m["startDate"][:10], [m["homeTeam"]["name"], m["awayTeam"]["name"]], *card_table(card)))
     return out
 
 
@@ -302,6 +301,7 @@ def main():
                 mtot[k][me_of[h]] += 1
                 if h in who: games[who[h]].append((date, [k], {(d, ph): v for (x, d, ph), v in t.items() if x == h}, None))
         print("from scorecards:", {" ".join(k): q["n"] for k, q in meta.items() if q.get("cards")}, "| players matched:", len(hid))
+        print("without a usable id:", sorted({n[0] for c in cards for h, n in c[-1].items() if h.startswith("hlname:")}))
         for x in unsure: print("  not sure, left out:", *x)
 
     # ---- which tournaments are ranked: recent, and finished (or nearly) ----

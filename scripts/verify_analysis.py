@@ -66,10 +66,8 @@ if len(sys.argv) > 3:
     for key, (c, s, _) in fs.SEASONS:
         if f"{c} {s}" not in done: continue
         rec[(c, s)] = []
-        for g in fs.matches(*key):
-            if not fs.have(g): continue
-            card = fs.get(f"/matches/{g['id']}"); card = card if isinstance(card, dict) else card[0]
-            for side in card["statistics"]:
+        for g, card in fs.season_cards(*key):
+            for side in card.get("statistics") or []:
                 for b in side["team"].get("inningBatsmen") or []:
                     st = (b.get("dismissalStatus") or "did not bat").lower().replace("-", " ").strip()
                     if b.get("balls") or st not in ("did not bat", "dnb", "absent", "absent hurt"):

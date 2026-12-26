@@ -73,6 +73,29 @@ def have(m):
     return os.path.exists(path_of(f"/matches/{m['id']}", {})[1])
 
 
+def season_cards(league, season):
+    """[(match, scorecard)] on disk. A few entries come without a player id: they get the id that name has elsewhere
+    in the season for the same team, or a stand-in made of the name and team when that isn't exactly one person."""
+    out, seen, gaps = [], {}, []
+    for m in filter(have, matches(league, season)):
+        c = get(f"/matches/{m['id']}")
+        c = c[0] if isinstance(c, list) else c
+        out.append((m, c))
+        sides = [s["team"] for s in c.get("statistics") or []]
+        names = {t["name"] for t in sides}
+        for t in sides:
+            for l in ("inningBatsmen", "inningBowlers"):
+                team = t["name"] if l == "inningBatsmen" else next(iter(names - {t["name"]}), "?")
+                for x in t.get(l) or []:
+                    p = x["player"] = x.get("player") or {}
+                    k = (p.get("name") or "?", team)
+                    if p.get("id"): seen.setdefault(k, set()).add(p["id"])
+                    else: gaps.append((p, k))
+    for p, k in gaps:
+        p["id"], p["name"] = (min(seen[k]) if len(seen.get(k, ())) == 1 else "name:" + "|".join(k)), k[0]
+    return out
+
+
 def main():
     try:
         for (league, season), name in SEASONS:
