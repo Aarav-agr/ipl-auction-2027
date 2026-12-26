@@ -20,6 +20,8 @@ SEASONS = [
     ((52118852, 2025), ("TNPL", "2025", .5)),
     ((50604087, 2024), ("SMAT", "2024/25", .85)),
 ]
+# entries without an id that are certainly someone we know under another spelling
+ALIAS = {"name:Vaibhav Suryavanshi|Bihar": "4d41208a-77b0-42ec-b606-c02394f7fa5e"}
 left, used = None, 0
 
 
@@ -93,6 +95,7 @@ def season_cards(league, season):
                     else: gaps.append((p, k))
     for p, k in gaps:
         p["id"], p["name"] = (min(seen[k]) if len(seen.get(k, ())) == 1 else "name:" + "|".join(k)), k[0]
+        p["id"] = ALIAS.get(p["id"], p["id"])
     return out
 
 
