@@ -223,7 +223,7 @@ def main():
     refs = {}
     for k, q in ranked.items():
         L = statistics.median(q["teams"].values()) if k[0] != "T20Is" else 24
-        rec = 1.0 if q["last"] >= "2026-01-01" else .75 if q["last"] >= "2025-01-01" else .5
+        rec = 1.0 if q["last"] >= "2026-01-01" else .75 if q["last"] >= "2025-01-01" else .35
         for disc in ("bat", "bowl"):
             for ph in PH + ("all",):
                 rows = {p: (total(t, disc) if ph == "all" else t.get((disc, ph))) for p, t in T[k].items()}
@@ -247,6 +247,9 @@ def main():
                 order = sorted((v[col] for v in rows.values()), reverse=True)
                 for p, v in rows.items():
                     rank = order.index(v[col]) + 1
+                    sr_place = next((x["rank"] / x["n"] for x in R[p] if x["k"] == k and x["disc"] == disc and x["ph"] == ph and x["met"] == "sr"), 0)
+                    if sr_place > .6:            # plenty of runs, but too slowly to call it a strength
+                        continue
                     if rank <= (10 if k[0] in ("IPL", "SMAT") else 6) and v[col] >= (100 if disc == "bat" else 6):
                         R[p].append(dict(k=k, disc=disc, ph=ph, met=met, val=v[col], rank=rank, tie=order.count(v[col]) > 1, n=len(rows), need=0, w=q["w"] * rec, v=v, m=mtot[k][p]))
 
@@ -385,7 +388,7 @@ def main():
         if len(recent) >= 5:
             b = [tab.get(("bat", ph), ZERO["bat"]) for ph in PH]; w = [tab.get(("bowl", ph), ZERO["bowl"]) for ph in PH]
             t = {}
-            if role != "BOWL" and rb[1] >= 60: t["bat"] = [[round(100 * v[0] / v[1]), v[0], v[4]] if v[1] >= 12 else None for v in b]
+            if role != "BOWL" and rb[1] >= 60: t["bat"] = [[round(100 * v[0] / v[1]), v[0]] if v[1] >= 12 else None for v in b]
             if ro[0] >= 60 and (role in ("BOWL", "AR") or ro[0] >= 180): t["bowl"] = [[round(6 * v[1] / v[0], 1), v[2]] if v[0] >= 12 else None for v in w]
             if t: o["p"] = t
         if nT < 10 and lista[pid][1] + lista[pid][2] >= 60:

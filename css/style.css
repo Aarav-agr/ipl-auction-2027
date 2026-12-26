@@ -229,6 +229,16 @@ details.lb.me > summary .rank { border-color:var(--red); }
 @keyframes grow { from { transform:scaleY(0); } }
 details.prev { margin-top:8px; } details.prev summary { color:var(--ink2); padding:12px 0; }
 .card .stats { font-size:14px; }
+/* highlights: what stands out, good (up) and bad (down) */
+.hl { list-style:none; margin:0; padding:0; font-size:13.5px; line-height:1.4; }
+.hl li { position:relative; padding:4px 0 4px 18px; overflow-wrap:anywhere; }
+.hl li::before { content:"•"; position:absolute; left:3px; color:var(--ink3); }
+.hl li.up::before { content:"▲"; left:0; font-size:11px; top:6px; color:var(--green); } .hl li.down::before { content:"▼"; left:0; font-size:11px; top:6px; color:var(--red); }
+details.deep { margin-top:4px; } details.deep .season { margin-top:16px; }
+.phases { width:100%; table-layout:fixed; border-collapse:collapse; border:1.5px solid var(--ink); }
+.phases td, .phases th { padding:6px 2px; text-align:center; border-top:1px solid var(--rule2); font-size:11px; font-weight:400; color:var(--ink2); }
+.phases th { text-align:left; padding-left:7px; } .phases b { display:block; font:700 17px/1.1 var(--slab); color:var(--ink); } .phases span { font-size:10.5px; }
+.stats .src { margin:12px 0 0; }
 
 /* ---------- purses ---------- */
 .purse { padding:10px 0; border-bottom:1px solid var(--rule); } .purse:last-child { border-bottom:0; }
