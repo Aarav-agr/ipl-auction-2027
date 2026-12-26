@@ -1,119 +1,16 @@
-== 3
-from scorecards: {} | players matched: 153
-without a usable id: []
-matches with a pool player: 9221 | up to 2026-12-21 | T20 player-matches: 28758
-checked 469 highlights, 0 mismatches
-== 4
-from scorecards: {'SMAT 2025/26': 49} | players matched: 171
-without a usable id: ['Aditya Verma', 'Anshuman', 'Gaurav Chaudhary', 'Kunwar Pathak', 'Lamabam Singh', 'TNR Mohith', 'Vidush']
-matches with a pool player: 9221 | up to 2026-12-21 | T20 player-matches: 29031
-checked 469 highlights, 0 mismatches
-== 5
-2025-12-18 Jharkhand 255 0 261 0
-2025-12-18 Haryana 189 0 193 0
-2025-12-16 Haryana 240 0 245 0
-2025-12-16 Hyderabad (India) 116 0 117 0
-2025-12-16 Andhra 187 0 200 0
-2025-12-16 Jharkhand 183 0 187 0
-2025-12-16 Rajasthan 201 0 215 0
-2025-12-16 Mumbai 206 0 213 0
-2025-12-16 Madhya Pradesh 207 0 223 0
-2025-12-16 Punjab 216 0 225 0
-2025-12-14 Jharkhand 172 0 179 0
-2025-12-14 Madhya Pradesh 166 0 180 0
-2025-12-14 Rajasthan 166 0 174 0
-2025-12-14 Hyderabad (India) 173 0 178 0
-2025-12-14 Punjab 198 0 205 0
-2025-12-14 Andhra 195 0 209 0
-2025-12-14 Haryana 225 0 234 0
-2025-12-14 Mumbai 226 0 237 0
-2025-12-12 Mumbai 126 0 128 0
-2025-12-12 Hyderabad (India) 128 0 132 0
-2025-12-12 Punjab 226 0 230 0
-2025-12-12 Jharkhand 229 0 236 0
-2025-12-12 Rajasthan 128 0 132 0
-2025-12-12 Haryana 129 0 133 0
-2025-12-12 Andhra 109 0 110 0
-2025-12-12 Madhya Pradesh 111 0 113 0
-2025-12-08 Jharkhand 208 0 211 0
-2025-12-08 Rajasthan 163 0 179 0
-2025-12-08 Delhi 159 0 160 0
-2025-12-08 Uttarakhand 136 0 143 0
-2025-12-08 Saurashtra 177 0 179 0
-2025-12-08 Tamil Nadu 181 0 184 0
-2025-12-08 Karnataka 191 0 193 0
-2025-12-08 Tripura 186 0 196 0
-2025-12-08 Puducherry 171 0 173 0
-2025-12-08 Himachal Pradesh 152 0 154 0
-2025-12-08 Baroda 214 0 220 0
-2025-12-08 Services 198 0 203 0
-2025-12-08 Haryana 184 0 191 0
-2025-12-08 Bengal 164 0 166 0
-2025-12-08 Punjab 180 0 187 0
-2025-12-08 Gujarat 106 0 111 0
-2025-12-08 Uttar Pradesh 128 0 138 0
-2025-12-08 Bihar 133 0 139 0
-2025-12-08 Maharashtra 147 0 155 0
-2025-12-08 Goa 140 0 144 0
-2025-12-08 Hyderabad (India) 140 0 144 0
-2025-12-08 Chandigarh 137 0 143 0
-2025-12-08 Jammu & Kashmir 141 0 147 0
-2025-12-08 Madhya Pradesh 124 0 130 0
-2025-12-08 Kerala 93 0 97 0
-2025-12-08 Assam 101 0 104 0
-2025-12-08 Vidarbha 143 0 150 0
-2025-12-08 Andhra 128 0 135 0
-2025-12-08 Odisha 158 0 167 0
-2025-12-08 Mumbai 161 0 166 0
-2025-12-08 Railways 164 0 169 0
-2025-12-08 Chhattisgarh 162 0 166 0
-2025-12-06 Mizoram 135 0 141 0
-2025-12-06 Sikkim 131 0 135 0
-2025-12-06 Saurashtra 173 0 177 0
-2025-12-06 Karnataka 163 0 172 0
-2025-12-06 Delhi 166 0 170 0
-2025-12-06 Rajasthan 158 0 168 0
-2025-12-06 Jharkhand 196 0 203 0
-2025-12-06 Tamil Nadu 169 0 175 0
-2025-12-06 Tripura 158 0 161 0
-2025-12-06 Uttarakhand 164 0 166 0
-2025-12-06 Haryana 168 0 171 0
-2025-12-06 Baroda 163 0 164 0
-2025-12-06 Puducherry 163 0 174 0
-2025-12-06 Bengal 93 0 95 0
-2025-12-06 Himachal Pradesh 186 0 192 0
-2025-12-06 Gujarat 188 0 193 0
-2025-12-06 Punjab 224 0 233 0
-2025-12-06 Services 155 0 160 0
-2025-12-06 Bihar 126 0 130 0
-2025-12-06 Hyderabad (India) 129 0 134 0
-2025-12-06 Uttar Pradesh 122 0 124 0
-2025-12-06 Maharashtra 126 0 130 0
-2025-12-06 Jammu & Kashmir 158 0 161 0
-2025-12-06 Goa 151 0 161 0
-2025-12-06 Chandigarh 133 0 134 0
-2025-12-06 Madhya Pradesh 132 0 133 0
-2025-12-06 Chhattisgarh 107 0 115 0
-2025-12-06 Mumbai 121 0 123 0
-2025-12-06 Kerala 116 0 118 0
-2025-12-06 Andhra 115 0 118 0
-2025-12-06 Odisha 158 0 165 0
-2025-12-06 Assam 96 0 98 0
-2025-12-06 Vidarbha 165 0 170 0
-2025-12-06 Railways 169 0 173 0
-2025-12-04 Arunachal Pradesh 85 0 87 0
-2025-12-04 Sikkim 85 0 91 0
-2025-12-04 Meghalaya 144 0 148 0
-2025-12-04 Mizoram 139 0 145 0
-2025-12-04 Nagaland 208 0 211 0
-2025-12-04 Manipur 177 0 186 0
-{'matches': 49, 'innings 2': 49, 'off': 98}
-== 2
-matches with a pool player: 9221 | up to 2026-12-21 | T20 player-matches: 28758
-from scorecards: {'SMAT 2026/27': 133} | players matched: 241
-without a usable id: []
-matches with a pool player: 9221 | up to 2026-12-21 | T20 player-matches: 28758
-checked 435 highlights, 0 mismatches
-
-whole-innings SMAT lines in both builds 27 worded differently [] only cards 3 only balls 5
-last-10 lines different [] match counts different []
+Traceback (most recent call last):
+  File "/home/runner/work/ipl-auction-2027/ipl-auction-2027/scripts/build_value.py", line 133, in <module>
+    main()
+    ~~~~^^
+  File "/home/runner/work/ipl-auction-2027/ipl-auction-2027/scripts/build_value.py", line 124, in main
+    assert len(value) == len(pool) and all(100 <= v <= 2500 for v in value.values()), "a value is out of range, keeping the old file"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: a value is out of range, keeping the old file
+Traceback (most recent call last):
+  File "/home/runner/work/ipl-auction-2027/ipl-auction-2027/scripts/build_value.py", line 133, in <module>
+    main()
+    ~~~~^^
+  File "/home/runner/work/ipl-auction-2027/ipl-auction-2027/scripts/build_value.py", line 124, in main
+    assert len(value) == len(pool) and all(100 <= v <= 2500 for v in value.values()), "a value is out of range, keeping the old file"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: a value is out of range, keeping the old file
