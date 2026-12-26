@@ -29,7 +29,7 @@ COMPS = {
     "CSA T20 Challenge": ("CSA T20 Challenge", .55), "European T20 Premier League": ("European T20 Premier League", .5),
     "Nepal Premier League": ("Nepal Premier League", .45),
 }
-WC = {"ICC Men's T20 World Cup": ("T20 World Cup", .95), "Men's T20 Asia Cup": ("T20 Asia Cup", .7)}
+WC = {"ICC Men's T20 World Cup": ("T20 World Cup", .95), "Men's T20 Asia Cup": ("T20 Asia Cup", .6)}
 SINCE = "2025-01-01"          # "recent" for the phase table and T20Is
 OLDEST = "2024-06-01"         # tournaments that ended before this are not ranked
 BOWLER = {"bowled", "caught", "caught and bowled", "lbw", "stumped", "hit wicket"}
@@ -247,7 +247,7 @@ def main():
                 order = sorted((v[col] for v in rows.values()), reverse=True)
                 for p, v in rows.items():
                     rank = order.index(v[col]) + 1
-                    if rank <= 10 and v[col]:
+                    if rank <= (10 if k[0] in ("IPL", "SMAT") else 6) and v[col] >= (100 if disc == "bat" else 6):
                         R[p].append(dict(k=k, disc=disc, ph=ph, met=met, val=v[col], rank=rank, tie=order.count(v[col]) > 1, n=len(rows), need=0, w=q["w"] * rec, v=v, m=mtot[k][p]))
 
     def steady(p, disc, ph):
@@ -324,17 +324,17 @@ def main():
         for h in habits.get(pid, []):
             c = comp_label(*h["k"])
             if h["what"] == "early" and role != "BOWL":
-                if h["pos"] <= .15: bad.append((.9 * h["w"], dict(disc="bat", ph="habit", k=h["k"], head="Early wicket", text=f"out within 10 balls in {h['x']} of {h['n']} innings in {c}")))
+                if h["pos"] <= .15: bad.append((.9 * h["w"], dict(disc="bat", ph="habit", k=h["k"], head="Gets out early", text=f"out within 10 balls in {h['x']} of {h['n']} innings in {c}")))
                 if h["pos"] >= .88: good.append((.8 * h["w"], dict(disc="bat", ph="habit", k=h["k"], head="Hard to remove early", text=f"out within 10 balls in only {h['x']} of {h['n']} innings in {c}")))
             if h["what"] == "wkt" and role in ("BOWL", "AR"):
                 if h["pos"] <= .12: good.append((.85 * h["w"], dict(disc="bowl", ph="habit", k=h["k"], head="Regular wickets", text=f"at least one in {h['x']} of {h['n']} innings bowled in {c}")))
-                if h["pos"] >= .85: bad.append((.85 * h["w"], dict(disc="bowl", ph="habit", k=h["k"], head="Wicketless days", text=f"no wicket in {h['n'] - h['x']} of {h['n']} innings bowled in {c}")))
+                if h["pos"] >= .85: bad.append((.85 * h["w"], dict(disc="bowl", ph="habit", k=h["k"], head="Wicketless games", text=f"no wicket in {h['n'] - h['x']} of {h['n']} innings bowled in {c}")))
 
         def pick(l, most):
             got, seen, per = [], set(), collections.Counter()
             for s, f in sorted(l, key=lambda x: -x[0]):
                 key = (f["disc"], f["ph"])
-                if key in seen or per[f["k"]] >= 2 or s < .3: continue
+                if key in seen or per[f["k"]] >= 2 or s < .42: continue
                 seen.add(key); per[f["k"]] += 1; got.append(f)
                 if len(got) == most: break
             return got
@@ -349,15 +349,19 @@ def main():
                 refs.setdefault(pid, []).append({x: (list(y) if isinstance(y, tuple) else y) for x, y in f.items()} | {"text": text})
         # Nothing stands out, or hardly any data: say what there is, plainly.
         def plain(tot, disc, n):
-            if disc == "bat": return f"{tot[0]} runs at strike rate {100 * tot[0] / tot[1]:.0f}" if tot[1] else None
+            if disc == "bat": return f"{tot[0]} run{'' if tot[0] == 1 else 's'} at strike rate {100 * tot[0] / tot[1]:.0f}" if tot[1] else None
             return f"{tot[2]} wicket{'' if tot[2] == 1 else 's'} at {6 * tot[1] / tot[0]:.1f} an over" if tot[0] else None
         if len(lines) < 3:
             groups = {}
             for x in g:
                 for k in x[1]: groups.setdefault(k, []).append(x)
             have = {tuple(f["k"]) for f in gs + bs}
-            for k in sorted(groups, key=lambda k: (-(meta[k]["last"] >= "2025-10"), -len(groups[k]) * meta[k]["w"])):
-                if len(lines) >= 3 or k in have or k[0] == "T20Is": continue
+            fresh = [k for k in groups if k[0] != "T20Is" and k not in have and meta[k]["last"] >= "2025-01"]
+            big = [k for k in fresh if len(groups[k]) >= 3] or fresh
+            if not big and not lines:        # nothing recent: his latest tournament
+                big = sorted((k for k in groups if k[0] != "T20Is"), key=lambda k: meta[k]["last"])[-1:]
+            for k in sorted(big, key=lambda k: (-(meta[k]["last"] >= "2025-10"), -len(groups[k]) * meta[k]["w"])):
+                if len(lines) >= 3: continue
                 t2 = {}
                 for x in groups[k]:
                     for key, v in x[2].items(): add(t2, key, v)
