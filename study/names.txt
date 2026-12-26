@@ -1,0 +1,205 @@
+791a65ce A Singhania {'Meghalaya/2020/21': 4}
+e51e96b9 AD Suryavanshi {'Uttarakhand/2026/27': 2}
+d1f63ad5 AR Kumar {'Himachal/2020/21': 2}
+82c10dac Abhinandan Singh {'Royal Challengers Bengaluru/2026': 3, 'Uttar Pradesh/2026/27': 1}
+29d8f4f5 Aryaman Singh {'Himachal Pradesh/2026/27': 7}
+80de053e B Siddharth {'Oman/2024/25': 5, 'Oman/2026': 3, 'Oman/2024': 1}
+15d7af0a DA Singh {'Tripura/2026/27': 1}
+d3c1f849 Deepraj Gaonkar {'Goa/2026/27': 6, 'Goa/2021/22': 5, 'Goa/2020/21': 3, 'Goa/2022/23': 3}
+325cf2cd Dev Aditya Singh {'Chhattisgarh/2026/27': 5}
+7f122e0b Divyendra Singh {'Czech Republic/2022': 8, 'Czech Republic/2025': 7, 'Czech Republic/2024': 5, 'Czech Republic/2023': 2}
+1dc3330f E Bhonkar {'Israel/2024': 3, 'Israel/2026': 3}
+7c628737 GA Singh {'Haryana/2020/21': 3}
+f090ba10 Gemson Singh {'Manipur/2020/21': 1}
+fdd5ba1e HPN Singh {'Lancashire/2026': 1}
+557550a4 Hamza Dar {'Spain/2024': 11, 'Spain/2022': 8, 'Spain/2025/26': 5, 'Spain/2022/23': 4}
+8b5b6769 Harbhajan Singh {'Kolkata Knight Riders/2021': 3}
+6baf0cdd Harman Singh {'Singapore/2026/27': 4, 'Singapore/2026': 1}
+ec178b04 Jaskaran Singh {'Kent/2024': 8, 'Kent/2023': 6, 'Kent/2022': 4, 'Kent/2021': 2}
+d7b3a420 Jaskaran Singh {'Canada/2025': 14, 'Chandigarh/2021/22': 5, 'Chandigarh/2020/21': 3, 'Canada/2025/26': 3}
+ec178b04 Jaskaran Singh (2) {'Kent/2025': 1}
+773340d5 Jitender Rana {'Himachal Pradesh/2026/27': 4}
+b7db83eb Jitin Singh {'Tanzania/2021/22': 10, 'Tanzania/2022': 4, 'Tanzania/2023': 4, 'Tanzania/2022/23': 3}
+5355e20a Johnson Singh {'Manipur/2021/22': 3, 'Manipur/2022/23': 2, 'Manipur/2023/24': 2}
+74bff7ca KN Singh {'Suriname/2025/26': 5}
+afa2ebba Kamran Ahmadzai {'France/2026': 11, 'France/2024': 9}
+ff077124 Kamran Akmal {'Peshawar Zalmi/2021': 8, 'Peshawar Zalmi/2021/22': 6, 'Peshawar Zalmi/2020/21': 5}
+35f4cf7e Kamran Ghulam {'Pakistan/2024/25': 16, 'Lahore Qalandars/2021/22': 13, 'Multan Sultans/2025': 8, 'Rawalpindiz/2026': 6}
+922e3dcc Kamran Khan {'Qatar/2022/23': 10, 'Qatar/2024': 8, 'Qatar/2022': 4, 'Qatar/2025': 3}
+922e3dcc Kamran Khan (2) {'Qatar/2024': 1}
+5592153b Kamran Wahid {'Hungary/2026': 6, 'Hungary/2024': 3, 'Hungary/2025': 2}
+56a94565 Karan Singh {'Cyprus/2026': 8, 'Cyprus/2025/26': 2}
+330bc788 Krishnamurthy Siddharth {'Goa/2023/24': 2}
+ae064749 Kritagya Singh {'Railways/2026/27': 2}
+2057b225 Kumar Rajnish {'Bihar/2021/22': 2}
+fb8389e6 L Basson {'Namibia/2026': 1}
+ca82673d L Kishan Singha {'Manipur/2020/21': 5, 'Manipur/2021/22': 4, 'Manipur/2026/27': 4, 'Manipur/2023/24': 3}
+e51abd5e LR Gaonkar {'Panama/2023/24': 4, 'Panama/2025': 2}
+c3b46fe3 LR Kumar {'Karnataka/2026/27': 1}
+ad72e8cc Lakhan Singh {'Services/2020/21': 4, 'Services/2021/22': 2}
+cf0ccafa M Siddharth {'Tamil Nadu/2026/27': 5, 'Lucknow Super Giants/2026': 4, 'Lucknow Super Giants/2024': 3, 'Lucknow Super Giants/2025': 2}
+7ba6ef29 MN Singh {'Mizoram/2026/27': 7, 'Rajasthan/2020/21': 2}
+c1c47acd MR Kumar {'United Arab Emirates/2025/26': 6}
+91a260d3 Manzoor Dar {'Jammu & Kashmir/2021/22': 1}
+1a628a92 Mohammad Kamran {'Spain/2022/23': 9, 'Spain/2022': 8, 'Spain/2026': 5, 'Spain/2025/26': 3}
+b3bad3f2 NR Kumar {'United States of America/2024': 18, 'Los Angeles Knight Riders/2024': 6, 'Los Angeles Knight Riders/2023': 4, 'Los Angeles Knight Riders/2025': 4}
+cbabd6ad NS Dhaliwal {'Canada/2024': 13, 'Canada/2023/24': 12, 'Canada/2025': 10, 'Canada/2021/22': 9}
+aad0c365 Nithish Kumar Reddy {'Sunrisers Hyderabad/2026': 14, 'Sunrisers Hyderabad/2024': 13, 'Sunrisers Hyderabad/2025': 13, 'India/2026/27': 12}
+9418198b P Simran Singh {'Punjab Kings/2025': 18, 'Punjab Kings/2023': 14, 'Punjab Kings/2024': 14, 'Punjab Kings/2026': 14}
+7a27bee5 Parvindar Kumar {'Kuwait/2023/24': 6, 'Kuwait/2023': 3, 'Kuwait/2024': 1}
+aba0f4a9 R Kumar {'Chitwan Rhinos/2026/27': 7, 'Chitwan Rhinos/2024/25': 5, 'Chitwan Rhinos/2025/26': 5}
+2df874e6 R Kumar {'Romania/2022': 6, 'Romania/2023': 4, 'Romania/2024': 1}
+46e7f6f9 R Ranasinghe {'Kurunegala Youth Cricket Club/2025/26': 3, 'Kurunegala Youth Cricket Club/2024/25': 1}
+baf0fc26 R Rohan {'Singapore/2022': 11, 'Singapore/2024/25': 8, 'Singapore/2023/24': 6}
+0d64d81c Rahul Khajan Singh {'Services/2021/22': 3}
+d53a4fee Rahul Kumar {'Bihar/2020/21': 2}
+33ef1bd5 Rajkumar Rajendran {'Malaysia/2024': 3}
+b8527c3d Rasikh Salam {'Royal Challengers Bengaluru/2026': 12, 'Baroda/2026/27': 10, 'Delhi Capitals/2024': 8, 'Jammu & Kashmir/2023/24': 4}
+7f46e127 Rohan Bhavesh Patel {'Bulgaria/2021': 2}
+673314ef Rohan Kadam {'Karnataka/2020/21': 4, 'Karnataka/2021/22': 4}
+a6004ded Rohan Kunnummal {'Keralam/2026/27': 8, 'Kerala/2021/22': 5, 'Kerala/2022/23': 1, 'Kerala/2023/24': 1}
+d1988788 Rohan Mustafa {'United Arab Emirates/2021/22': 21, 'United Arab Emirates/2023': 14, 'United Arab Emirates/2022/23': 13, 'Desert Vipers/2022/23': 12}
+543611fc Rohan Suresh {'Puducherry/2022/23': 1}
+a2230df5 Rohanat Doullah Borson {'Comilla Victorians/2023/24': 2}
+d2c05733 S Ghadigaonkar {'Assam/2023/24': 3}
+a8b0d073 SR Kumar {'Jammu & Kashmir/2026/27': 7}
+7babb041 Sagar Kumar Ahir {'Panama/2026': 2}
+3a61496b Shankar Rana {'Kathmandu Gurkhas/2024/25': 4, 'Biratnagar Kings/2025/26': 2}
+42d098a9 Shekhar Kumar Singh {'Bihar/2021/22': 1}
+3b63b5cc Shiva Singh {'Uttar Pradesh/2023/24': 5, 'Uttar Pradesh/2020/21': 2, 'Uttar Pradesh/2022/23': 2}
+61e93009 Shivendra Singh {'Railways/2020/21': 2}
+13bc54a8 U Aryaman Sunil {'Singapore/2022': 17, 'Singapore/2022/23': 11}
+2fda74a2 UR Kumar {'Gujarat/2023/24': 4, 'Gujarat/2026/27': 2}
+72ef2c6b V Jatinder Kumar {'Germany/2026': 13, 'Germany/2025': 6}
+470f446b V Suryavanshi {'Rajasthan Royals/2026': 16, 'India/2026': 8, 'Rajasthan Royals/2025': 7, 'India/2026/27': 2}
+Chandigarh: ['AS Bhandari', 'Arjun Azad', 'Bhagmender Lather', 'CS Dhindsa', 'Devang Kaushik', 'Hardik Chowdhry', 'Jagjit Singh', 'Karthik Sandil', 'M Vohra', 'N Pajni', 'NV Kumar', 'Nikhil Thakur', 'R Dhanda', 'Raman Bishnoi', 'Sandeep Sharma', 'Sanyam Saini', 'Shivam Bhambri']
+Uttar Pradesh: ['A Baliyan', 'Aaradhya Yadav', 'Abhinandan Singh', 'Abhishek Goswami', 'Adarsh Singh', 'Aryan Juyal', 'B Kumar', 'D Joshi', 'KS Sharma', 'Kartik Tyagi', 'Kartik Yadav', 'Kuldeep Yadav', 'Madhav Kaushik', 'Mohsin Khan', 'PK Garg', 'PR Veer', 'SS Chikara', 'Sameer Rizvi', 'Shivam Mavi', 'Siddarth Yadav', 'Y Garg', 'Yash Dayal', 'Zeeshan Ansari']
+Bihar: ['AA Loharuka', 'AK Kumar', 'Abhijeet Saket', 'Altamish Ashraf', 'Amod Yadav', 'Ashish Kumar', 'Bipin Saurabh', 'Himanshu Singh', 'Mayank Kumar', 'Mohammed Izhar', 'Nawaz Khan', 'Piyush Singh', 'Prashant Singh', 'Prithvi Raj', 'R Pratap Singh', 'SD Kumar', 'Suraj Kashyap', 'Tarun Kumar Singh', 'V Suryavanshi', 'VP Singh']
+Haryana: ['AH Thakral', 'AKV Ranga', 'Ankit Kumar', 'DB Bana', 'HJ Kumar', 'K Chouhan', 'N Sindhu', 'PS Vats', 'R Tewatia', 'SD Jakhar', 'Sumit Kumar', 'VN Kumar', 'YS Chahal', 'YY Singh', 'Yashvardhan Dalal']
+Punjab: ['Abhishek Sharma', 'Anmolpreet Singh', 'Arjun Rajput', 'Emanjot Singh Chahal', 'Harpreet Brar', 'J Jindal', 'K Chadha', 'Krish Bhagat', 'Naman Dhir', 'P Simran Singh', 'Raghu Sharma', 'Ramandeep Singh', 'S Arora', 'SR Bhaskar', 'SS Bajwa', 'Sanvir Singh', 'UP Saharan', 'UT Yadav', 'VM Malhotra']
+Delhi: ['A Badoni', 'Anuj Rawat', 'Ayush Doseja', 'DS Rathi', 'Harshit Rana', 'Himmat Singh', 'I Sharma', 'KG Dabas', 'MP Yadav', 'Mayank Rawat', 'N Rana', 'Prince Yadav', 'Priyansh Arya', 'R Dadar', 'Sarthak Ranjan', 'Simarjeet Singh', 'Suyash Sharma', 'T Dahiya', 'YV Dhull']
+Maharashtra: ['AA Kulkarni', 'HA Walunj', 'KS Chormale', 'Mukesh Choudhary', 'PH Solanki', 'PP Shaw', 'Pradeep Dadhe', 'R Sonawane', 'RA Tripathi', 'RD Gaikwad', 'RS Ghosh', 'Ranjeet Nikam', 'SA Veer', 'SK Shinde', 'SU Parakh', 'T Sanghvi', 'VK Ostwal', 'Vivek Shelar']
+Himachal Pradesh: ['AN Guleria', 'Aryaman Singh', 'Ayush Jamwal', 'EC Sen', 'H Kalia', 'Harshit Sandal', 'I Mahajan', 'Jitender Rana', 'MR Surroch', 'N Wadhera', 'Pukhraj Mann', 'Rohit Kumar', 'VP Sharma', 'Vaibhav Kalta']
+Mumbai: ['A Raghuvanshi', 'Atharva Ankolekar', 'Hardik Tamore', 'M Swaminathan', 'Mohit Avasthi', 'Musheer Khan', 'S Dube', 'SA Yadav', 'SN Khan', 'SN Thakur', 'SS Iyer', 'Sairaj Patil', 'Suryansh Shedge', 'TU Deshpande']
+[("ICC Men's T20 World Cup", 49), ('Indonesia Tri-Nation T20I Series', 24), ("ICC Men's T20 World Cup Sub Regional Europe Qualifier A", 24), ("ICC Men's T20 World Cup Sub Regional Europe Qualifier C", 23), ('Cambodia tour of Indonesia', 22), ('Africa Continental Cup', 21), ("ICC Men's T20 World Cup Sub Regional Asia Qualifier A", 21), ("ICC Men's T20 World Cup Asia & EAP Qualifier", 21), ("ICC Men's T20 World Cup East Asia-Pacific Qualifier", 21), ("ICC Men's T20 World Cup Sub Regional Africa Qualifier", 21), ('Asia Pacific Cricket Champions Trophy', 20), ("ICC Men's T20 World Cup Africa Region Final", 20), ('West Africa Trophy', 20), ("ICC Men's T20 World Cup Sub Regional Europe Qualifier B", 19), ('Continental Cup', 17), ("Men's T20 Asia Cup", 16), ("ICC Men's T20 World Cup Sub Regional Asia Qualifier B", 15), ("ICC Men's T20 World Cup Africa Sub Regional Qualifier C", 15), ('Viking Cup', 14), ('Central American Cricket Championships', 13), ('North America T20 Cup', 13), ('Quadrangular Twenty20 Series (Malaysia)', 13), ('Rwanda Tri-Nation T20I Series', 13), ("Asian Games Men's Qualifier", 13), ("ECA Men's European Cup", 13), ("ICC Men's T20 World Cup Sub Regional Americas Qualifier B", 12), ("ICC Men's T20 World Cup Africa Sub Regional Qualifier B", 12), ("ICC Men's T20 World Cup Americas Region Final", 11), ('Quadrangular Twenty20 Series (Malawi)', 11), ('Pearl of Africa T20I Series', 11), ('Japan Twenty20 Tri-Series', 10), ('Central Europe Cup', 10), ("SEA Games Men's Twenty20 Cricket Competition", 10), ('Portugal T20 Tri-Series', 9), ('ICC World Twenty20 Americas Sub Regional Qualifier A', 9), ('Sweden tour of Indonesia', 8), ('Bahrain tour of Indonesia', 8), ('Quadrangular Twenty20 Series (Hong Kong)', 8), ("ICC Men's T20 World Cup Europe Region Final", 8), ('Budapest Cup', 8)]
+Counter({'caught': 85610, 'bowled': 27137, 'run out': 10378, 'lbw': 9742, 'caught and bowled': 4233, 'stumped': 3896, 'retired hurt': 194, 'hit wicket': 147, 'retired out': 80, 'obstructing the field': 15, 'retired not out': 9, 'hit the ball twice': 1, 'handled the ball': 1})
+3001 ('intl', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+2741 ('intl', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+1191 ('Syed Mushtaq Ali Trophy', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+1016 ('Indian Premier League', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+999 ('Indian Premier League', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+654 ('Vitality Blast', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+641 ('intl', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+615 ('Vitality Blast', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+585 ('intl', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+408 ('Bangladesh Premier League', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+390 ('Bangladesh Premier League', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+377 ('NatWest T20 Blast', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+365 ('NatWest T20 Blast', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+345 ('Caribbean Premier League', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+312 ('Caribbean Premier League', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+300 ('Vitality Blast Men', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+291 ('Big Bash League', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+287 ('Pakistan Super League', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+277 ('Pakistan Super League', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+270 ('Big Bash League', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+257 ('Big Bash League', 6, 20, "[(0.1, 3.6, 'mandatory')]", None)
+232 ('Big Bash League', 6, 20, "[(0.1, 3.6, 'mandatory')]", 20)
+206 ('Super Smash', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+191 ('Super Smash', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+186 ('Indian Premier League', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+178 ('Indian Premier League', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+176 ('Syed Mushtaq Ali Trophy', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+175 ('Syed Mushtaq Ali Trophy', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+161 ("The Hundred Men's Competition", 5, 20, "[(0.1, 4.5, 'mandatory')]", 20)
+154 ("The Hundred Men's Competition", 5, 20, "[(0.1, 4.5, 'mandatory')]", None)
+145 ('intl', 6, 20, "[(0.1, 5.8, 'mandatory')]", None)
+142 ('CSA T20 Challenge', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+136 ('International League T20', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+134 ('International League T20', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+125 ('Vitality Blast', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+109 ('Vitality Blast', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+105 ('SA20', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+104 ('Ram Slam T20 Challenge', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+101 ('intl', 6, 20, "[(0.1, 5.8, 'mandatory')]", 20)
+98 ('Vitality Blast Men', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+92 ('SA20', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+91 ('Major Clubs T20 Tournament', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+90 ('Ram Slam T20 Challenge', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+86 ('CSA T20 Challenge', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+83 ('Cricket Ireland Inter-Provincial Twenty20 Trophy', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+83 ('Major League Cricket', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+82 ('Nepal Premier League', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+79 ('Major League Cricket', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+78 ('Cricket Ireland Inter-Provincial Twenty20 Trophy', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+78 ('Lanka Premier League', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+76 ('Nepal Premier League', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+74 ('Caribbean Premier League', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+74 ('NatWest T20 Blast', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+72 ('Major Clubs T20 Tournament', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+71 ('intl', 6, 20, '[]', None)
+71 ('Lanka Premier League', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+62 ('Caribbean Premier League', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+62 ('NatWest T20 Blast', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+61 ('Bangladesh Premier League', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+58 ('Pakistan Super League', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+55 ('Big Bash League', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+53 ('Pakistan Super League', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+53 ('Big Bash League', 6, 20, "[(0.1, 3.7, 'mandatory')]", None)
+52 ('Big Bash League', 6, 20, "[(0.1, 3.7, 'mandatory')]", 20)
+51 ('Vitality Blast Men', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+47 ('Mzansi Super League', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+44 ('Big Bash League', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+44 ('Bangladesh Premier League', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+42 ('Super Smash', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+38 ("The Hundred Men's Competition", 5, 20, "[(0.1, 4.6, 'mandatory')]", None)
+37 ('intl', 6, 20, "[(0.1, 4.6, 'mandatory')]", None)
+36 ('Super Smash', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+35 ('Mzansi Super League', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+34 ('Indian Premier League', 6, 20, '[]', None)
+34 ('Syed Mushtaq Ali Trophy', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+28 ('intl', 6, 20, "[(0.1, 5.9, 'mandatory')]", 20)
+27 ('Lanka Premier League', 6, 20, "[(0.1, 5.6, 'mandatory'), (15.1, 16.6, 'mandatory')]", None)
+26 ('International League T20', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+25 ('European T20 Premier League', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+25 ('CSA T20 Challenge', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+25 ("The Hundred Men's Competition", 5, 20, "[(0.1, 4.6, 'mandatory')]", 20)
+25 ('Major League Cricket', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+24 ('intl', 6, 20, "[(0.1, 5.9, 'mandatory')]", None)
+24 ('International League T20', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+24 ('Lanka Premier League', 6, 20, "[(0.1, 5.6, 'mandatory'), (15.1, 16.6, 'mandatory')]", 20)
+23 ('European T20 Premier League', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+23 ('intl', 6, 20, "[(0.1, 2.6, 'mandatory')]", None)
+23 ('MiWAY T20 Challenge', 6, 20, "[(0.1, 5.6, 'mandatory')]", None)
+22 ('Indian Premier League', 6, 20, "[(0.1, 5.8, 'mandatory')]", None)
+21 ('Caribbean Premier League', 6, 20, "[(0.1, 5.8, 'mandatory')]", 20)
+21 ('Syed Mushtaq Ali Trophy', 6, 20, "[(0.1, 5.8, 'mandatory')]", None)
+20 ('CSA T20 Challenge', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+20 ('Vitality Blast', 6, 20, "[(0.1, 5.8, 'mandatory')]", None)
+20 ('SA20', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+19 ('Vitality Blast', 6, 20, "[(0.1, 5.8, 'mandatory')]", 20)
+19 ('SA20', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+19 ('Vitality Blast Men', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+18 ('Indian Premier League', 6, 20, "[(0.1, 5.8, 'mandatory')]", 20)
+17 ('Ram Slam T20 Challenge', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+16 ('intl', 6, 20, "[(0.1, 4.6, 'mandatory')]", 18)
+15 ('Nepal Premier League', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+15 ('Cricket Ireland Inter-Provincial Twenty20 Trophy', 6, 20, "[(0.1, 5.7, 'mandatory')]", None)
+15 ('Cricket Ireland Inter-Provincial Twenty20 Trophy', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+15 ('intl', 6, 20, "[(0.1, 4.6, 'mandatory')]", 15)
+14 ('Bangladesh Premier League', 6, 20, "[(0.1, 5.8, 'mandatory')]", None)
+14 ('Ram Slam T20 Challenge', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+14 ('Major League Cricket', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+13 ('intl', 6, 20, "[(0.1, 3.6, 'mandatory')]", None)
+13 ('Caribbean Premier League', 6, 20, "[(0.1, 5.8, 'mandatory')]", None)
+13 ('Mzansi Super League', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+13 ('Major Clubs T20 Tournament', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+13 ('MiWAY T20 Challenge', 6, 20, "[(0.1, 5.6, 'mandatory')]", 20)
+12 ('intl', 6, 20, "[(0.1, 5.3, 'mandatory')]", 20)
+12 ('NatWest T20 Blast', 6, 20, "[(0.1, 5.8, 'mandatory')]", None)
+12 ('intl', 6, 20, "[(0.1, 2.6, 'mandatory')]", 10)
+12 ('intl', 6, 20, "[(0.1, 5.1, 'mandatory')]", 20)
+11 ('Lanka Premier League', 6, 20, "[(0.1, 5.7, 'mandatory')]", 20)
+11 ('Lanka Premier League', 6, 20, "[(0.1, 5.6, 'mandatory'), (15.1, 16.7, 'mandatory')]", None)
+10 ('Syed Mushtaq Ali Trophy', 6, 20, '[]', None)
+10 ('intl', 6, 20, "[(0.1, 3.6, 'mandatory')]", 13)
