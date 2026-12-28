@@ -723,9 +723,10 @@ Varun Chakaravarthy (BOWL, KKR) {'T20': 147, '50-over': 4}
   phases {'bowl': [[8.3, 9], [8.0, 57], [8.2, 20]]}
 
 Yudhvir Singh Charak (BOWL, KKR) {'T20': 23}
+  ~ SMAT 2025/26: 11 wickets at 8.0 an over in 7 matches
   ~ SMAT 2026/27: 4 wickets at 11.8 an over in 4 matches
   ~ IPL 2025: 4 wickets at 11.9 an over in 4 matches
-  last [10, '2026-11-20', '9 wickets at 12.0 an over']
+  last [10, '2026-11-20', '13 wickets at 9.7 an over']
   phases {'bowl': [[12.8, 6], [10.7, 2], None]}
 
 Abdul Samad (BAT, LSG) {'T20': 96}
@@ -743,13 +744,15 @@ Aiden Markram (BAT, LSG) {'50-over': 89, 'first-class': 61, 'T20': 219}
   phases {'bat': [[147, 910], [132, 804], [192, 322]], 'bowl': [[8.9, 3], [9.1, 9], None]}
 
 Akash Singh (BOWL, LSG) {'T20': 19}
+  - Bowling: 149th of 177 for economy in SMAT 2025/26, 9.7 an over (min 12 overs)
   ~ IPL 2025: 4 wickets at 8.9 an over in 3 matches
-  last [10, '2026-05-19', '9 wickets at 10.4 an over']
+  last [10, '2026-05-19', '8 wickets at 10.0 an over']
   phases {'bowl': [[9.0, 5], None, None]}
 
 Akshat Raghuwanshi (BAT, LSG) {'T20': 11}
   ~ SMAT 2026/27: 115 runs at strike rate 180 in 5 matches
-  last [10, '2026-11-22', '165 runs at strike rate 157']
+  ~ Madhya Pradesh League 2026: 236 runs at strike rate 209 in 3 matches
+  last [10, '2026-11-22', '369 runs at strike rate 189']
 
 Arjun Tendulkar (BOWL, LSG) {'T20': 13}
   ~ SMAT 2025/26: 8 wickets at 7.8 an over in 5 matches
@@ -967,7 +970,8 @@ Raghu Sharma (BOWL, MI) {'T20': 12}
 Rahul Kumar (BAT, MI) {}
 
 Raj Angad Bawa (AR, MI) {'T20': 9}
-  ~ Too little to judge: too few overs and balls in 9 T20s on record
+  ~ All T20s since Jan 2025: 89 runs at strike rate 141, 4 wickets at 9.8 an over in 8 matches
+  last [10, '2026-05-14', '132 runs at strike rate 138, 6 wickets at 9.1 an over']
 
 Rohit Sharma (BAT, MI) {'50-over': 291, 'first-class': 67, 'T20': 434}
   - Gets out early: out within 10 balls in 7 of 15 innings in IPL 2025
@@ -1060,7 +1064,8 @@ Cooper Connolly (BAT, PBKS) {'50-over': 28, 'first-class': 12, 'T20': 71}
   phases {'bat': [[121, 235], [147, 587], [189, 189]], 'bowl': [[7.4, 9], [7.2, 14], None]}
 
 Gurnoor Singh Brar (BOWL, PBKS) {'50-over': 12, 'T20': 1, 'first-class': 1}
-  ~ Too little to judge: too few overs in 1 T20 on record
+  - Bowling: 160th of 177 for economy in SMAT 2025/26, 10.0 an over (min 12 overs)
+  last [7, '2025-12-16', '10 wickets at 10.4 an over']
 
 Hardik Pandya (AR, PBKS) {'50-over': 92, 'T20': 309, 'first-class': 10}
   + Death-overs batting: 2nd most runs in T20 World Cup 2026, 150 at strike rate 185
@@ -1295,8 +1300,9 @@ Romario Shepherd (AR, RCB) {'T20': 275, '50-over': 39}
 
 Shahrukh Khan (BAT, RCB) {'T20': 102}
   ~ SMAT 2026/27: 118 runs at strike rate 130 in 6 matches
+  ~ TNPL 2026: 212 runs at strike rate 171 in 9 matches
   ~ IPL 2025: 179 runs at strike rate 179 in 15 matches
-  last [10, '2026-11-24', '143 runs at strike rate 128, 1 wicket at 12.2 an over']
+  last [10, '2026-11-24', '237 runs at strike rate 169, 5 wickets at 10.4 an over']
   phases {'bat': [None, [151, 177], [158, 163]]}
 
 Suyash Sharma (BOWL, RCB) {'T20': 55}
