@@ -1,50 +1,30 @@
--- bad download, no copy
-try 1: not a whole zip
-try 2: not a whole zip
-try 3: not a whole zip
-no good copy
-exit 1
--- real
-downloaded (try 1)
-exit 0
--- bad download, good copy
-try 1: not a whole zip
-try 2: not a whole zip
-try 3: not a whole zip
-using the last good copy, 2026-12-28
-exit 0
-from scorecards: {'SMAT 2025/26': 141, 'Madhya Pradesh League 2026': 44, 'TNPL 2026': 30} | players matched: 173
-without a usable id: ['Aditya Verma', 'Anshuman', 'Ayush Awasthi', 'Farman Khan', 'Gandhi Ayush', 'Gaurav Chaudhary', 'Kunwar Pathak', 'Lamabam Singh', 'TNR Mohith', 'Vidush']
-  not sure, left out: Akash Singh LSG [('hl6edf32b3-7ed5-4e39-868c-fcfe21e2a9ff', ['rajasthan']), ('hla5764217-fe7a-4abb-9d82-6bf8ac21de4a', [])] ['baroda', 'nagaland', 'rajasthan']
-  not sure, left out: Akshat Raghuwanshi LSG [('hl2a83b6f6-e14e-41af-988c-7e5baf0902f4', [])] ['madhya pradesh']
-matches with a pool player: 9221 | up to 2026-12-21 | T20 player-matches: 29532
-checked 485 highlights, 0 mismatches
-cp: cannot stat 'data/value.json': No such file or directory
-points in the IPL for one elsewhere: {'IPL': 1.0, 'T20 internationals': 0.97, 'SA20': 0.97, 'The Hundred': 0.92, 'PSL': 0.88, 'ILT20': 0.87, 'CPL': 0.8, 'BBL': 0.78, 'MLC': 0.78, 'T20 Blast': 0.75, 'other internationals': 0.73, 'BPL': 0.69, 'SMAT': 0.69, 'LPL': 0.68, 'Super Smash': 0.67, 'European T20 Premier League': 0.6, 'other leagues': 0.54, 'Nepal Premier League': 0.5}
-measured on: {'BBL': (8, 0.69), 'BPL': (1, 0.59), 'CPL': (12, 0.8), 'European T20 Premier League': (6, 0.79), 'ILT20': (20, 0.91), 'LPL': (3, 0.6), 'MLC': (21, 0.77), 'PSL': (2, 1.09), 'SA20': (22, 1.04), 'SMAT': (83, 0.69), 'Super Smash': (4, 0.71), 'T20 Blast': (9, 0.82), 'T20 internationals': (66, 0.98), 'The Hundred': (24, 0.98), 'other internationals': (9, 1.03), 'other leagues': (5, 0.65)}
-Counter({('SMAT', '2025/26'): 141, ('Madhya Pradesh League', '2026'): 44, ('TNPL', '2026'): 30})
-Anshul Kamboj CSK n 40 [('anshul kamboj', [('Haryana', 'SMAT')])]
-Ramakrishna Ghosh CSK n 9 [('ramakrishna ghosh', [('Maharashtra', 'SMAT')])]
-Ruturaj Gaikwad CSK n 145 [('ruturaj gaikwad', [('Maharashtra', 'SMAT')])]
-Shreyas Gopal CSK n 85 [('shreyas gopal', [('Karnataka', 'SMAT')])]
-Vipraj Nigam DC n 27 [('vipraj nigam', [('Uttar Pradesh', 'SMAT')])]
-Anuj Rawat GT n 63 [('anuj rawat', [('Delhi', 'SMAT')])]
-Harshal Patel GT n 183 [('harshal patel', [('Gujarat', 'SMAT')])]
-Kumar Kushagra GT n 16 [('kumar kushagra', [('Jharkhand', 'SMAT')])]
-Rahul Tripathi KKR n 143 [('rahul tripathi', [('Maharashtra', 'SMAT')])]
-Vaibhav Arora KKR n 65 [('vaibhav arora', [('Himachal Pradesh', 'SMAT')])]
-Akash Singh LSG n 19 [('akash singh', [('Gwalior Cheetahs', 'Madhya Pradesh League'), ('Rajasthan', 'SMAT')]), ('vikash singh', [('Jharkhand', 'SMAT')]), ('ankush singh', [('Chambal Ghariyals', 'Madhya Pradesh League'), ('Madhya Pradesh', 'SMAT')])]
-Akshat Raghuwanshi LSG n 11 [('akshat raghuwanshi', [('Rewa Jaguars', 'Madhya Pradesh League')])]
-Arjun Tendulkar LSG n 18 [('arjun tendulkar', [('Goa', 'SMAT')])]
-Shahbaz Ahmed LSG n 99 [('shahbaz ahmed', [('Bengal', 'SMAT')])]
-Ashwani Kumar MI n 21 [('ashwani kumar', [('Punjab', 'SMAT')])]
-Navpreet Singh MI n 0 [('harpreet singh', [('Madhya Pradesh', 'SMAT')]), ('amanpreet singh', [('Himachal Pradesh', 'SMAT')])]
-Akash Deep PBKS n 40 [('akash deep', [('Bengal', 'SMAT')])]
-Shashank Singh PBKS n 94 [('shashank singh', [('Chhattisgarh', 'SMAT')])]
-Manvanth Kumar RCB n 9 [('manvanth kumar', [('Karnataka', 'SMAT')])]
-Shahrukh Khan RCB n 102 [('m shahrukh khan', [('Lyca Kovai Kings', 'TNPL'), ('Tamil Nadu', 'SMAT')])]
-Manimaran Siddharth RR n 31 [('manimaran siddharth', [('Lyca Kovai Kings', 'TNPL'), ('Tamil Nadu', 'SMAT')])]
-Sandeep Sharma RR n 181 [('sandeep sharma', [('Chandigarh', 'SMAT')])]
-Aniket Verma SRH n 41 [('aniket verma', [('Bhopal Leopards', 'Madhya Pradesh League'), ('Madhya Pradesh', 'SMAT')])]
-T Natarajan SRH n 108 [('t natarajan', [('IDream Tiruppur Tamizhans', 'TNPL'), ('Tamil Nadu', 'SMAT')])]
-[('Ishan Kishan', 517), ('Ankit Kumar', 448), ('Kumar Kushagra', 422), ('Yashvardhan Dalal', 398), ('Ajinkya Rahane', 395), ('Virat Singh', 382)] [('Sushant Mishra', 22), ('Ashok Sharma', 22), ('Anshul Kamboj', 21), ('Anukul Roy', 18), ('Yash Thakur', 18), ('Shivam Shukla', 17), ('Chama Milind', 17)]
+NAMES
+kkr-yudhvir-singh-charak ['4885bbe6', 'Yudhvir Singh'] | hl9e5645f6-fc48-43a7-a971-500ede253e93 yudhvir singh ["('Jammu & Kashmir', 'SMAT')"]
+lsg-akash-singh ['b483905d', 'Akash Singh'] | hle8f590a1-8cac-4855-b31a-ee6c2def2f2c anmolpreet singh ["('Punjab', 'SMAT')"]
+lsg-akash-singh ['b483905d', 'Akash Singh'] | hl6edf32b3-7ed5-4e39-868c-fcfe21e2a9ff akash singh ["('Rajasthan', 'SMAT')"]
+lsg-akash-singh ['b483905d', 'Akash Singh'] | hld06ed3a4-dd0a-4e93-a94b-eb1083a9313a aryaman singh ["('Himachal Pradesh', 'SMAT')"]
+lsg-akash-singh ['b483905d', 'Akash Singh'] | hl0ff19d02-b33c-4ce9-9287-07d539d372be amanpreet singh ["('Himachal Pradesh', 'SMAT')"]
+lsg-akash-singh ['b483905d', 'Akash Singh'] | hl05633886-fccd-49b3-9288-54379b938b43 ankush singh ["('Chambal Ghariyals', 'Madhya Pradesh League')", "('Madhya Pradesh', 'SMAT')"]
+lsg-akash-singh ['b483905d', 'Akash Singh'] | hla5764217-fe7a-4abb-9d82-6bf8ac21de4a akash singh ["('Gwalior Cheetahs', 'Madhya Pradesh League')"]
+lsg-akash-singh ['b483905d', 'Akash Singh'] | hl84695233-f81c-4bd8-8969-3cf95269cf21 akshay singh ["('Chambal Ghariyals', 'Madhya Pradesh League')"]
+lsg-akshat-raghuwanshi ['d8d67045', 'Akshat Raghuwanshi'] | hl2a83b6f6-e14e-41af-988c-7e5baf0902f4 akshat raghuwanshi ["('Rewa Jaguars', 'Madhya Pradesh League')"]
+lsg-mohsin-khan ['c33d8116', 'Mohsin Khan'] | hl34505a04-3380-4908-81f2-ab4cc0ad4f07 m shahrukh khan ["('Lyca Kovai Kings', 'TNPL')", "('Tamil Nadu', 'SMAT')"]
+lsg-mohsin-khan ['c33d8116', 'Mohsin Khan'] | hl9f073b66-f4f6-439e-9354-55076e17ae28 muhammed adnan khan ["('Nellai Royal Kings', 'TNPL')"]
+mi-arshdeep-singh ['244048f6', 'Arshdeep Singh'] | hle8f590a1-8cac-4855-b31a-ee6c2def2f2c anmolpreet singh ["('Punjab', 'SMAT')"]
+mi-arshdeep-singh ['244048f6', 'Arshdeep Singh'] | hl6edf32b3-7ed5-4e39-868c-fcfe21e2a9ff akash singh ["('Rajasthan', 'SMAT')"]
+mi-arshdeep-singh ['244048f6', 'Arshdeep Singh'] | hld06ed3a4-dd0a-4e93-a94b-eb1083a9313a aryaman singh ["('Himachal Pradesh', 'SMAT')"]
+mi-arshdeep-singh ['244048f6', 'Arshdeep Singh'] | hl0ff19d02-b33c-4ce9-9287-07d539d372be amanpreet singh ["('Himachal Pradesh', 'SMAT')"]
+mi-arshdeep-singh ['244048f6', 'Arshdeep Singh'] | hl05633886-fccd-49b3-9288-54379b938b43 ankush singh ["('Chambal Ghariyals', 'Madhya Pradesh League')", "('Madhya Pradesh', 'SMAT')"]
+mi-arshdeep-singh ['244048f6', 'Arshdeep Singh'] | hla5764217-fe7a-4abb-9d82-6bf8ac21de4a akash singh ["('Gwalior Cheetahs', 'Madhya Pradesh League')"]
+mi-arshdeep-singh ['244048f6', 'Arshdeep Singh'] | hl84695233-f81c-4bd8-8969-3cf95269cf21 akshay singh ["('Chambal Ghariyals', 'Madhya Pradesh League')"]
+mi-navpreet-singh None | hld04d5ff9-53b4-4da8-8545-ef5997f00af1 naveen kumar singh ["('Uttarakhand', 'SMAT')"]
+mi-rahul-kumar None | hlf41917a0-10b4-4552-82f8-a9b737594573 rajan kumar ["('Uttarakhand', 'SMAT')"]
+mi-rahul-kumar None | hl7f7664b6-87b6-4f6b-a5a0-0008d6ccdb68 r ram kumar ["('Siechem Madurai Panthers', 'TNPL')"]
+mi-raj-angad-bawa ['ba6b2f91', 'RA Bawa'] | hl6824a557-2fcb-4128-9b65-e93cd98f80d4 raj bawa ["('Chandigarh', 'SMAT')"]
+pbks-gurnoor-singh-brar ['99258814', 'Gurnoor Brar'] | hl150d44ec-7153-42c8-acb2-c343e4f5fea7 gurnoor brar ["('Punjab', 'SMAT')"]
+pbks-vyshak-vijaykumar ['54e52590', 'Vijaykumar Vyshak'] | hl9cffe1f8-3fe4-4dbe-8da5-45649e03b4cc vijaykumar vyshak ["('Karnataka', 'SMAT')"]
+rcb-pratyush-kumar ['87657dc6', 'Pratyush Kumar'] | hlb65b285a-4171-410b-9f97-4a14d34c93ab pankaj kumar ["('Jharkhand', 'SMAT')"]
+rcb-shahrukh-khan ['7dcb9bc9', 'M Shahrukh Khan'] | hl02b21008-7b35-4b62-a211-8f17542d0c6b sarfaraz khan ["('Mumbai', 'SMAT')"]
+rcb-shahrukh-khan ['7dcb9bc9', 'M Shahrukh Khan'] | hl34505a04-3380-4908-81f2-ab4cc0ad4f07 m shahrukh khan ["('Lyca Kovai Kings', 'TNPL')", "('Tamil Nadu', 'SMAT')"]
+rcb-shahrukh-khan ['7dcb9bc9', 'M Shahrukh Khan'] | hl61ac9def-7528-4538-9b35-52b6852aa2fd shoaib md khan ["('Siechem Madurai Panthers', 'TNPL')"]
+rr-nahid-rana ['5318ee68', 'Nahid Rana'] | hld1f04475-b6a8-4b08-8652-5d89659e0a9f nitish rana ["('Delhi', 'SMAT')"]
