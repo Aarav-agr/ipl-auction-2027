@@ -1,4 +1,50 @@
-points in the IPL for one elsewhere: {'IPL': 1.0, 'T20 internationals': 0.97, 'SA20': 0.97, 'The Hundred': 0.92, 'PSL': 0.88, 'ILT20': 0.87, 'CPL': 0.8, 'BBL': 0.78, 'MLC': 0.78, 'T20 Blast': 0.75, 'other internationals': 0.73, 'BPL': 0.69, 'LPL': 0.68, 'SMAT': 0.67, 'Super Smash': 0.67, 'European T20 Premier League': 0.6, 'other leagues': 0.53, 'Nepal Premier League': 0.5}
-measured on: {'BBL': (8, 0.69), 'BPL': (1, 0.59), 'CPL': (12, 0.8), 'European T20 Premier League': (6, 0.79), 'ILT20': (20, 0.91), 'LPL': (3, 0.6), 'MLC': (21, 0.77), 'PSL': (2, 1.09), 'SA20': (22, 1.04), 'SMAT': (53, 0.66), 'Super Smash': (4, 0.71), 'T20 Blast': (9, 0.82), 'T20 internationals': (66, 0.98), 'The Hundred': (24, 0.98), 'other internationals': (9, 1.03), 'other leagues': (1, 0.9)}
-points in the IPL for one elsewhere: {'IPL': 1.0, 'T20 internationals': 0.97, 'SA20': 0.97, 'The Hundred': 0.92, 'PSL': 0.88, 'ILT20': 0.87, 'CPL': 0.8, 'BBL': 0.78, 'MLC': 0.78, 'T20 Blast': 0.75, 'other internationals': 0.73, 'BPL': 0.69, 'LPL': 0.68, 'SMAT': 0.67, 'Super Smash': 0.67, 'European T20 Premier League': 0.6, 'other leagues': 0.53, 'Nepal Premier League': 0.5}
-measured on: {'BBL': (8, 0.69), 'BPL': (1, 0.59), 'CPL': (12, 0.8), 'European T20 Premier League': (6, 0.79), 'ILT20': (20, 0.91), 'LPL': (3, 0.6), 'MLC': (21, 0.77), 'PSL': (2, 1.09), 'SA20': (22, 1.04), 'SMAT': (65, 0.67), 'Super Smash': (4, 0.71), 'T20 Blast': (9, 0.82), 'T20 internationals': (66, 0.98), 'The Hundred': (24, 0.98), 'other internationals': (9, 1.03), 'other leagues': (1, 0.9)}
+-- bad download, no copy
+try 1: not a whole zip
+try 2: not a whole zip
+try 3: not a whole zip
+no good copy
+exit 1
+-- real
+downloaded (try 1)
+exit 0
+-- bad download, good copy
+try 1: not a whole zip
+try 2: not a whole zip
+try 3: not a whole zip
+using the last good copy, 2026-12-28
+exit 0
+from scorecards: {'SMAT 2025/26': 141, 'Madhya Pradesh League 2026': 44, 'TNPL 2026': 30} | players matched: 173
+without a usable id: ['Aditya Verma', 'Anshuman', 'Ayush Awasthi', 'Farman Khan', 'Gandhi Ayush', 'Gaurav Chaudhary', 'Kunwar Pathak', 'Lamabam Singh', 'TNR Mohith', 'Vidush']
+  not sure, left out: Akash Singh LSG [('hl6edf32b3-7ed5-4e39-868c-fcfe21e2a9ff', ['rajasthan']), ('hla5764217-fe7a-4abb-9d82-6bf8ac21de4a', [])] ['baroda', 'nagaland', 'rajasthan']
+  not sure, left out: Akshat Raghuwanshi LSG [('hl2a83b6f6-e14e-41af-988c-7e5baf0902f4', [])] ['madhya pradesh']
+matches with a pool player: 9221 | up to 2026-12-21 | T20 player-matches: 29532
+checked 485 highlights, 0 mismatches
+cp: cannot stat 'data/value.json': No such file or directory
+points in the IPL for one elsewhere: {'IPL': 1.0, 'T20 internationals': 0.97, 'SA20': 0.97, 'The Hundred': 0.92, 'PSL': 0.88, 'ILT20': 0.87, 'CPL': 0.8, 'BBL': 0.78, 'MLC': 0.78, 'T20 Blast': 0.75, 'other internationals': 0.73, 'BPL': 0.69, 'SMAT': 0.69, 'LPL': 0.68, 'Super Smash': 0.67, 'European T20 Premier League': 0.6, 'other leagues': 0.54, 'Nepal Premier League': 0.5}
+measured on: {'BBL': (8, 0.69), 'BPL': (1, 0.59), 'CPL': (12, 0.8), 'European T20 Premier League': (6, 0.79), 'ILT20': (20, 0.91), 'LPL': (3, 0.6), 'MLC': (21, 0.77), 'PSL': (2, 1.09), 'SA20': (22, 1.04), 'SMAT': (83, 0.69), 'Super Smash': (4, 0.71), 'T20 Blast': (9, 0.82), 'T20 internationals': (66, 0.98), 'The Hundred': (24, 0.98), 'other internationals': (9, 1.03), 'other leagues': (5, 0.65)}
+Counter({('SMAT', '2025/26'): 141, ('Madhya Pradesh League', '2026'): 44, ('TNPL', '2026'): 30})
+Anshul Kamboj CSK n 40 [('anshul kamboj', [('Haryana', 'SMAT')])]
+Ramakrishna Ghosh CSK n 9 [('ramakrishna ghosh', [('Maharashtra', 'SMAT')])]
+Ruturaj Gaikwad CSK n 145 [('ruturaj gaikwad', [('Maharashtra', 'SMAT')])]
+Shreyas Gopal CSK n 85 [('shreyas gopal', [('Karnataka', 'SMAT')])]
+Vipraj Nigam DC n 27 [('vipraj nigam', [('Uttar Pradesh', 'SMAT')])]
+Anuj Rawat GT n 63 [('anuj rawat', [('Delhi', 'SMAT')])]
+Harshal Patel GT n 183 [('harshal patel', [('Gujarat', 'SMAT')])]
+Kumar Kushagra GT n 16 [('kumar kushagra', [('Jharkhand', 'SMAT')])]
+Rahul Tripathi KKR n 143 [('rahul tripathi', [('Maharashtra', 'SMAT')])]
+Vaibhav Arora KKR n 65 [('vaibhav arora', [('Himachal Pradesh', 'SMAT')])]
+Akash Singh LSG n 19 [('akash singh', [('Gwalior Cheetahs', 'Madhya Pradesh League'), ('Rajasthan', 'SMAT')]), ('vikash singh', [('Jharkhand', 'SMAT')]), ('ankush singh', [('Chambal Ghariyals', 'Madhya Pradesh League'), ('Madhya Pradesh', 'SMAT')])]
+Akshat Raghuwanshi LSG n 11 [('akshat raghuwanshi', [('Rewa Jaguars', 'Madhya Pradesh League')])]
+Arjun Tendulkar LSG n 18 [('arjun tendulkar', [('Goa', 'SMAT')])]
+Shahbaz Ahmed LSG n 99 [('shahbaz ahmed', [('Bengal', 'SMAT')])]
+Ashwani Kumar MI n 21 [('ashwani kumar', [('Punjab', 'SMAT')])]
+Navpreet Singh MI n 0 [('harpreet singh', [('Madhya Pradesh', 'SMAT')]), ('amanpreet singh', [('Himachal Pradesh', 'SMAT')])]
+Akash Deep PBKS n 40 [('akash deep', [('Bengal', 'SMAT')])]
+Shashank Singh PBKS n 94 [('shashank singh', [('Chhattisgarh', 'SMAT')])]
+Manvanth Kumar RCB n 9 [('manvanth kumar', [('Karnataka', 'SMAT')])]
+Shahrukh Khan RCB n 102 [('m shahrukh khan', [('Lyca Kovai Kings', 'TNPL'), ('Tamil Nadu', 'SMAT')])]
+Manimaran Siddharth RR n 31 [('manimaran siddharth', [('Lyca Kovai Kings', 'TNPL'), ('Tamil Nadu', 'SMAT')])]
+Sandeep Sharma RR n 181 [('sandeep sharma', [('Chandigarh', 'SMAT')])]
+Aniket Verma SRH n 41 [('aniket verma', [('Bhopal Leopards', 'Madhya Pradesh League'), ('Madhya Pradesh', 'SMAT')])]
+T Natarajan SRH n 108 [('t natarajan', [('IDream Tiruppur Tamizhans', 'TNPL'), ('Tamil Nadu', 'SMAT')])]
+[('Ishan Kishan', 517), ('Ankit Kumar', 448), ('Kumar Kushagra', 422), ('Yashvardhan Dalal', 398), ('Ajinkya Rahane', 395), ('Virat Singh', 382)] [('Sushant Mishra', 22), ('Ashok Sharma', 22), ('Anshul Kamboj', 21), ('Anukul Roy', 18), ('Yash Thakur', 18), ('Shivam Shukla', 17), ('Chama Milind', 17)]
